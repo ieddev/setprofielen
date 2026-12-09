@@ -1,0 +1,113 @@
+# Setprofielen: installeren en beheren
+
+Een gedeelde lijst met **werkende instellingen per transceiver** voor *Zoek mijn set* in AX25Chat, Noodnet en WeSC:
+Hamlib-model, CAT-snelheid, handshake, PTT-methode en -poort, mode, modem en geluidskaart. Zo hoeft een nieuwe set
+geen nieuwe release meer te kosten: het wordt een regel in de database.
+
+## Installeren
+
+1. Download `setprofielen.zip` bij de nieuwste release op GitHub (of maak hem zelf: zip de map `plugin/setprofielen/`,
+   met de map zelf in de zip).
+2. WordPress → **Plugins → Nieuwe plugin → Plugin uploaden** → kies de zip → **Nu installeren** → **Activeren**.
+3. Links in het menu staat nu **Setprofielen**. De sets die AX25Chat al kent staan er meteen in, met de geteste
+   profielen (IC-9700, IC-7300, FT-991A) en een nog niet getest profiel voor de FTX-1.
+4. Controleer of de API werkt: open `https://ied.nl/wp-json/setprofielen/v1/alle` in de browser. Je ziet dan JSON.
+   Krijg je een foutmelding, kijk dan of een beveiligingsplugin de REST-API voor bezoekers dichtzet en laat
+   `setprofielen/v1` toe.
+
+Nodig: WordPress 6.4 of nieuwer, PHP 8.1 of nieuwer, MySQL of MariaDB.
+
+**Bijwerken**: upload de nieuwe zip op dezelfde manier; WordPress vraagt of hij de bestaande plugin mag vervangen.
+De gegevens blijven staan.
+
+**Had je de eerste versie (*AX25Chat Setprofielen*, map `ax25chat-setprofielen`) al geïnstalleerd?** Zet die uit en
+verwijder hem, en installeer daarna `setprofielen.zip`. Verwijderen haalt de tabellen niet weg: wat erin stond blijft
+bewaard en de nieuwe plugin gebruikt het gewoon.
+
+### Eigen database (mag, hoeft niet)
+
+Standaard staan de tabellen in de database van WordPress (`wp_setprofielen_sets` enzovoort). Dan zitten ze in de
+gewone back-up van de site. Wil je ze liever in een eigen database (bijvoorbeeld de vrije MySQL-database in Plesk):
+
+1. Maak in Plesk de database en een gebruiker aan.
+2. Zet in `wp-config.php`, boven de regel `/* That's all, stop editing! */`:
+
+   ```php
+   define('SETPROFIELEN_DB_NAAM', 'naam_van_de_database');
+   define('SETPROFIELEN_DB_GEBRUIKER', 'gebruiker');
+   define('SETPROFIELEN_DB_WACHTWOORD', 'wachtwoord');
+   // define('SETPROFIELEN_DB_HOST', 'localhost');   // alleen als de database op een andere host staat
+   ```
+
+3. Open een pagina van wp-admin: de plugin maakt de tabellen in die database en vult ze. Op
+   **Setprofielen → Instellingen** staat welke database hij gebruikt.
+
+Doe dit vóórdat er meldingen binnenkomen: wat al in de andere database staat, verhuist niet vanzelf mee (gebruik
+dan Exporteren en Importeren).
+
+## Beheer
+
+**Setprofielen → Profielen.** Alle profielen, nieuwe eerst. Het bolletje in het menu telt de nieuwe.
+
+| Status | Betekenis | Krijgen de programma's hem? |
+|---|---|---|
+| nieuw | Binnengekomen via een melding, nog niet bevestigd | Nee (alleen als een programma er speciaal om vraagt) |
+| bevestigd | Vanzelf: genoeg verschillende stations meldden dat het werkt (standaard 2) | Ja |
+| goedgekeurd | Door jou goedgekeurd (of zelf ingevoerd) | Ja, en gaat voor |
+| afgekeurd | Door jou afgekeurd | Nee |
+
+- **Goedkeuren / Afkeuren / Bewerken / Verwijderen** staan achter elk profiel.
+- Een rode regel met *vaak mislukt*: minstens 3 meldingen *werkte niet* en meer mislukt dan werkt. Kijk of het
+  profiel nog klopt.
+- **Platform**: `alle`, `linux` (geldt ook voor de Pi), `pi` of `windows`. Bijvoorbeeld de IC-9700: op elk platform
+  PTT via CAT, en op Windows daarnaast PTT via RTS op poort B.
+- **Hamlib vanaf**: voor sets die pas in een nieuwe Hamlib zitten (FTX-1: 4.7). Een programma met een oudere Hamlib
+  krijgt dat profiel niet.
+
+**Setprofielen → Sets.** Merk, model, Hamlib-nummer, Yaesu-ID (antwoord op `ID;`), banden, USB-kenmerken en
+**tips** (menu-instellingen op de set; de programma's laten die zien bij het voorstel van Zoek mijn set).
+
+- USB-kenmerken: één per regel, `VID:PID` en eventueel een stukje van de naam. `10c4:ea60 IC-9700` past alleen als
+  *IC-9700* in de USB-naam staat (alle Icoms hebben dezelfde chip). `10c4:ea70` zonder naam past op elke Yaesu met
+  een CP2105; het Yaesu-ID maakt het daarna precies.
+- Komt er een melding met een Hamlib-model dat nog niet in de lijst staat, dan maakt de plugin een set
+  *Hamlib-model 1234* zonder merk. Geef hem een merk en naam; tot dan staat hij niet in de keuzelijst.
+
+**Setprofielen → Meldingen.** De laatste 200 meldingen: welk profiel, werkt of mislukt, programma en versie,
+platform, Hamlib-versie en de USB-chip van de CAT-poort. Geen roepnaam en geen IP-adres. *Station* is een
+versleuteld nummer, zodat je ziet of twee meldingen van hetzelfde station komen.
+
+**Setprofielen → Importeren / exporteren.**
+
+- *JSON downloaden*: alles behalve afgekeurde profielen. Goed als reservekopie, en als momentopname die met een
+  release van een programma meegaat (zodat een Pi zonder internet ook de lijst heeft).
+- *Importeren*: plak JSON in hetzelfde formaat. Handig als een gebruiker een zoeklog mailt: Claude maakt er een
+  profiel van en jij plakt het hier. Een profiel zonder status wordt *goedgekeurd*; een profiel dat al bestaat
+  wordt overgeslagen. Voorbeeld:
+
+  ```json
+  {"sets": [{"merk": "Yaesu", "model": "FTDX3000", "hamlib_model": 1037,
+    "profielen": [{"platform": "windows", "cat_model": 1037, "cat_baud": 38400, "ptt_methode": "CAT",
+                   "cat_mode": "PKTUSB", "modem": "300", "notitie": "uit zoeklog december"}]}]}
+  ```
+
+**Setprofielen → Instellingen.**
+
+- *Bevestigd na*: na hoeveel verschillende stations een profiel vanzelf *bevestigd* wordt (standaard 2).
+- *Daglimiet*: hoeveel meldingen één IP-adres per dag mag sturen (standaard 20).
+- *Programma's*: welke programma's meldingen mogen sturen (standaard `AX25Chat,Noodnet,WeSC`). Een nieuw programma
+  voeg je hier toe; meer is er niet nodig.
+- Daaronder staan de adressen van de API.
+
+## Privacy en spam
+
+- Opgeslagen per melding: profiel, werkt/mislukt, programma en versie, platform, Hamlib-versie, USB-chip van de
+  CAT-poort, Yaesu-ID, datum, en een **versleuteld** installatienummer (een willekeurig nummer dat het programma zelf
+  maakt). Geen roepnaam, naam, e-mail, computernaam, COM-poort of IP-adres.
+- Het IP-adres wordt alleen gebruikt voor de daglimiet, als hash met een zout dat elke dag anders is. Die tabel
+  wordt elke dag geleegd.
+- Eén stem per station per profiel; een nieuwe melding van hetzelfde station vervangt de vorige.
+- Elk veld wordt gecontroleerd (vaste lijsten voor snelheid, PTT, mode, modem, platform). Gebruikers kunnen geen
+  vrije tekst in profielen zetten; tips en notities schrijf alleen jij.
+- Een nieuw profiel gaat pas naar de programma's als genoeg verschillende stations het bevestigen, of als jij het
+  goedkeurt. Een fout profiel kost een gebruiker hooguit één mislukte proef van een paar seconden.

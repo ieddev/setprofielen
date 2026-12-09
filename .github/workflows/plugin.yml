@@ -1,0 +1,81 @@
+# Controleert de plugin en maakt setprofielen.zip (om te uploaden in WordPress).
+# Een nieuwe release gaat vanzelf: verhoog "Version:" in plugin/setprofielen/setprofielen.php (bijv. 0.3.0); na de merge
+# naar main maakt deze workflow tag v0.3.0 en de release met de zip. Anders staat de zip alleen onder Actions, Artifacts.
+name: Plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: PHP-bestanden controleren
+        run: for f in $(find plugin -name '*.php'); do php -l "$f" || exit 1; done
+
+      - name: Versie
+        run: |
+          versie="$(sed -n 's/^ \* Version: *//p' plugin/setprofielen/setprofielen.php | tr -d ' \r')"
+          grep -q "'SETPROFIELEN_VERSIE', '$versie'" plugin/setprofielen/setprofielen.php \
+            || { echo "SETPROFIELEN_VERSIE klopt niet met Version: $versie"; exit 1; }
+          uitgeven=nee
+          if [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == push ]] && ! git rev-parse -q --verify "refs/tags/v$versie" >/dev/null; then
+            uitgeven=ja
+          fi
+          echo "VERSIE=$versie" >> "$GITHUB_ENV"
+          echo "UITGEVEN=$uitgeven" >> "$GITHUB_ENV"
+
+      - name: Test tegen WordPress + MySQL
+        run: |
+          sudo systemctl start mysql      # staat al op ubuntu-latest (root / root)
+          mysql -uroot -proot -h127.0.0.1 -e "CREATE DATABASE wp; CREATE USER 'wp'@'%' IDENTIFIED BY 'wp'; GRANT ALL ON wp.* TO 'wp'@'%';"
+          curl -sSL https://wordpress.org/latest.tar.gz | tar xz -C "$RUNNER_TEMP"
+          wp="$RUNNER_TEMP/wordpress"
+          sed -e "s/database_name_here/wp/; s/username_here/wp/; s/password_here/wp/; s/'localhost'/'127.0.0.1'/" \
+            "$wp/wp-config-sample.php" > "$wp/wp-config.php"
+          cp -r plugin/setprofielen "$wp/wp-content/plugins/"
+          (cd "$wp" && php -S 127.0.0.1:8099 >/dev/null 2>&1 &)
+          sleep 2
+          curl -s -o /dev/null "http://127.0.0.1:8099/wp-admin/install.php?step=2" --data \
+            "weblog_title=Test&user_name=admin&admin_password=test1234&admin_password2=test1234&pw_weak=1&admin_email=test@example.com&blog_public=0"
+          php -r 'define("WP_ADMIN", true); $_SERVER["HTTP_HOST"]="127.0.0.1:8099"; require "'"$wp"'/wp-load.php";
+                  require_once ABSPATH . "wp-admin/includes/plugin.php";
+                  $r = activate_plugin("setprofielen/setprofielen.php"); if (is_wp_error($r)) { echo $r->get_error_message(); exit(1); }
+                  echo "geactiveerd\n";'
+          python3 tests/test_setprofielen.py "http://127.0.0.1:8099/?rest_route=/setprofielen/v1"
+
+      - name: Zip maken
+        run: |
+          mkdir -p uit
+          (cd plugin && zip -qr ../uit/setprofielen.zip setprofielen)
+          cp uit/setprofielen.zip "uit/setprofielen-$VERSIE.zip"
+          unzip -l uit/setprofielen.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setprofielen-${{ env.VERSIE }}
+          path: uit/setprofielen.zip
+
+      - name: Release maken
+        if: env.UITGEVEN == 'ja'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSIE }}
+          name: Setprofielen ${{ env.VERSIE }}
+          body: |
+            WordPress-plugin Setprofielen ${{ env.VERSIE }}.
+            Installeren of bijwerken: WordPress → Plugins → Nieuwe plugin → Plugin uploaden → setprofielen.zip.
+            Uitleg: docs/BEHEER.md.
+          files: |
+            uit/setprofielen.zip
+            uit/setprofielen-${{ env.VERSIE }}.zip
