@@ -59,6 +59,7 @@ function setprofielen_installeer(): void
     add_option('setprofielen_limiet', 20);        // meldingen per IP-adres per dag
     add_option('setprofielen_versie', 1);
     add_option('setprofielen_programmas', 'AX25Chat,Noodnet,WeSC');
+    add_option('setprofielen_mail', 1);              // mail naar het beheerdersadres bij een nieuw profiel
     update_option(setprofielen_db_versie_optie(), SETPROFIELEN_DB_VERSIE);
 }
 
@@ -87,6 +88,9 @@ function setprofielen_maak_tabellen(): void
     $p = setprofielen_tabel('profielen');
     $m = setprofielen_tabel('meldingen');
     $l = setprofielen_tabel('limiet');
+    $g = setprofielen_tabel('gebruik');
+    $i = setprofielen_tabel('installaties');
+    $b = setprofielen_tabel('bezoek');
     $sql = [
         "CREATE TABLE $s (
   id int unsigned NOT NULL AUTO_INCREMENT,
@@ -158,6 +162,29 @@ function setprofielen_maak_tabellen(): void
   dag date NOT NULL,
   aantal int unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (ip,dag)
+) $tekenset;",
+        "CREATE TABLE $g (
+  dag date NOT NULL,
+  programma varchar(20) NOT NULL DEFAULT '',
+  opgehaald int unsigned NOT NULL DEFAULT 0,
+  ongewijzigd int unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY  (dag,programma)
+) $tekenset;",
+        "CREATE TABLE $i (
+  id char(64) NOT NULL DEFAULT '',
+  programma varchar(20) NOT NULL DEFAULT '',
+  versie varchar(30) NOT NULL DEFAULT '',
+  platform varchar(10) NOT NULL DEFAULT '',
+  eerste date NOT NULL,
+  laatste date NOT NULL,
+  PRIMARY KEY  (id),
+  KEY eerste (eerste),
+  KEY laatste (laatste)
+) $tekenset;",
+        "CREATE TABLE $b (
+  dag date NOT NULL,
+  id char(64) NOT NULL DEFAULT '',
+  PRIMARY KEY  (dag,id)
 ) $tekenset;",
     ];
     // dbDelta werkt altijd met de globale $wpdb: bij een eigen database die even omwisselen.

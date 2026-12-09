@@ -77,6 +77,16 @@ dan Exporteren en Importeren).
 platform, Hamlib-versie en de USB-chip van de CAT-poort. Geen roepnaam en geen IP-adres. *Station* is een
 versleuteld nummer, zodat je ziet of twee meldingen van hetzelfde station komen.
 
+**Setprofielen → Gebruik.** Hoe vaak de lijst wordt opgehaald, anoniem geteld:
+
+- Bovenaan het aantal installaties in totaal, actief in de laatste 30 dagen en nieuw in de laatste 30 dagen.
+- *Per programma*: hoeveel installaties per programma en platform (Pi, Linux, Windows).
+- *Laatste 30 dagen*, per dag: hoe vaak de lijst echt is opgehaald, hoe vaak een programma hoorde dat er niets nieuws
+  was (*al bij*), hoeveel verschillende stations er vroegen en hoeveel daarvan voor het eerst.
+
+Een installatie is een willekeurig nummer dat het programma één keer maakt (AX25Chat vanaf win-v0.33). Programma's
+zonder dat nummer tellen alleen mee bij *Lijst opgehaald*, onder *anders* als ze zich niet bekendmaken.
+
 **Setprofielen → Importeren / exporteren.**
 
 - *JSON downloaden*: alles behalve afgekeurde profielen. Goed als reservekopie, en als momentopname die met een
@@ -95,6 +105,9 @@ versleuteld nummer, zodat je ziet of twee meldingen van hetzelfde station komen.
 
 - *Bevestigd na*: na hoeveel verschillende stations een profiel vanzelf *bevestigd* wordt (standaard 2).
 - *Daglimiet*: hoeveel meldingen één IP-adres per dag mag sturen (standaard 20).
+- *Mail*: een mail naar het beheerdersadres van WordPress (Instellingen → Algemeen) bij elk nieuw profiel, met de
+  set, de instellingen en van welk programma het kwam. Standaard aan. Je hoeft niets met de mail te doen: na genoeg
+  stations wordt het profiel vanzelf bevestigd; vertrouw je het niet, keur het dan af.
 - *Programma's*: welke programma's meldingen mogen sturen (standaard `AX25Chat,Noodnet,WeSC`). Een nieuw programma
   voeg je hier toe; meer is er niet nodig.
 - Daaronder staan de adressen van de API.
@@ -104,6 +117,9 @@ versleuteld nummer, zodat je ziet of twee meldingen van hetzelfde station komen.
 - Opgeslagen per melding: profiel, werkt/mislukt, programma en versie, platform, Hamlib-versie, USB-chip van de
   CAT-poort, Yaesu-ID, datum, en een **versleuteld** installatienummer (een willekeurig nummer dat het programma zelf
   maakt). Geen roepnaam, naam, e-mail, computernaam, COM-poort of IP-adres.
+- Bij het ophalen van de lijst: per dag en programma een teller; per installatie een **versleuteld** nummer met
+  programma, versie, platform en de eerste en laatste dag. Welke installatie op welke dag ophaalde (voor *Stations*
+  per dag) wordt na 90 dagen gewist.
 - Het IP-adres wordt alleen gebruikt voor de daglimiet, als hash met een zout dat elke dag anders is. Die tabel
   wordt elke dag geleegd.
 - Eén stem per station per profiel; een nieuwe melding van hetzelfde station vervangt de vorige.

@@ -11,6 +11,15 @@ momentopname mee te leveren met een release.
 - Antwoord met een `ETag` (bijv. `"sp-23"`). Stuur die bij de volgende keer mee als `If-None-Match`: is er niets
   veranderd, dan komt er `304` zonder inhoud.
 - `Cache-Control: public, max-age=300`.
+- Stuur voor de telling (tabblad *Gebruik*) deze koppen mee; allemaal mogen ze ontbreken:
+
+  | Kop | Voorbeeld |
+  |---|---|
+  | `X-Setprofielen-Programma` | `AX25Chat/win-v0.33` (programma/versie) |
+  | `X-Setprofielen-Platform` | `pi`, `linux` of `windows` |
+  | `X-Setprofielen-Installatie` | een willekeurig nummer dat het programma één keer maakt en bewaart (8-64 tekens) |
+
+  Laat de gebruiker weten dat dit nummer meegaat; het zegt niets over wie hij is.
 
 ```json
 {

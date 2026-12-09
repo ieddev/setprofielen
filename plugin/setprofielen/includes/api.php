@@ -51,11 +51,9 @@ function setprofielen_api_alle(WP_REST_Request $req): WP_REST_Response
 {
     $versie = (int) get_option('setprofielen_versie', 1);
     $etag = '"sp-' . $versie . '"';
-    if (trim((string) $req->get_header('if_none_match')) === $etag) {
-        $r = new WP_REST_Response(null, 304);
-    } else {
-        $r = new WP_REST_Response(setprofielen_alles());
-    }
+    $ongewijzigd = trim((string) $req->get_header('if_none_match')) === $etag;
+    $r = $ongewijzigd ? new WP_REST_Response(null, 304) : new WP_REST_Response(setprofielen_alles());
+    setprofielen_tel($req, $ongewijzigd);
     $r->header('ETag', $etag);
     $r->header('Cache-Control', 'public, max-age=300');
     return $r;
@@ -218,6 +216,7 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
         if (!$profiel) {
             return setprofielen_fout('Opslaan lukte niet.', 500);
         }
+        $nieuw_profiel = true;
     }
     $pid = (int) $profiel['id'];
     $tm = setprofielen_tabel('meldingen');
@@ -230,6 +229,9 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
         $pid, $hash, $programma, $versie, $platform, $hamlib, $usb ? trim($usb[0] . ' ' . $usb[1]) : '', $yaesu,
         $uitkomst, setprofielen_nu()));
     $status = setprofielen_tel_opnieuw($pid);
+    if (!empty($nieuw_profiel)) {
+        setprofielen_mail_nieuw($pid);
+    }
     if (in_array($status, SETPROFIELEN_ZICHTBAAR, true) && $usb) {
         setprofielen_koppel_usb($set_id, $usb);
     }
