@@ -1,7 +1,9 @@
 <?php
 /**
  * Startvulling: de sets die AX25Chat al kent (MODELLEN in gemeenschappelijk/ax25chat_rig.py, stand win-v0.30) en de
- * combinaties die echt getest zijn. Alleen bij de eerste activering, als de tabel met sets nog leeg is.
+ * combinaties die echt getest zijn. Bij de eerste activering, als de tabel met sets nog leeg is. Bij het bijwerken van de
+ * plugin komen sets die er nog niet zijn erbij (setprofielen_startvulling_aanvullen), met hun profielen; wat de
+ * beheerder zelf veranderde of weggooide, blijft zo.
  */
 
 if (!defined('ABSPATH')) {
@@ -54,10 +56,18 @@ function setprofielen_start_sets(): array
         ['Kenwood', 'TM-V71', 2035, '', 0, 1, [], ''],
         ['Kenwood', 'TH-D74', 2042, '', 0, 1, [], ''],
         ['Kenwood', 'TS-790', 2007, '', 0, 1, [], ''],
+        // Sets zonder CAT (hamlib 0): via een DigiRig of losse geluidskaart; de gebruiker kiest ze zelf.
+        ['Baofeng', 'UV-5R', 0, '', 0, 1, [],
+            "Geen CAT: zet het kanaal of de frequentie op de set zelf.\n" .
+            "Met een DigiRig: PTT via RTS, VOX op de set uit. TXDELAY 300-400 ms (Handmatig instellen).\n" .
+            "Lage zendstand, squelch laag (SQL 1-2). Volume rond de helft; de luistertest zegt of het goed staat."],
+        ['Motorola', 'GM-340', 0, '', 0, 1, [],
+            "Geen CAT: programmeer vooraf een kanaal met de packetfrequentie (en een met 144,800 voor APRS).\n" .
+            "Met een DigiRig: PTT via RTS. APRS-baken alleen als de set zelf op 144,800 staat."],
     ];
 }
 
-/** [hamlib van de set, profiel, status, notitie] */
+/** [hamlib van de set (of het model bij een set zonder CAT), profiel, status, notitie] */
 function setprofielen_start_profielen(): array
 {
     return [
@@ -76,29 +86,57 @@ function setprofielen_start_profielen(): array
         [1051, ['platform' => 'alle', 'cat_model' => 1051, 'cat_baud' => 38400, 'ptt_methode' => 'CAT',
             'cat_mode' => 'PKTFM', 'modem' => '1200', 'geluid' => 'USB Audio CODEC', 'hamlib_min' => '4.7'],
             'nieuw', 'Volgens Yaesu en Hamlib; nog niet getest.'],
+        ['UV-5R', ['platform' => 'alle', 'cat_model' => 0, 'aansluiting' => 'digirig', 'ptt_methode' => 'RTS',
+            'modem' => '1200', 'txdelay_ms' => 350, 'geluid' => 'USB Audio Device'],
+            'goedgekeurd', 'Getest door PD3PAM: UV-5R met DigiRig, PTT via RTS.'],
+        ['GM-340', ['platform' => 'alle', 'cat_model' => 0, 'aansluiting' => 'digirig', 'ptt_methode' => 'RTS',
+            'modem' => '1200', 'txdelay_ms' => 300, 'geluid' => 'USB Audio Device'],
+            'goedgekeurd', 'Getest door PD3PAM: GM-340 met DigiRig, PTT via RTS.'],
     ];
 }
 
 function setprofielen_startvulling(): void
 {
+    setprofielen_vul(setprofielen_start_sets());
+}
+
+/** Sets uit de startvulling die er nog niet zijn (zelfde merk en model) erbij zetten, met hun profielen. */
+function setprofielen_startvulling_aanvullen(): void
+{
+    $db = setprofielen_db();
+    $bestaand = [];
+    foreach ($db->get_results('SELECT merk, model FROM ' . setprofielen_tabel('sets'), ARRAY_A) ?: [] as $r) {
+        $bestaand[strtolower($r['merk'] . '|' . $r['model'])] = 1;
+    }
+    $nieuw = array_values(array_filter(setprofielen_start_sets(),
+        fn($x) => !isset($bestaand[strtolower($x[0] . '|' . $x[1])])));
+    if ($nieuw) {
+        setprofielen_vul($nieuw);
+    }
+}
+
+/** De sets erin zetten, met de profielen uit de startvulling die bij deze sets horen. */
+function setprofielen_vul(array $sets): void
+{
     $db = setprofielen_db();
     $nu = setprofielen_nu();
     $ids = [];
-    foreach (setprofielen_start_sets() as [$merk, $model, $hamlib, $yid, $hf, $geenhf, $usb, $tips]) {
+    foreach ($sets as [$merk, $model, $hamlib, $yid, $hf, $geenhf, $usb, $tips]) {
         $db->insert(setprofielen_tabel('sets'), ['merk' => $merk, 'model' => $model, 'hamlib_model' => $hamlib,
             'yaesu_id' => $yid, 'alleen_hf' => $hf, 'geen_hf' => $geenhf, 'tips' => $tips, 'bijgewerkt' => $nu]);
-        $ids[$hamlib] = (int) $db->insert_id;
+        $sleutel = $hamlib ?: $model;
+        $ids[$sleutel] = (int) $db->insert_id;
         foreach ($usb as [$vp, $naam]) {
-            $db->insert(setprofielen_tabel('usb'), ['set_id' => $ids[$hamlib], 'vid_pid' => $vp, 'naam' => $naam]);
+            $db->insert(setprofielen_tabel('usb'), ['set_id' => $ids[$sleutel], 'vid_pid' => $vp, 'naam' => $naam]);
         }
     }
-    foreach (setprofielen_start_profielen() as [$hamlib, $in, $status, $notitie]) {
+    foreach (setprofielen_start_profielen() as [$sleutel, $in, $status, $notitie]) {
         [$p] = setprofielen_controleer_profiel($in);
-        if (!$p || empty($ids[$hamlib])) {
+        if (!$p || empty($ids[$sleutel])) {
             continue;
         }
         $db->insert(setprofielen_tabel('profielen'), array_merge($p, [
-            'set_id' => $ids[$hamlib], 'sleutel' => setprofielen_sleutel($ids[$hamlib], $p), 'status' => $status,
+            'set_id' => $ids[$sleutel], 'sleutel' => setprofielen_sleutel($ids[$sleutel], $p), 'status' => $status,
             'bron' => 'start', 'notitie' => $notitie, 'aangemaakt' => $nu, 'bijgewerkt' => $nu,
         ]));
     }

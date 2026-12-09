@@ -63,6 +63,12 @@ dan Exporteren en Importeren).
   PTT via CAT, en op Windows daarnaast PTT via RTS op poort B.
 - **Hamlib vanaf**: voor sets die pas in een nieuwe Hamlib zitten (FTX-1: 4.7). Een programma met een oudere Hamlib
   krijgt dat profiel niet.
+- **Sets zonder CAT** (vanaf v0.4.0), bijv. een UV-5R of GM-340 met een DigiRig: Hamlib-model **0** en een
+  **Aansluiting** (DigiRig, losse USB-geluidskaart of andere interface). Zo'n profiel geeft TXDELAY, modem en de tips
+  van de set. Typt een gebruiker een set in die er nog niet is, dan komt er een set zonder merk bij (*Sets*, merk —);
+  geef hem een merk en model, dan staat hij voortaan in de keuzelijst van de programma's.
+- Bij het bijwerken van de plugin komen nieuwe sets uit de startvulling erbij (v0.4.0: Baofeng UV-5R en Motorola
+  GM-340, met hun DigiRig-profiel). Wat je zelf hebt aangepast of verwijderd, blijft zoals het is.
 
 **Setprofielen → Sets.** Merk, model, Hamlib-nummer, Yaesu-ID (antwoord op `ID;`), banden, USB-kenmerken en
 **tips** (menu-instellingen op de set; de programma's laten die zien bij het voorstel van Zoek mijn set).

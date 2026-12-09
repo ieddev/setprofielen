@@ -199,7 +199,15 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
     }
 
     $db = setprofielen_db();
-    $set_id = setprofielen_set_voor_melding($p['cat_model'], $yaesu);
+    if ($p['cat_model'] === 0) {
+        // Set zonder CAT (bijv. UV-5R met een DigiRig): de gebruiker koos de set uit /sets of typte de naam.
+        $set_id = setprofielen_set_zonder_cat((int) ($in['set_id'] ?? 0), (string) ($in['set_naam'] ?? ''));
+        if (!$set_id) {
+            return setprofielen_fout('Kies de set (set_id uit /sets) of vul de naam in (set_naam).');
+        }
+    } else {
+        $set_id = setprofielen_set_voor_melding($p['cat_model'], $yaesu);
+    }
     $sleutel = setprofielen_sleutel($set_id, $p);
     $tp = setprofielen_tabel('profielen');
     $profiel = $db->get_row($db->prepare("SELECT * FROM $tp WHERE sleutel = %s", $sleutel), ARRAY_A);
@@ -208,9 +216,9 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
         // startvulling): dan telt de melding daar mee in plaats van een dubbel profiel te maken.
         $profiel = $db->get_row($db->prepare("SELECT * FROM $tp WHERE set_id = %d AND platform IN (%s, 'alle')
             AND cat_model = %d AND cat_baud = %d AND cat_handshake = %s AND ptt_methode = %s AND ptt_letter = %s
-            AND cat_mode = %s AND modem = %s ORDER BY (platform = %s) DESC, id LIMIT 1",
+            AND cat_mode = %s AND modem = %s AND aansluiting = %s ORDER BY (platform = %s) DESC, id LIMIT 1",
             $set_id, $p['platform'], $p['cat_model'], $p['cat_baud'], $p['cat_handshake'], $p['ptt_methode'],
-            $p['ptt_letter'], $p['cat_mode'], $p['modem'], $p['platform']), ARRAY_A);
+            $p['ptt_letter'], $p['cat_mode'], $p['modem'], $p['aansluiting'], $p['platform']), ARRAY_A);
     }
     if (!$profiel) {
         if ($uitkomst === 'mislukt') {
@@ -241,7 +249,8 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
     if (!empty($nieuw_profiel)) {
         setprofielen_mail_nieuw($pid);
     }
-    if (in_array($status, SETPROFIELEN_ZICHTBAAR, true) && $usb) {
+    // Alleen bij CAT hoort de USB-chip bij de set; bij een DigiRig is het de chip van de DigiRig.
+    if (in_array($status, SETPROFIELEN_ZICHTBAAR, true) && $usb && $p['cat_model'] > 0) {
         setprofielen_koppel_usb($set_id, $usb);
     }
     return new WP_REST_Response([
@@ -252,6 +261,31 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
             ? 'Dank je. Het profiel wordt gedeeld zodra nog een station het bevestigt of de beheerder het goedkeurt.'
             : 'Dank je. Je melding telt mee.',
     ]);
+}
+
+/**
+ * Het set-nummer voor een set zonder CAT: een bestaande set (id uit /sets), of op naam ('Baofeng UV-5R' of 'UV-5R').
+ * Onbekende naam: een nieuwe set zonder merk; de beheerder geeft hem later een merk (tot dan niet in /sets). 0 = niets.
+ */
+function setprofielen_set_zonder_cat(int $id, string $naam): int
+{
+    $db = setprofielen_db();
+    $ts = setprofielen_tabel('sets');
+    if ($id > 0 && (int) $db->get_var($db->prepare("SELECT id FROM $ts WHERE id = %d", $id))) {
+        return $id;
+    }
+    $naam = setprofielen_schoon_tekst($naam, 60);
+    if ($naam === '') {
+        return 0;
+    }
+    $id = (int) $db->get_var($db->prepare("SELECT id FROM $ts WHERE LOWER(CONCAT(merk, ' ', model)) = LOWER(%s)
+        OR LOWER(model) = LOWER(%s) ORDER BY (merk <> '') DESC, id LIMIT 1", $naam, $naam));
+    if ($id) {
+        return $id;
+    }
+    $db->insert($ts, ['merk' => '', 'model' => $naam, 'hamlib_model' => 0, 'yaesu_id' => '', 'tips' => '',
+        'bijgewerkt' => setprofielen_nu()]);
+    return (int) $db->insert_id;
 }
 
 /** Het set-nummer voor een melding: via het Yaesu-ID, anders het Hamlib-model; onbekend -> nieuwe set zonder merk. */

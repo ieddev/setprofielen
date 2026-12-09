@@ -89,7 +89,8 @@ function setprofielen_mail_nieuw(int $pid): void
         '',
         "Set:        $set",
         "Platform:   {$p['platform']}",
-        "Hamlib:     model {$p['cat_model']}, {$p['cat_baud']} baud" . ($p['cat_handshake'] ? ', zonder handshake' : ''),
+        (int) $p['cat_model'] ? "Hamlib:     model {$p['cat_model']}, {$p['cat_baud']} baud" . ($p['cat_handshake'] ? ', zonder handshake' : '')
+            : "Aansluiting: {$p['aansluiting']} (geen CAT), TXDELAY {$p['txdelay_ms']} ms",
         "PTT:        {$p['ptt_methode']}" . ($p['ptt_letter'] ? " poort {$p['ptt_letter']}" : ''),
         'Mode/modem: ' . ($p['cat_mode'] ?: 'auto') . ' / ' . ($p['modem'] ?: 'auto'),
         'Van:        ' . trim(($m['programma'] ?? '') . ' ' . ($m['versie'] ?? '')) . ', Hamlib ' . ($m['hamlib'] ?? '?'),

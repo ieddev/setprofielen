@@ -54,6 +54,8 @@ function setprofielen_installeer(): void
     setprofielen_maak_tabellen();
     if (!(int) setprofielen_db()->get_var('SELECT COUNT(*) FROM ' . setprofielen_tabel('sets'))) {
         setprofielen_startvulling();
+    } else {
+        setprofielen_startvulling_aanvullen();       // nieuwe sets uit een nieuwere versie (bijv. sets zonder CAT)
     }
     add_option('setprofielen_drempel', 2);        // aantal verschillende installaties voor 'bevestigd'
     add_option('setprofielen_limiet', 20);        // meldingen per IP-adres per dag
@@ -128,6 +130,7 @@ function setprofielen_maak_tabellen(): void
   modem varchar(5) NOT NULL DEFAULT '',
   txdelay_ms smallint unsigned NOT NULL DEFAULT 0,
   geluid varchar(60) NOT NULL DEFAULT '',
+  aansluiting varchar(12) NOT NULL DEFAULT '',
   hamlib_min varchar(12) NOT NULL DEFAULT '',
   status varchar(12) NOT NULL DEFAULT 'nieuw',
   werkt int unsigned NOT NULL DEFAULT 0,
