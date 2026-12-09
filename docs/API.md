@@ -101,4 +101,7 @@ Antwoord: `{"ok": true, "profiel_id": 9, "status": "nieuw", "uitleg": "..."}`. F
 `{"ok": false, "fout": "..."}`; te veel meldingen: 429.
 
 Een nieuwe combinatie wordt een profiel met status *nieuw*; dezelfde combinatie van een ander station telt mee.
+Staan dezelfde instellingen er al voor `alle` platforms, of met een `hamlib_min` (bijv. uit de startvulling), dan telt
+de melding daar mee en komt er geen tweede profiel voor alleen dit platform. `txdelay_ms` en `geluid` tellen niet mee
+bij het vergelijken.
 Een `mislukt` voor een combinatie die nog niet bestaat, wordt niet bewaard.
