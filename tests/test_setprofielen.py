@@ -125,6 +125,37 @@ class TestSetprofielen(unittest.TestCase):
         self.assertEqual([p["id"] for p in data["profielen"]], [b["profiel_id"]])
         self.assertEqual(data["profielen"][0]["hamlib_min"], "4.7")
 
+    def test_5c_set_zonder_cat(self):
+        st, _, data = haal("/alle")
+        uv = next(s for s in data["sets"] if s["model"] == "UV-5R")
+        self.assertEqual((uv["merk"], uv["hamlib_model"], uv["usb"]), ("Baofeng", 0, []))
+        p = uv["profielen"][0]
+        self.assertEqual((p["cat_model"], p["aansluiting"], p["ptt_methode"]), (0, "digirig", "RTS"))
+        digirig = "10c4:ea60 Silicon Labs CP2102 USB to UART Bridge Controller"
+        # Gekozen uit /sets: telt mee bij het bestaande profiel
+        st, a = meld(yaesu_id="", usb=digirig, set_id=uv["id"],
+                     profiel={"cat_model": 0, "aansluiting": "digirig", "ptt_methode": "RTS", "modem": "1200",
+                              "txdelay_ms": 400})
+        self.assertEqual((st, a["profiel_id"]), (200, p["id"]))
+        # Zelf ingetypt, onbekende set: nieuwe set zonder merk, nieuw profiel
+        st, b = meld(yaesu_id="", usb=digirig, set_naam="Quansheng UV-K5",
+                     profiel={"cat_model": 0, "aansluiting": "digirig", "ptt_methode": "RTS", "modem": "1200"})
+        self.assertEqual((st, b["status"]), (200, "nieuw"))
+        st, _, sets = haal("/sets")
+        self.assertNotIn("Quansheng UV-K5", [s["model"] for s in sets["sets"]], "nog geen merk: niet in /sets")
+        # Op naam gevonden ('Baofeng UV-5R')
+        st, c = meld(yaesu_id="", usb=digirig, set_naam="baofeng uv-5r",
+                     profiel={"cat_model": 0, "aansluiting": "digirig", "ptt_methode": "RTS", "modem": "1200"})
+        self.assertEqual(c["profiel_id"], p["id"])
+        # De USB-chip van de DigiRig wordt nooit aan de UV-5R gekoppeld
+        st, _, data = haal("/alle")
+        self.assertEqual(next(s for s in data["sets"] if s["model"] == "UV-5R")["usb"], [])
+        # Zonder set of met CAT-PTT: fout
+        st, d = meld(yaesu_id="", profiel={"cat_model": 0, "aansluiting": "digirig", "ptt_methode": "RTS"})
+        self.assertEqual(st, 400)
+        st, d = meld(yaesu_id="", set_id=uv["id"], profiel={"cat_model": 0, "aansluiting": "digirig", "ptt_methode": "CAT"})
+        self.assertEqual(st, 400)
+
     def test_6_onbekende_set(self):
         st, a = meld(yaesu_id="", usb="0403:6001 FTDI FT232R USB UART",
                      profiel={"cat_model": 2048, "cat_baud": 9600, "ptt_methode": "CAT"})

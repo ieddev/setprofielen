@@ -97,6 +97,13 @@ wat er verstuurd wordt.
 | `profiel.modem` | `""`, `auto`, `300`, `1200` of `9600` |
 | `uitkomst` | `werkt` of `mislukt` |
 
+**Set zonder CAT** (vanaf v0.4.0; bijv. een UV-5R met een DigiRig): `profiel.cat_model` `0`, `profiel.aansluiting`
+`digirig`, `geluidskaart` (losse USB-geluidskaart, VOX) of `anders`, en `ptt_methode` `RTS`, `DTR` of `VOX`.
+`cat_baud` en `cat_handshake` doen dan niet mee. Zeg welke set het is met `set_id` (een `id` uit `/sets`) of
+`set_naam` (vrij ingetypt, bijv. `Baofeng UV-5R`; gezocht op merk + model of alleen model). Een onbekende naam wordt
+een nieuwe set zonder merk; die komt pas in `/sets` als de beheerder hem een merk geeft. `usb` is dan de chip van de
+DigiRig en wordt **niet** aan de set gekoppeld. In `/alle` hebben zulke profielen `cat_model` 0 en een `aansluiting`.
+
 Antwoord: `{"ok": true, "profiel_id": 9, "status": "nieuw", "uitleg": "..."}`. Fout: status 400 met
 `{"ok": false, "fout": "..."}`; te veel meldingen: 429.
 

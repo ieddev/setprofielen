@@ -13,6 +13,8 @@ const SETPROFIELEN_ZICHTBAAR = ['bevestigd', 'goedgekeurd'];         // wat de A
 const SETPROFIELEN_BAUD = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200];
 const SETPROFIELEN_PTT = ['CAT', 'RTS', 'DTR', 'VOX'];
 const SETPROFIELEN_MODE = ['', 'PKTFM', 'PKTUSB', 'PKTLSB', 'FM'];
+/** Hoe een set zonder CAT aan de computer hangt ('' = de set zelf, met CAT). */
+const SETPROFIELEN_AANSLUITING = ['', 'digirig', 'geluidskaart', 'anders'];
 const SETPROFIELEN_MODEM = ['', 'auto', '300', '1200', '9600'];
 /** Programma's die meldingen mogen sturen (aan te passen op Setprofielen → Instellingen). */
 function setprofielen_programmas(): array
@@ -29,12 +31,18 @@ function setprofielen_controleer_profiel(array $in): array
 {
     $p = [];
     $model = (int) ($in['cat_model'] ?? 0);
-    if ($model < 1 || $model > 99999) {
-        return [null, 'cat_model moet een Hamlib-modelnummer zijn (1-99999)'];
+    $aansl = strtolower((string) ($in['aansluiting'] ?? ''));
+    if (!in_array($aansl, SETPROFIELEN_AANSLUITING, true)) {
+        return [null, 'aansluiting moet leeg, digirig, geluidskaart of anders zijn'];
+    }
+    $zonder_cat = $model === 0 && $aansl !== '';
+    if (!$zonder_cat && ($model < 1 || $model > 99999)) {
+        return [null, 'cat_model moet een Hamlib-modelnummer zijn (1-99999), of 0 met een aansluiting (set zonder CAT)'];
     }
     $p['cat_model'] = $model;
-    $baud = (int) ($in['cat_baud'] ?? 0);
-    if (!in_array($baud, SETPROFIELEN_BAUD, true)) {
+    $p['aansluiting'] = $aansl;
+    $baud = $zonder_cat ? 0 : (int) ($in['cat_baud'] ?? 0);
+    if (!$zonder_cat && !in_array($baud, SETPROFIELEN_BAUD, true)) {
         return [null, 'cat_baud moet een van ' . implode(', ', SETPROFIELEN_BAUD) . ' zijn'];
     }
     $p['cat_baud'] = $baud;
@@ -46,6 +54,9 @@ function setprofielen_controleer_profiel(array $in): array
     $ptt = strtoupper((string) ($in['ptt_methode'] ?? 'CAT'));
     if (!in_array($ptt, SETPROFIELEN_PTT, true)) {
         return [null, 'ptt_methode moet ' . implode('/', SETPROFIELEN_PTT) . ' zijn'];
+    }
+    if ($zonder_cat && $ptt === 'CAT') {
+        return [null, 'een set zonder CAT zendt via RTS, DTR of VOX'];
     }
     $p['ptt_methode'] = $ptt;
     $letter = strtoupper((string) ($in['ptt_letter'] ?? ''));
@@ -95,6 +106,9 @@ function setprofielen_sleutel(int $set_id, array $p): string
 {
     $delen = [$set_id, $p['platform'], $p['cat_model'], $p['cat_baud'], $p['cat_handshake'], $p['ptt_methode'],
         $p['ptt_letter'], $p['cat_mode'], $p['modem'], $p['hamlib_min']];
+    if (($p['aansluiting'] ?? '') !== '') {
+        $delen[] = $p['aansluiting'];          // alleen dan: zo blijven de sleutels van bestaande profielen gelijk
+    }
     return sha1(implode('|', $delen));
 }
 
@@ -155,6 +169,7 @@ function setprofielen_profiel_uit(array $r): array
         'modem' => $r['modem'],
         'txdelay_ms' => (int) $r['txdelay_ms'],
         'geluid' => $r['geluid'],
+        'aansluiting' => $r['aansluiting'] ?? '',
         'hamlib_min' => $r['hamlib_min'],
         'status' => $r['status'],
         'werkt' => (int) $r['werkt'],

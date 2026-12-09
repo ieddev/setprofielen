@@ -181,7 +181,8 @@ function setprofielen_importeer(string $json): array
         }
         $hamlib = (int) ($s['hamlib_model'] ?? 0);
         $set_id = $hamlib ? (int) $db->get_var($db->prepare("SELECT id FROM $ts WHERE hamlib_model = %d ORDER BY id LIMIT 1",
-            $hamlib)) : 0;
+            $hamlib)) : (int) $db->get_var($db->prepare("SELECT id FROM $ts WHERE merk = %s AND model = %s ORDER BY id LIMIT 1",
+            sanitize_text_field($s['merk'] ?? ''), sanitize_text_field($s['model'])));   // set zonder CAT: op naam
         if (!$set_id) {
             $yid = is_array($s['yaesu_id'] ?? null) ? implode(',', $s['yaesu_id']) : (string) ($s['yaesu_id'] ?? '');
             $db->insert($ts, [
@@ -305,10 +306,10 @@ function setprofielen_tab_profielen(): void
         $knoppen[] = sprintf('<a href="%s">Bewerken</a>', esc_url(setprofielen_url(['bewerk' => $r['id']])));
         $knoppen[] = sprintf('<a href="%s" onclick="return confirm(\'Profiel %d verwijderen?\')" style="color:#b32d2e">Verwijderen</a>',
             esc_url(setprofielen_actie_url('profiel_weg', ['id' => $r['id']])), (int) $r['id']);
-        printf('<tr%s><td>%d</td><td>%s</td><td>%s</td><td>%d</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td>'
+        printf('<tr%s><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td>'
             . '<td>%s</td><td>%s</td><td><strong>%s</strong>%s</td><td>%d / %d</td><td>%s</td><td>%s</td></tr>',
             $twijfel ? ' style="background:#fcf0f1"' : '', (int) $r['id'], esc_html($namen[(int) $r['set_id']] ?? '?'),
-            esc_html($r['platform']), (int) $r['cat_model'], (int) $r['cat_baud'],
+            esc_html($r['platform']), (int) $r['cat_model'] ?: esc_html('geen CAT: ' . $r['aansluiting']), (int) $r['cat_baud'],
             esc_html($r['cat_handshake'] ?: 'standaard'), esc_html($r['ptt_methode'] . ($r['ptt_letter'] ? ' poort ' . $r['ptt_letter'] : '')),
             esc_html(trim(($r['cat_mode'] ?: 'auto') . ' / ' . ($r['modem'] ?: 'auto'))), esc_html($r['geluid']),
             esc_html($r['hamlib_min']), esc_html($r['status']), $twijfel ? '<br><em>vaak mislukt</em>' : '',
@@ -345,8 +346,11 @@ function setprofielen_form_profiel(int $id): void
         ['Set', setprofielen_select('set_id', setprofielen_setnamen(), $r['set_id'])],
         ['Platform', setprofielen_select('platform', array_combine(SETPROFIELEN_PLATFORMS, SETPROFIELEN_PLATFORMS), $r['platform'])
             . ' <span class="description">linux geldt ook voor de Pi</span>'],
-        ['Hamlib-model', '<input name="cat_model" type="number" required value="' . esc_attr($r['cat_model']) . '">'
-            . ' <span class="description">het nummer uit <code>rigctl -l</code>, bijv. 1035</span>'],
+        ['Hamlib-model', '<input name="cat_model" type="number" min="0" required value="' . esc_attr($r['cat_model']) . '">'
+            . ' <span class="description">het nummer uit <code>rigctl -l</code>, bijv. 1035; 0 bij een set zonder CAT</span>'],
+        ['Aansluiting', setprofielen_select('aansluiting', ['' => 'De set zelf (met CAT)', 'digirig' => 'DigiRig',
+            'geluidskaart' => 'Losse USB-geluidskaart (VOX)', 'anders' => 'Andere interface'], $r['aansluiting'] ?? '')
+            . ' <span class="description">alleen bij een set zonder CAT (Hamlib-model 0)</span>'],
         ['CAT-snelheid', setprofielen_select('cat_baud', array_combine(SETPROFIELEN_BAUD, SETPROFIELEN_BAUD), $r['cat_baud'])],
         ['Handshake', setprofielen_select('cat_handshake', ['' => 'Standaard van het model', 'geen' => 'Geen handshake, RTS aan'],
             $r['cat_handshake'])],
