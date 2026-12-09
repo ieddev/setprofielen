@@ -107,6 +107,24 @@ class TestSetprofielen(unittest.TestCase):
         st, _, data = haal("/profielen", yaesu_id="0462", platform="windows")
         self.assertEqual((data["profielen"][0]["werkt"], data["profielen"][0]["mislukt"]), (1, 1))
 
+    def test_5b_melding_telt_bij_profiel_voor_alle_platforms(self):
+        st, _, data = haal("/alle")
+        voor = next(p for s in data["sets"] if s["model"] == "IC-9700" for p in s["profielen"] if p["platform"] == "alle")
+        st, a = meld(yaesu_id="", usb="10c4:ea60 Silicon Labs CP2102N IC-9700_A-if00",
+                     profiel={"cat_model": 3081, "cat_baud": 115200, "ptt_methode": "CAT", "cat_mode": "PKTFM",
+                              "modem": "1200", "txdelay_ms": 300, "geluid": "CODEC"})
+        self.assertEqual((st, a["profiel_id"]), (200, voor["id"]), "geen dubbel windows-profiel")
+        st, _, data = haal("/alle")
+        na = next(p for s in data["sets"] for p in s["profielen"] if p["id"] == voor["id"])
+        self.assertEqual(na["werkt"], voor["werkt"] + 1)
+        # FTX-1 (startvulling: hamlib_min 4.7, status nieuw): een melding telt daar ook mee
+        st, b = meld(yaesu_id="0840", platform="linux",
+                     profiel={"cat_model": 1051, "cat_baud": 38400, "ptt_methode": "CAT", "cat_mode": "PKTFM",
+                              "modem": "1200"})
+        st, _, data = haal("/profielen", yaesu_id="0840", platform="linux", ook_nieuw=1, hamlib="4.7.2")
+        self.assertEqual([p["id"] for p in data["profielen"]], [b["profiel_id"]])
+        self.assertEqual(data["profielen"][0]["hamlib_min"], "4.7")
+
     def test_6_onbekende_set(self):
         st, a = meld(yaesu_id="", usb="0403:6001 FTDI FT232R USB UART",
                      profiel={"cat_model": 2048, "cat_baud": 9600, "ptt_methode": "CAT"})

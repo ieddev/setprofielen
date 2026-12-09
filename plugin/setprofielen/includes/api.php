@@ -204,6 +204,15 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
     $tp = setprofielen_tabel('profielen');
     $profiel = $db->get_row($db->prepare("SELECT * FROM $tp WHERE sleutel = %s", $sleutel), ARRAY_A);
     if (!$profiel) {
+        // Dezelfde instellingen staan er al voor alle platforms, of met een minimale Hamlib-versie (bijv. uit de
+        // startvulling): dan telt de melding daar mee in plaats van een dubbel profiel te maken.
+        $profiel = $db->get_row($db->prepare("SELECT * FROM $tp WHERE set_id = %d AND platform IN (%s, 'alle')
+            AND cat_model = %d AND cat_baud = %d AND cat_handshake = %s AND ptt_methode = %s AND ptt_letter = %s
+            AND cat_mode = %s AND modem = %s ORDER BY (platform = %s) DESC, id LIMIT 1",
+            $set_id, $p['platform'], $p['cat_model'], $p['cat_baud'], $p['cat_handshake'], $p['ptt_methode'],
+            $p['ptt_letter'], $p['cat_mode'], $p['modem'], $p['platform']), ARRAY_A);
+    }
+    if (!$profiel) {
         if ($uitkomst === 'mislukt') {
             // Een mislukte proef met een combinatie die nergens in staat: niets om bij te tellen.
             return new WP_REST_Response(['ok' => true, 'uitleg' => 'Dank je. Dit profiel stond nog niet in de lijst.']);
