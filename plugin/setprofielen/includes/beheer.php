@@ -151,6 +151,7 @@ function setprofielen_beheer_acties(): void
         case 'instellingen':
             update_option('setprofielen_drempel', max(1, min(10, (int) ($_POST['drempel'] ?? 2))));
             update_option('setprofielen_limiet', max(1, min(1000, (int) ($_POST['limiet'] ?? 20))));
+            update_option('setprofielen_mail', empty($_POST['mail']) ? 0 : 1);
             update_option('setprofielen_programmas', sanitize_text_field(wp_unslash($_POST['programmas'] ?? 'AX25Chat,Noodnet,WeSC')));
             setprofielen_terug(['tab' => 'instellingen'], 'Instellingen opgeslagen.');
     }
@@ -227,7 +228,7 @@ function setprofielen_pagina(): void
         return;
     }
     $tab = sanitize_key($_GET['tab'] ?? 'profielen');
-    $tabs = ['profielen' => 'Profielen', 'sets' => 'Sets', 'meldingen' => 'Meldingen',
+    $tabs = ['profielen' => 'Profielen', 'sets' => 'Sets', 'meldingen' => 'Meldingen', 'gebruik' => 'Gebruik',
         'import' => 'Importeren / exporteren', 'instellingen' => 'Instellingen'];
     echo '<div class="wrap"><h1>Setprofielen</h1>';
     echo '<p>Werkende instellingen per transceiver voor <em>Zoek mijn set</em> in AX25Chat, Noodnet en WeSC. Versie van de lijst: <strong>'
@@ -245,6 +246,7 @@ function setprofielen_pagina(): void
     match ($tab) {
         'sets' => setprofielen_tab_sets(),
         'meldingen' => setprofielen_tab_meldingen(),
+        'gebruik' => setprofielen_tab_gebruik(),
         'import' => setprofielen_tab_import(),
         'instellingen' => setprofielen_tab_instellingen(),
         default => setprofielen_tab_profielen(),
@@ -484,6 +486,9 @@ function setprofielen_tab_instellingen(): void
         . (int) get_option('setprofielen_drempel', 2) . '"> geslaagde meldingen van verschillende installaties</td></tr>';
     echo '<tr><th>Daglimiet</th><td><input name="limiet" type="number" min="1" max="1000" value="'
         . (int) get_option('setprofielen_limiet', 20) . '"> meldingen per IP-adres per dag</td></tr>';
+    echo '<tr><th>Mail</th><td><label><input type="checkbox" name="mail" value="1"' . checked(get_option('setprofielen_mail', 1), 1, false)
+        . '> Mail naar ' . esc_html(get_option('admin_email')) . ' bij een nieuw profiel</label>'
+        . '<p class="description">Het beheerdersadres van WordPress (Instellingen → Algemeen).</p></td></tr>';
     echo '<tr><th>Programma\'s</th><td><input name="programmas" class="regular-text" value="'
         . esc_attr(implode(',', setprofielen_programmas())) . '"><p class="description">Welke programma\'s meldingen mogen '
         . 'sturen (veld <code>programma</code>), met komma\'s ertussen.</p></td></tr>';
