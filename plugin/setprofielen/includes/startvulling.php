@@ -26,7 +26,12 @@ function setprofielen_start_sets(): array
             "MENU > SET > Connectors > MOD Input > DATA MOD: USB. USB MOD Level: 50-70%.\n" .
             "USB SEND: OFF (PTT via CAT), zonder DATA VOX. CI-V USB Port: Unlink from [REMOTE].\n" .
             "ALC net een beetje laten uitslaan."],
-        ['Icom', 'IC-705', 3085, '', 0, 0, $icom('IC-705'), ''],
+        ['Icom', 'IC-705', 3085, '', 0, 0, [['0c26:0036', 'IC-705']],          // eigen Icom-chip, geen CP210x
+            "Windows: installeer eerst de Icom USB-driver voor de IC-705, anders zijn er geen COM-poorten.\n" .
+            "MENU > SET > Connectors > MOD Input > DATA MOD: USB. USB MOD Level: 50% als begin.\n" .
+            "Connectors > USB SEND/Keying > USB SEND: OFF (PTT via CAT).\n" .
+            "CI-V > CI-V USB Port: Unlink from [REMOTE]. CI-V USB Baud Rate: Auto of 115200. CI-V Address: A4h.\n" .
+            "Op de accu zendt hij 5 W, met 13,8 V 10 W."],
         ['Icom', 'IC-7100', 3070, '', 0, 0, $icom('IC-7100'), ''],
         ['Icom', 'IC-9100', 3068, '', 0, 0, $icom('IC-9100'), ''],
         ['Icom', 'IC-910', 3044, '', 0, 1, [], ''],

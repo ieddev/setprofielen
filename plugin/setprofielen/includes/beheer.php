@@ -296,6 +296,7 @@ function setprofielen_tab_profielen(): void
     }
     foreach ($rijen as $r) {
         $twijfel = (int) $r['mislukt'] >= 3 && (int) $r['mislukt'] > (int) $r['werkt'];
+        $letop = setprofielen_geluid_letop($r);
         $knoppen = [];
         foreach (['goedgekeurd' => 'Goedkeuren', 'afgekeurd' => 'Afkeuren'] as $st => $label) {
             if ($r['status'] !== $st) {
@@ -307,12 +308,12 @@ function setprofielen_tab_profielen(): void
         $knoppen[] = sprintf('<a href="%s" onclick="return confirm(\'Profiel %d verwijderen?\')" style="color:#b32d2e">Verwijderen</a>',
             esc_url(setprofielen_actie_url('profiel_weg', ['id' => $r['id']])), (int) $r['id']);
         printf('<tr%s><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td>'
-            . '<td>%s</td><td>%s</td><td><strong>%s</strong>%s</td><td>%d / %d</td><td>%s</td><td>%s</td></tr>',
-            $twijfel ? ' style="background:#fcf0f1"' : '', (int) $r['id'], esc_html($namen[(int) $r['set_id']] ?? '?'),
+            . '<td>%s%s</td><td>%s</td><td><strong>%s</strong>%s</td><td>%d / %d</td><td>%s</td><td>%s</td></tr>',
+            $twijfel ? ' style="background:#fcf0f1"' : ($letop ? ' style="background:#fcf9e8"' : ''), (int) $r['id'], esc_html($namen[(int) $r['set_id']] ?? '?'),
             esc_html($r['platform']), (int) $r['cat_model'] ?: esc_html('geen CAT: ' . $r['aansluiting']), (int) $r['cat_baud'],
             esc_html($r['cat_handshake'] ?: 'standaard'), esc_html($r['ptt_methode'] . ($r['ptt_letter'] ? ' poort ' . $r['ptt_letter'] : '')),
             esc_html(trim(($r['cat_mode'] ?: 'auto') . ' / ' . ($r['modem'] ?: 'auto'))), esc_html($r['geluid']),
-            esc_html($r['hamlib_min']), esc_html($r['status']), $twijfel ? '<br><em>vaak mislukt</em>' : '',
+            $letop ? '<br><em style="color:#996800">' . esc_html($letop) . '</em>' : '', esc_html($r['hamlib_min']), esc_html($r['status']), $twijfel ? '<br><em>vaak mislukt</em>' : '',
             (int) $r['werkt'], (int) $r['mislukt'], esc_html($r['notitie'] . ($r['bron'] !== 'beheer' ? " ({$r['bron']})" : '')),
             implode(' · ', $knoppen));
     }
@@ -362,7 +363,9 @@ function setprofielen_form_profiel(int $id): void
         ['TXDELAY (ms)', '<input name="txdelay_ms" type="number" min="0" max="2000" value="' . esc_attr($r['txdelay_ms']) . '">'
             . ' <span class="description">0 = standaard van het programma</span>'],
         ['Geluidskaart', '<input name="geluid" class="regular-text" value="' . esc_attr($r['geluid']) . '">'
-            . ' <span class="description">een stukje van de naam, bijv. USB Audio CODEC</span>'],
+            . ' <span class="description">een stukje van de naam, bijv. USB Audio CODEC</span>'
+            . (setprofielen_geluid_letop($r) ? '<p style="color:#996800"><strong>' . esc_html(ucfirst(setprofielen_geluid_letop($r)))
+                . '.</strong> Zo\'n profiel wordt niet vanzelf bevestigd: keur het zelf goed als het klopt.</p>' : '')],
         ['Hamlib vanaf', '<input name="hamlib_min" value="' . esc_attr($r['hamlib_min']) . '" placeholder="bijv. 4.7">'],
         ['Status', setprofielen_select('status', array_combine(SETPROFIELEN_STATUS, SETPROFIELEN_STATUS), $r['status'])],
         ['Notitie', '<input name="notitie" class="large-text" value="' . esc_attr($r['notitie']) . '">'
