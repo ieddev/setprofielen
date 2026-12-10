@@ -56,6 +56,13 @@ dan Exporteren en Importeren).
 | goedgekeurd | Door jou goedgekeurd (of zelf ingevoerd) | Ja, en gaat voor |
 | afgekeurd | Door jou afgekeurd | Nee |
 
+**Let op: geluidskaart lijkt niet van de set** (vanaf v0.6.0). Staat bij een profiel als geluidskaart iets dat
+geen set is, zoals *DisplayLink Audio* (dock of USB-scherm), HDMI/DisplayPort, een webcam of een headset (of bij
+een set met CAT de ingebouwde Realtek / High Definition Audio van de PC), dan wordt het profiel niet weggegooid
+maar gemarkeerd: geel in de lijst met die tekst onder *Geluid*, in het bewerkscherm en in de mail. Zo'n profiel
+wordt **niet vanzelf bevestigd**, ook niet na genoeg meldingen: jij beslist met *Goedkeuren* of *Afkeuren*.
+Aanleiding: een IC-705-profiel met *2- DisplayLink Audio* (10-12-2026).
+
 - **Goedkeuren / Afkeuren / Bewerken / Verwijderen** staan achter elk profiel.
 - Een rode regel met *vaak mislukt*: minstens 3 meldingen *werkte niet* en meer mislukt dan werkt. Kijk of het
   profiel nog klopt.

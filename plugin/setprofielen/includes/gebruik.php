@@ -84,19 +84,23 @@ function setprofielen_mail_nieuw(int $pid): void
     $set = trim(($p['merk'] ?: '(nieuwe set)') . ' ' . $p['model']);
     $m = $db->get_row($db->prepare('SELECT programma, versie, hamlib, usb, yaesu_id FROM ' . setprofielen_tabel('meldingen')
         . ' WHERE profiel_id = %d ORDER BY id LIMIT 1', $pid), ARRAY_A) ?: [];
-    setprofielen_mail("Nieuw profiel: $set", implode("\n", [
+    $letop = setprofielen_geluid_letop($p);
+    setprofielen_mail("Nieuw profiel: $set" . ($letop ? ' (let op: geluidskaart)' : ''), implode("\n", [
         "Er is een nieuw profiel binnengekomen (nummer $pid, status nieuw).",
         '',
+        ...($letop ? [ucfirst($letop) . ": {$p['geluid']}. Het wordt niet vanzelf bevestigd; goedkeuren of afkeuren doe je zelf.", ''] : []),
         "Set:        $set",
         "Platform:   {$p['platform']}",
         (int) $p['cat_model'] ? "Hamlib:     model {$p['cat_model']}, {$p['cat_baud']} baud" . ($p['cat_handshake'] ? ', zonder handshake' : '')
             : "Aansluiting: {$p['aansluiting']} (geen CAT), TXDELAY {$p['txdelay_ms']} ms",
         "PTT:        {$p['ptt_methode']}" . ($p['ptt_letter'] ? " poort {$p['ptt_letter']}" : ''),
+        "Geluid:     {$p['geluid']}",
         'Mode/modem: ' . ($p['cat_mode'] ?: 'auto') . ' / ' . ($p['modem'] ?: 'auto'),
         'Van:        ' . trim(($m['programma'] ?? '') . ' ' . ($m['versie'] ?? '')) . ', Hamlib ' . ($m['hamlib'] ?? '?'),
         'USB:        ' . ($m['usb'] ?? '') . (!empty($m['yaesu_id']) ? " (ID{$m['yaesu_id']})" : ''),
         '',
-        'Je hoeft niets te doen: na ' . (int) get_option('setprofielen_drempel', 2) . ' stations wordt het vanzelf bevestigd. '
+        $letop ? 'Klopt de geluidskaart toch (of maakt het niet uit), keur het profiel dan zelf goed.'
+        : 'Je hoeft niets te doen: na ' . (int) get_option('setprofielen_drempel', 2) . ' stations wordt het vanzelf bevestigd. '
         . 'Vertrouw je het niet, keur het dan af.',
     ]));
 }

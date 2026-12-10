@@ -156,6 +156,15 @@ class TestSetprofielen(unittest.TestCase):
         st, d = meld(yaesu_id="", set_id=uv["id"], profiel={"cat_model": 0, "aansluiting": "digirig", "ptt_methode": "CAT"})
         self.assertEqual(st, 400)
 
+    def test_5d_geluidskaart_niet_van_de_set(self):
+        """IC-705 met 'DisplayLink Audio' (dock): blijft nieuw, ook na twee stations; de beheerder beslist."""
+        prof = {"cat_model": 3085, "cat_baud": 19200, "ptt_methode": "VOX", "cat_mode": "PKTLSB", "modem": "300",
+                "geluid": "2- DisplayLink Audio"}
+        st, a = meld(yaesu_id="", usb="0c26:0036 usb-Icom_Inc._IC-705_1-if00-port0", profiel=prof)
+        self.assertEqual((st, a["status"]), (200, "nieuw"))
+        st, b = meld(yaesu_id="", usb="0c26:0036 usb-Icom_Inc._IC-705_1-if00-port0", profiel=prof)
+        self.assertEqual((b["profiel_id"], b["status"]), (a["profiel_id"], "nieuw"))
+
     def test_6_onbekende_set(self):
         st, a = meld(yaesu_id="", usb="0403:6001 FTDI FT232R USB UART",
                      profiel={"cat_model": 2048, "cat_baud": 9600, "ptt_methode": "CAT"})

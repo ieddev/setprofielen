@@ -319,7 +319,10 @@ function setprofielen_tel_opnieuw(int $pid): string
     $mislukt = (int) $db->get_var($db->prepare("SELECT COUNT(*) FROM $tm WHERE profiel_id = %d AND uitkomst = 'mislukt'", $pid));
     $status = (string) $db->get_var($db->prepare("SELECT status FROM $tp WHERE id = %d", $pid));
     $oud = $status;
-    if ($status === 'nieuw' && $werkt >= max(1, (int) get_option('setprofielen_drempel', 2))) {
+    $p = $db->get_row($db->prepare("SELECT geluid, cat_model FROM $tp WHERE id = %d", $pid), ARRAY_A) ?: [];
+    // Een geluidskaart die niet van de set lijkt (DisplayLink, HDMI, webcam ...): niet vanzelf bevestigen.
+    if ($status === 'nieuw' && setprofielen_geluid_letop($p) === ''
+        && $werkt >= max(1, (int) get_option('setprofielen_drempel', 2))) {
         $status = 'bevestigd';
     }
     $db->update($tp, ['werkt' => $werkt, 'mislukt' => $mislukt, 'status' => $status, 'bijgewerkt' => setprofielen_nu()],

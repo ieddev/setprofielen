@@ -93,6 +93,38 @@ function setprofielen_controleer_profiel(array $in): array
     return [$p, ''];
 }
 
+/**
+ * Lijkt de geluidskaart van een profiel niet van de set te komen (dock, scherm, webcam, headset ...)? Dan de reden,
+ * anders ''. Zo'n profiel wordt niet vanzelf bevestigd: de beheerder beslist. Realtek / High Definition Audio
+ * (ingebouwd in de PC) is alleen verdacht bij een set met CAT: die heeft vrijwel altijd een eigen USB-geluidskaart.
+ */
+function setprofielen_geluid_verdacht(string $geluid, int $cat_model = 0): string
+{
+    $g = strtolower($geluid);
+    $regels = [
+        '/displaylink|\bdock\b|docking|thunderbolt/' => 'dock of USB-scherm',
+        '/hdmi|displayport|nvidia|\bamd\b|intel\(r\) display/' => 'beeldscherm via HDMI of DisplayPort',
+        '/webcam|camera|\bcam\b|lifecam|brio|\bc(170|270|310|505|920|922|930)\b/' => 'webcam',
+        '/headset|headphone|koptelefoon|jabra|plantronics|poly |airpods|bluetooth|hands-free|handsfree/' => 'headset',
+    ];
+    foreach ($regels as $patroon => $wat) {
+        if (preg_match($patroon, $g)) {
+            return $wat;
+        }
+    }
+    if ($cat_model > 0 && preg_match('/realtek|high definition audio|smart sound|conexant/', $g)) {
+        return 'ingebouwde geluidskaart van de PC, terwijl de set eigen USB-geluid heeft';
+    }
+    return '';
+}
+
+/** 'let op: geluidskaart lijkt niet van de set (dock of USB-scherm)' of ''. */
+function setprofielen_geluid_letop(array $p): string
+{
+    $wat = setprofielen_geluid_verdacht((string) ($p['geluid'] ?? ''), (int) ($p['cat_model'] ?? 0));
+    return $wat === '' ? '' : "let op: geluidskaart lijkt niet van de set ($wat)";
+}
+
 /** Alleen gewone tekens, ingekort. Voor velden die van buiten komen. */
 function setprofielen_schoon_tekst($x, int $max): string
 {
