@@ -55,7 +55,7 @@ function setprofielen_api_alle(WP_REST_Request $req): WP_REST_Response
     $r = $ongewijzigd ? new WP_REST_Response(null, 304) : new WP_REST_Response(setprofielen_alles());
     setprofielen_tel($req, $ongewijzigd);
     $r->header('ETag', $etag);
-    $r->header('Cache-Control', 'public, max-age=300');
+    $r->header('Cache-Control', 'no-cache');   // altijd vers (ETag maakt het goedkoop); geen tussencache
     return $r;
 }
 
@@ -119,7 +119,7 @@ function setprofielen_api_profielen(WP_REST_Request $req): WP_REST_Response
         'profielen' => $uit,
         'sets_zonder_profiel' => $zonder ?? [],
     ]);
-    $r->header('Cache-Control', 'public, max-age=300');
+    $r->header('Cache-Control', 'no-cache');   // altijd vers (ETag maakt het goedkoop); geen tussencache
     return $r;
 }
 
@@ -131,7 +131,7 @@ function setprofielen_api_sets(): WP_REST_Response
         ARRAY_A) ?: [];
     $r = new WP_REST_Response(['versie' => (int) get_option('setprofielen_versie', 1),
         'sets' => array_map('setprofielen_set_uit', $rijen)]);
-    $r->header('Cache-Control', 'public, max-age=300');
+    $r->header('Cache-Control', 'no-cache');   // altijd vers (ETag maakt het goedkoop); geen tussencache
     return $r;
 }
 
