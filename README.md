@@ -14,7 +14,7 @@ combinatie terugsturen.
 
 | Map | Wat |
 |---|---|
-| `plugin/setprofielen/` | De WordPress-plugin: tabellen, API (`/wp-json/setprofielen/v1/`), beheerpagina in wp-admin, startvulling |
+| `plugin/setprofielen/` | De WordPress-plugin: tabellen, API (`/wp-json/setprofielen/v1/`), beheerpagina in wp-admin, startvulling, shortcode `[setprofielen]` voor een openbare lijst |
 | `docs/` | [BEHEER.md](docs/BEHEER.md): installeren en beheren · [API.md](docs/API.md): de API voor de programma's |
 | `tests/` | `test_setprofielen.py`: test de API tegen een test-WordPress |
 | `.github/workflows/` | `plugin.yml`: controle, test tegen WordPress, zip en release |

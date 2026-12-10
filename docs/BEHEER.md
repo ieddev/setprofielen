@@ -118,6 +118,23 @@ zonder dat nummer tellen alleen mee bij *Lijst opgehaald*, onder *anders* als ze
   voeg je hier toe; meer is er niet nodig.
 - Daaronder staan de adressen van de API.
 
+## Lijst op de website (vanaf v0.5.0)
+
+Zet de geteste sets op een gewone WordPress-pagina met de shortcode **`[setprofielen]`**: in de blokeditor een blok
+*Shortcode* (of in de Code-editor `<!-- wp:shortcode -->[setprofielen]<!-- /wp:shortcode -->`). De lijst komt live
+uit de database; je hoeft hem nooit bij te werken.
+
+| Shortcode | Wat je ziet |
+|---|---|
+| `[setprofielen]` | Alle geteste sets: *Goedgekeurd*, *Bevestigd* en *Getest* (nog maar door één station gemeld) |
+| `[setprofielen status="bevestigd"]` | Alleen wat Zoek mijn set ook gebruikt (goedgekeurd en bevestigd) |
+| `[setprofielen tips="ja"]` | Met de menu-instellingen per set eronder (langere pagina) |
+
+Per profiel: de set, de aansluiting (CAT-snelheid en PTT, of DigiRig/geluidskaart), de computer (Windows, Linux,
+Raspberry Pi of alle), de status en het aantal meldingen. **Niet** in de lijst: afgekeurde profielen, sets zonder merk
+(door een gebruiker ingetypt; geef ze eerst een merk), de notitie (daar kan een roepnaam in staan), USB-kenmerken en
+installaties. Op een telefoon worden de rijen onder elkaar gezet.
+
 ## Privacy en spam
 
 - Opgeslagen per melding: profiel, werkt/mislukt, programma en versie, platform, Hamlib-versie, USB-chip van de
