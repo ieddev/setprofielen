@@ -21,6 +21,23 @@ add_action('init', function () {
     add_shortcode('setprofielen', 'setprofielen_shortcode');
 });
 
+/**
+ * Een pagina met [setprofielen] niet laten cachen: de lijst moet meteen kloppen na goedkeuren in wp-admin.
+ * Cache-Control: no-cache houdt ook de nginx-cache van Plesk tegen; DONOTCACHEPAGE en de LiteSpeed-actie de
+ * bekende cacheplugins.
+ */
+add_action('template_redirect', function () {
+    $post = get_queried_object();
+    if (!($post instanceof WP_Post) || !has_shortcode((string) $post->post_content, 'setprofielen')) {
+        return;
+    }
+    if (!defined('DONOTCACHEPAGE')) {
+        define('DONOTCACHEPAGE', true);
+    }
+    do_action('litespeed_control_set_nocache', 'setprofielen: lijst moet actueel zijn');
+    nocache_headers();
+}, 0);
+
 /** De rijen voor de lijst: [['set' => 'Icom IC-9700', 'tips' => ..., 'profielen' => [...]], ...], gesorteerd op merk/model. */
 function setprofielen_lijst_gegevens(array $statussen): array
 {

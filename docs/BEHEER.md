@@ -135,6 +135,12 @@ Raspberry Pi of alle), de status en het aantal meldingen. **Niet** in de lijst: 
 (door een gebruiker ingetypt; geef ze eerst een merk), de notitie (daar kan een roepnaam in staan), USB-kenmerken en
 installaties. Op een telefoon worden de rijen onder elkaar gezet.
 
+**Cache.** De pagina met de shortcode vraagt de browser en de server om hem niet te bewaren (vanaf v0.5.1), en bij elke
+wijziging leegt de plugin de cache van bekende cacheplugins (WP Super Cache, W3 Total Cache, WP Rocket, LiteSpeed,
+Breeze). Zie je toch een oude stand, kijk dan of er in Plesk *nginx caching* aan staat (Websites & Domains →
+Hosting & DNS → Apache & nginx) of een andere cacheplugin, en leeg die cache. De API (`/alle`, `/sets`, `/profielen`)
+stuurt `Cache-Control: no-cache`; de programma's krijgen dankzij de ETag toch een kort *304 niet gewijzigd*.
+
 ## Privacy en spam
 
 - Opgeslagen per melding: profiel, werkt/mislukt, programma en versie, platform, Hamlib-versie, USB-chip van de

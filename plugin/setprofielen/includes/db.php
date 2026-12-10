@@ -205,6 +205,26 @@ function setprofielen_versie_omhoog(): void
 {
     update_option('setprofielen_versie', (int) get_option('setprofielen_versie', 1) + 1);
     update_option('setprofielen_bijgewerkt', gmdate('Y-m-d\TH:i:s\Z'));
+    setprofielen_cache_legen();
+}
+
+/**
+ * Paginacache van bekende cacheplugins legen, zodat de pagina met [setprofielen] meteen de nieuwe stand toont.
+ * (De pagina zelf vraagt ook om niet gecachet te worden, zie lijst.php; dit is voor caches die dat negeren.)
+ */
+function setprofielen_cache_legen(): void
+{
+    if (function_exists('wp_cache_clear_cache')) {        // WP Super Cache
+        wp_cache_clear_cache();
+    }
+    if (function_exists('w3tc_flush_all')) {               // W3 Total Cache
+        w3tc_flush_all();
+    }
+    if (function_exists('rocket_clean_domain')) {          // WP Rocket
+        rocket_clean_domain();
+    }
+    do_action('litespeed_purge_all');                      // LiteSpeed Cache
+    do_action('breeze_clear_all_cache');                   // Breeze
 }
 
 function setprofielen_nu(): string
