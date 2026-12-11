@@ -22,7 +22,8 @@ combinatie terugsturen.
 ## Installeren
 
 Download `setprofielen.zip` bij de nieuwste [release](https://github.com/ieddev/setprofielen/releases) en upload hem in
-WordPress via **Plugins → Nieuwe plugin → Plugin uploaden**. Zie [docs/BEHEER.md](docs/BEHEER.md).
+WordPress via **Plugins → Nieuwe plugin → Plugin uploaden**. Daarna werkt de plugin zichzelf bij via
+**Dashboard → Updates** (vanaf 0.8.0). Zie [docs/BEHEER.md](docs/BEHEER.md).
 
 Een nieuwe release gaat vanzelf: verhoog `Version:` (en `SETPROFIELEN_VERSIE`) in
 `plugin/setprofielen/setprofielen.php`; na de merge naar main maakt GitHub Actions tag `vX.Y.Z` met de zip.
