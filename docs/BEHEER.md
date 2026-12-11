@@ -47,7 +47,10 @@ dan Exporteren en Importeren).
 
 ## Beheer
 
-**Setprofielen → Profielen.** Alle profielen, nieuwe eerst. Het bolletje in het menu telt de nieuwe.
+**Setprofielen → Profielen.** Alle profielen, gesorteerd op set: de profielen van dezelfde set staan bij elkaar, met
+een lijntje tussen de sets. Klik op een kolomkop (#, Set, Platform, Hamlib-model, Status, Werkt / mislukt) om daarop te
+sorteren; nog een keer klikken draait de volgorde om. Op *Status* sorteren zet de nieuwe bovenaan; *Toon: nieuw* laat
+alleen de nieuwe zien. Het bolletje in het menu telt de nieuwe.
 
 | Status | Betekenis | Krijgen de programma's hem? |
 |---|---|---|
