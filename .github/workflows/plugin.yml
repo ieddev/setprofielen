@@ -74,8 +74,10 @@ jobs:
           name: Setprofielen ${{ env.VERSIE }}
           body: |
             WordPress-plugin Setprofielen ${{ env.VERSIE }}.
-            Installeren of bijwerken: WordPress → Plugins → Nieuwe plugin → Plugin uploaden → setprofielen.zip.
+            Bijwerken: WordPress → Dashboard → Updates (vanaf 0.8.0 ziet de plugin zelf dat er een nieuwe versie is).
+            Eerste keer installeren: Plugins → Nieuwe plugin → Plugin uploaden → setprofielen.zip.
             Uitleg: docs/BEHEER.md.
+          generate_release_notes: true
           files: |
             uit/setprofielen.zip
             uit/setprofielen-${{ env.VERSIE }}.zip

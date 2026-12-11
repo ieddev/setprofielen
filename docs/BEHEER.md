@@ -17,8 +17,16 @@ geen nieuwe release meer te kosten: het wordt een regel in de database.
 
 Nodig: WordPress 6.4 of nieuwer, PHP 8.1 of nieuwer, MySQL of MariaDB.
 
-**Bijwerken**: upload de nieuwe zip op dezelfde manier; WordPress vraagt of hij de bestaande plugin mag vervangen.
-De gegevens blijven staan.
+**Bijwerken** (vanaf versie 0.8.0): de plugin kijkt zelf op GitHub of er een nieuwere release is. Een nieuwe versie
+verschijnt dan gewoon in wp-admin bij **Dashboard → Updates** en bij **Plugins**, met de knop **Nu bijwerken**. Wil je
+niet wachten: **Dashboard → Updates → Opnieuw controleren**. Onder **Plugins** kun je bij Setprofielen ook
+**Automatische updates inschakelen**. De gegevens blijven staan, en de map blijft `setprofielen` heten.
+
+WordPress controleert twee keer per dag; de plugin vraagt de nieuwste release hoogstens eens per 6 uur op bij
+`api.github.com` (zonder inlog, er wordt niets van de site meegestuurd).
+
+Heb je een versie ouder dan 0.8.0, upload dan 0.8.0 nog één keer met de hand: **Plugins → Nieuwe plugin → Plugin
+uploaden** → `setprofielen.zip`; WordPress vraagt of hij de bestaande plugin mag vervangen. Daarna gaat het vanzelf.
 
 **Had je de eerste versie (*AX25Chat Setprofielen*, map `ax25chat-setprofielen`) al geïnstalleerd?** Zet die uit en
 verwijder hem, en installeer daarna `setprofielen.zip`. Verwijderen haalt de tabellen niet weg: wat erin stond blijft
