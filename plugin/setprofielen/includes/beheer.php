@@ -276,25 +276,34 @@ function setprofielen_tab_profielen(): void
     $filter = sanitize_key($_GET['status'] ?? '');
     $waar = in_array($filter, SETPROFIELEN_STATUS, true) ? $db->prepare('WHERE p.status = %s', $filter)
         : "WHERE p.status <> 'afgekeurd'";
-    $rijen = $db->get_results('SELECT p.* FROM ' . setprofielen_tabel('profielen') . " p $waar
-        ORDER BY FIELD(p.status, 'nieuw', 'bevestigd', 'goedgekeurd', 'afgekeurd'), p.set_id, p.id", ARRAY_A) ?: [];
+    [$sorteer, $richting] = setprofielen_sortering();
+    $rijen = $db->get_results('SELECT p.* FROM ' . setprofielen_tabel('profielen') . ' p LEFT JOIN '
+        . setprofielen_tabel('sets') . " s ON s.id = p.set_id $waar ORDER BY "
+        . setprofielen_order_by($sorteer, $richting), ARRAY_A) ?: [];
     $namen = setprofielen_setnamen();
+    $kop = fn(string $label, string $kolom = '') => setprofielen_kolomkop($label, $kolom, $sorteer, $richting, $filter);
     echo '<p><a class="button button-primary" href="' . esc_url(setprofielen_url(['bewerk' => 'nieuw'])) . '">Profiel toevoegen</a> ';
     echo 'Toon: ';
     foreach (['' => 'alles behalve afgekeurd'] + array_combine(SETPROFIELEN_STATUS, SETPROFIELEN_STATUS) as $k => $naam) {
-        printf('<a href="%s"%s>%s</a> &nbsp;', esc_url(setprofielen_url(['status' => $k])),
+        printf('<a href="%s"%s>%s</a> &nbsp;', esc_url(setprofielen_url(['status' => $k, 'sorteer' => $sorteer, 'richting' => $richting])),
             $k === $filter ? ' style="font-weight:bold"' : '', esc_html($naam));
     }
     echo '</p><p class="description">De programma\'s krijgen alleen <strong>bevestigd</strong> en <strong>goedgekeurd</strong>. '
         . 'Een nieuw profiel wordt vanzelf bevestigd na ' . (int) get_option('setprofielen_drempel', 2)
         . ' geslaagde meldingen van verschillende installaties.</p>';
-    echo '<table class="widefat striped"><thead><tr><th>#</th><th>Set</th><th>Platform</th><th>Hamlib-model</th><th>Baud</th>'
-        . '<th>Handshake</th><th>PTT</th><th>Mode / modem</th><th>Geluid</th><th>Hamlib vanaf</th><th>Status</th>'
-        . '<th>Werkt / mislukt</th><th>Notitie</th><th></th></tr></thead><tbody>';
+    echo '<style>.sp-grens td{border-top:2px solid #8c8f94}</style>';
+    echo '<table class="widefat striped"><thead><tr>' . $kop('#', 'id') . $kop('Set', 'set') . $kop('Platform', 'platform')
+        . $kop('Hamlib-model', 'hamlib') . $kop('Baud') . $kop('Handshake') . $kop('PTT') . $kop('Mode / modem') . $kop('Geluid')
+        . $kop('Hamlib vanaf') . $kop('Status', 'status') . $kop('Werkt / mislukt', 'werkt') . $kop('Notitie') . $kop('')
+        . '</tr></thead><tbody>';
     if (!$rijen) {
         echo '<tr><td colspan="14">Geen profielen.</td></tr>';
     }
+    $vorige_set = null;
     foreach ($rijen as $r) {
+        // Gesorteerd op set: een lijntje tussen de sets, zodat de profielen van één set als groep te zien zijn.
+        $grens = $sorteer === 'set' && $vorige_set !== null && $vorige_set !== (int) $r['set_id'];
+        $vorige_set = (int) $r['set_id'];
         $twijfel = (int) $r['mislukt'] >= 3 && (int) $r['mislukt'] > (int) $r['werkt'];
         $letop = setprofielen_geluid_letop($r);
         $knoppen = [];
@@ -309,7 +318,7 @@ function setprofielen_tab_profielen(): void
             esc_url(setprofielen_actie_url('profiel_weg', ['id' => $r['id']])), (int) $r['id']);
         printf('<tr%s><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td>'
             . '<td>%s%s</td><td>%s</td><td><strong>%s</strong>%s</td><td>%d / %d</td><td>%s</td><td>%s</td></tr>',
-            $twijfel ? ' style="background:#fcf0f1"' : ($letop ? ' style="background:#fcf9e8"' : ''), (int) $r['id'], esc_html($namen[(int) $r['set_id']] ?? '?'),
+            setprofielen_rijstijl($twijfel ? 'background:#fcf0f1' : ($letop ? 'background:#fcf9e8' : ''), $grens), (int) $r['id'], esc_html($namen[(int) $r['set_id']] ?? '?'),
             esc_html($r['platform']), (int) $r['cat_model'] ?: esc_html('geen CAT: ' . $r['aansluiting']), (int) $r['cat_baud'],
             esc_html($r['cat_handshake'] ?: 'standaard'), esc_html($r['ptt_methode'] . ($r['ptt_letter'] ? ' poort ' . $r['ptt_letter'] : '')),
             esc_html(trim(($r['cat_mode'] ?: 'auto') . ' / ' . ($r['modem'] ?: 'auto'))), esc_html($r['geluid']),
@@ -318,6 +327,59 @@ function setprofielen_tab_profielen(): void
             implode(' · ', $knoppen));
     }
     echo '</tbody></table>';
+}
+
+/** Kolommen waarop de lijst Profielen gesorteerd kan worden (sleutel in ?sorteer=). Standaard: op set. */
+const SETPROFIELEN_SORTEER = ['set', 'id', 'platform', 'hamlib', 'status', 'werkt'];
+
+function setprofielen_sortering(): array
+{
+    $sorteer = sanitize_key($_GET['sorteer'] ?? 'set');
+    if (!in_array($sorteer, SETPROFIELEN_SORTEER, true)) {
+        $sorteer = 'set';
+    }
+    $richting = strtolower((string) ($_GET['richting'] ?? '')) === 'desc' ? 'desc' : 'asc';
+    return [$sorteer, $richting];
+}
+
+/** ORDER BY voor de lijst Profielen (p = profielen, s = sets). Alleen vaste stukken SQL, niets uit de URL. */
+function setprofielen_order_by(string $sorteer, string $richting): string
+{
+    $r = $richting === 'desc' ? 'DESC' : 'ASC';
+    $set = "s.merk = '' $r, s.merk $r, s.model $r, p.set_id $r";
+    $status = "FIELD(p.status, 'nieuw', 'bevestigd', 'goedgekeurd', 'afgekeurd') $r";
+    return match ($sorteer) {
+        'id' => "p.id $r",
+        'platform' => "p.platform $r, $set, p.id",
+        'hamlib' => "p.cat_model $r, $set, p.id",
+        'status' => "$status, $set, p.id",
+        'werkt' => "p.werkt $r, p.mislukt " . ($r === 'ASC' ? 'DESC' : 'ASC') . ", $set, p.id",
+        default => "$set, p.platform, $status, p.id",
+    };
+}
+
+/** Kolomkop; met $kolom is hij klikbaar (nog een keer klikken = andersom), in de opmaak van WordPress zelf. */
+function setprofielen_kolomkop(string $label, string $kolom, string $sorteer, string $richting, string $filter): string
+{
+    if ($kolom === '') {
+        return '<th>' . esc_html($label) . '</th>';
+    }
+    $actief = $kolom === $sorteer;
+    $nieuw = $actief && $richting === 'asc' ? 'desc' : 'asc';
+    $args = ['sorteer' => $kolom, 'richting' => $nieuw];
+    if ($filter !== '') {
+        $args['status'] = $filter;
+    }
+    $klasse = $actief ? "sorted $richting" : 'sortable desc';
+    return sprintf('<th class="manage-column %s" aria-sort="%s"><a href="%s"><span>%s</span><span class="sorting-indicators">'
+        . '<span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true">'
+        . '</span></span></a></th>', esc_attr($klasse), $actief ? ($richting === 'asc' ? 'ascending' : 'descending') : 'none',
+        esc_url(setprofielen_url($args)), esc_html($label));
+}
+
+function setprofielen_rijstijl(string $stijl, bool $grens): string
+{
+    return ($grens ? ' class="sp-grens"' : '') . ($stijl !== '' ? ' style="' . $stijl . '"' : '');
 }
 
 function setprofielen_select(string $naam, array $keuzes, $huidig): string
