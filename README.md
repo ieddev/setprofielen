@@ -31,8 +31,8 @@ Een nieuwe release gaat vanzelf: verhoog `Version:` (en `SETPROFIELEN_VERSIE`) i
 
 | Programma | Stand |
 |---|---|
-| AX25Chat | Stap 2 (ophalen, Zoek mijn set probeert profielen eerst) volgt |
-| Noodnet | Later |
+| AX25Chat | Ophalen, Zoek mijn set probeert profielen eerst, sets zonder CAT, delen na een test (vanaf win-v0.40) |
+| Noodnet | Ophalen (momentopname meegeleverd, werkt offline) en Zoek mijn set probeert profielen eerst, met de tips van de set; geen meldingen terug |
 | WeSC (wesc.ied.nl) | Later |
 
 Een nieuw programma: zet de naam bij *Setprofielen → Instellingen → Programma's* en volg [docs/API.md](docs/API.md).
