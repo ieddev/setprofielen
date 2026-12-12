@@ -110,6 +110,7 @@ function setprofielen_start_controles(): array
     return [
         1035 => implode("\n", [                                   // Yaesu FT-991 / FT-991A
             'EX077 | FM PKT PORT SELECT | 1 | 0=DATA 1=USB | mode=FM | Menu 077 FM PKT PORT SELECT op USB, anders komt het geluid van de computer niet bij de set.',
+            'EX074 | FM MIC SELECT | 1 | 0=MIC 1=REAR | mode=FM ptt=CAT | Menu 074 FM MIC SELECT op REAR: bij zenden via CAT komt het geluid anders van de microfoon.',
             'EX075 | FM OUT LEVEL | 55-70 | | mode=FM | Menu 075 FM OUT LEVEL op 55 tot 70. Dit is het geluid naar de computer in DATA-FM (073 DATA OUT LEVEL geldt alleen voor DATA-USB).',
             'EX079 | FM PKT MODE | 0 | 0=1200 1=9600 | mode=FM modem=1200,auto | Menu 079 FM PKT MODE op 1200.',
             'EX079 | FM PKT MODE | 1 | 0=1200 1=9600 | mode=FM modem=9600 | Menu 079 FM PKT MODE op 9600.',
@@ -145,6 +146,7 @@ function setprofielen_start_controles(): array
 function setprofielen_oude_controles(): array
 {
     $nieuw = setprofielen_start_controles();
+    $zonder074 = implode("\n", array_filter(explode("\n", $nieuw[1035]), fn($r) => strpos($r, 'EX074 ') !== 0));
     return [
         // v0.9.0: USB SEND bij PTT via CAT alleen OFF, ook op Windows
         3081 => [str_replace(
@@ -158,7 +160,8 @@ function setprofielen_oude_controles(): array
         1035 => [str_replace(
             ['EX077 | FM PKT PORT SELECT | 1 | 0=DATA 1=USB', 'EX072 | DATA PORT SELECT | 1 | 0=DATA 1=USB'],
             ['EX077 | FM PKT PORT SELECT | 2 | 1=DATA 2=USB', 'EX072 | DATA PORT SELECT | 2 | 1=DATA 2=USB'],
-            $nieuw[1035])],
+            $zonder074),
+            $zonder074],                                     // v0.9.2: nog zonder 074 FM MIC SELECT
     ];
 }
 
