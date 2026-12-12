@@ -170,14 +170,19 @@ function setprofielen_controles_aanvullen(): void
 {
     $db = setprofielen_db();
     $ts = setprofielen_tabel('sets');
+    $oude = setprofielen_oude_controles();
     $klaar = false;
     foreach (setprofielen_start_controles() as $hamlib => $tekst) {
-        $klaar = $db->query($db->prepare("UPDATE $ts SET controles = %s WHERE hamlib_model = %d AND controles = ''",
-            $tekst, $hamlib)) || $klaar;
-        // Nog de tekst van een eerdere startvulling (niet zelf veranderd): dan de nieuwe
-        foreach (setprofielen_oude_controles()[$hamlib] ?? [] as $oud) {
-            $klaar = $db->query($db->prepare("UPDATE $ts SET controles = %s WHERE hamlib_model = %d AND controles = %s",
-                $tekst, $hamlib, $oud)) || $klaar;
+        // Vergelijken zoals het na opslaan in wp-admin staat: wie de set opsloeg (bijv. om de tips te veranderen) kreeg
+        // de controles netjes gezet (setprofielen_schoon_controles) en dan klopte de tekst niet meer letterlijk.
+        $herkend = array_map('setprofielen_schoon_controles', $oude[$hamlib] ?? []);
+        $rijen = $db->get_results($db->prepare("SELECT id, controles FROM $ts WHERE hamlib_model = %d", $hamlib), ARRAY_A) ?: [];
+        foreach ($rijen as $r) {
+            $nu = (string) $r['controles'];
+            if (trim($nu) === '' || in_array(setprofielen_schoon_controles($nu), $herkend, true)) {
+                $db->update($ts, ['controles' => $tekst], ['id' => (int) $r['id']]);
+                $klaar = true;
+            }
         }
     }
     if ($klaar) {
