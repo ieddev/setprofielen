@@ -103,18 +103,19 @@ function setprofielen_start_profielen(): array
 /**
  * Controles per Hamlib-model: menu-instellingen die AX25Chat via CAT uitleest (zie setprofielen_controle_regels).
  * Menunummers uit de CAT-handleidingen: FT-991/991A CAT Operation Reference, IC-9700 en IC-7300 CI-V Reference.
+ * Let op: bij 072/077 zegt de FT-991-handleiding 1=DATA 2=USB, maar een echte FT-991A (PD3F, 12-2026) antwoordt 1 bij USB.
  */
 function setprofielen_start_controles(): array
 {
     return [
         1035 => implode("\n", [                                   // Yaesu FT-991 / FT-991A
-            'EX077 | FM PKT PORT SELECT | 2 | 1=DATA 2=USB | mode=FM | Menu 077 FM PKT PORT SELECT op USB, anders komt het geluid van de computer niet bij de set.',
+            'EX077 | FM PKT PORT SELECT | 1 | 0=DATA 1=USB | mode=FM | Menu 077 FM PKT PORT SELECT op USB, anders komt het geluid van de computer niet bij de set.',
             'EX075 | FM OUT LEVEL | 55-70 | | mode=FM | Menu 075 FM OUT LEVEL op 55 tot 70. Dit is het geluid naar de computer in DATA-FM (073 DATA OUT LEVEL geldt alleen voor DATA-USB).',
             'EX079 | FM PKT MODE | 0 | 0=1200 1=9600 | mode=FM modem=1200,auto | Menu 079 FM PKT MODE op 1200.',
             'EX079 | FM PKT MODE | 1 | 0=1200 1=9600 | mode=FM modem=9600 | Menu 079 FM PKT MODE op 9600.',
             'EX078 | FM PKT TX GAIN | | | mode=FM | Zendniveau in DATA-FM (menu 078); stel af met de testuitzending.',
             'EX076 | FM PKT PTT SELECT | 1 | 0=DAKY 1=RTS 2=DTR | mode=FM ptt=RTS | Menu 076 FM PKT PTT SELECT op RTS (zenden via RTS op de Standard COM-poort).',
-            'EX072 | DATA PORT SELECT | 2 | 1=DATA 2=USB | mode=DATA | Menu 072 DATA PORT SELECT op USB.',
+            'EX072 | DATA PORT SELECT | 1 | 0=DATA 1=USB | mode=DATA | Menu 072 DATA PORT SELECT op USB.',
             'EX070 | DATA IN SELECT | 1 | 0=MIC 1=REAR | mode=DATA | Menu 070 DATA IN SELECT op REAR.',
             'EX062 | DATA MODE | 1 | 0=PSK 1=OTHERS | mode=DATA | Menu 062 DATA MODE op OTHERS.',
             'EX073 | DATA OUT LEVEL | | | mode=DATA | Geluid naar de computer in DATA-USB (menu 073); de luistertest zegt of het goed staat.',
@@ -153,6 +154,11 @@ function setprofielen_oude_controles(): array
             . "maar zet hem dan even op OFF bij Zoek mijn set.",
             "ptt=CAT | MENU > SET > Connectors > USB SEND/Keying > USB SEND op OFF (AX25Chat zendt via CAT).",
             $nieuw[3081])],
+        // v0.9.0/v0.9.1: 072 en 077 met de waarden uit de handleiding (1=DATA 2=USB); de set antwoordt 0=DATA 1=USB
+        1035 => [str_replace(
+            ['EX077 | FM PKT PORT SELECT | 1 | 0=DATA 1=USB', 'EX072 | DATA PORT SELECT | 1 | 0=DATA 1=USB'],
+            ['EX077 | FM PKT PORT SELECT | 2 | 1=DATA 2=USB', 'EX072 | DATA PORT SELECT | 2 | 1=DATA 2=USB'],
+            $nieuw[1035])],
     ];
 }
 

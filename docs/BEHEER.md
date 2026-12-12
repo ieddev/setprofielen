@@ -120,7 +120,8 @@ Aanleiding: een IC-705-profiel met *2- DisplayLink Audio* (10-12-2026).
 
   Regels die met `#` beginnen zijn commentaar. Een regel die niet klopt, krijgt bij opslaan `# fout: ...` ervoor en
   doet niet mee. Waarden bij Icom zijn de BCD-getallen uit de CI-V-handleiding (`0128` = 128, als procent 50%).
-  De startvulling heeft controles voor de FT-991/991A, IC-9700 en IC-7300 (uit de CAT-handleidingen). Bij het
+  De startvulling heeft controles voor de FT-991/991A, IC-9700 en IC-7300 (uit de CAT-handleidingen; bij de FT-991A
+  072/077 zoals de echte set antwoordt: 0=DATA 1=USB, de handleiding zegt 1/2). Bij het
   bijwerken van de plugin krijgen sets met een leeg veld *Controles* die vanzelf; wat je zelf invulde blijft staan.
 
 **Setprofielen → Meldingen.** De laatste 200 meldingen: welk profiel, werkt of mislukt, programma en versie,
