@@ -103,6 +103,7 @@ function setprofielen_maak_tabellen(): void
   alleen_hf tinyint(1) NOT NULL DEFAULT 0,
   geen_hf tinyint(1) NOT NULL DEFAULT 0,
   tips text NOT NULL,
+  controles text NOT NULL,
   bijgewerkt datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY hamlib_model (hamlib_model)

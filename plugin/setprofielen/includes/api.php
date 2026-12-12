@@ -283,7 +283,7 @@ function setprofielen_set_zonder_cat(int $id, string $naam): int
     if ($id) {
         return $id;
     }
-    $db->insert($ts, ['merk' => '', 'model' => $naam, 'hamlib_model' => 0, 'yaesu_id' => '', 'tips' => '',
+    $db->insert($ts, ['merk' => '', 'model' => $naam, 'hamlib_model' => 0, 'yaesu_id' => '', 'tips' => '', 'controles' => '',
         'bijgewerkt' => setprofielen_nu()]);
     return (int) $db->insert_id;
 }
@@ -305,7 +305,7 @@ function setprofielen_set_voor_melding(int $model, string $yaesu): int
     }
     // Nog onbekend: de beheerder geeft hem later een merk en naam (tot dan niet in /sets).
     $db->insert($ts, ['merk' => '', 'model' => "Hamlib-model $model", 'hamlib_model' => $model,
-        'yaesu_id' => $yaesu, 'tips' => '', 'bijgewerkt' => setprofielen_nu()]);
+        'yaesu_id' => $yaesu, 'tips' => '', 'controles' => '', 'bijgewerkt' => setprofielen_nu()]);
     return (int) $db->insert_id;
 }
 

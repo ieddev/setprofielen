@@ -96,6 +96,32 @@ Aanleiding: een IC-705-profiel met *2- DisplayLink Audio* (10-12-2026).
   een CP2105; het Yaesu-ID maakt het daarna precies.
 - Komt er een melding met een Hamlib-model dat nog niet in de lijst staat, dan maakt de plugin een set
   *Hamlib-model 1234* zonder merk. Geef hem een merk en naam; tot dan staat hij niet in de keuzelijst.
+- **Controles** (vanaf v0.9.0): menu-instellingen die AX25Chat via CAT uitleest en controleert na Zoek mijn set en
+  met de knop *Set controleren*. Alleen lezen: de set wordt nooit veranderd. Zo kun je een nieuwe controle of een
+  andere set toevoegen zonder nieuwe versie van AX25Chat. Eén controle per regel:
+
+  `opdracht | naam | goed | waarden | als | uitleg`
+
+  | Veld | Wat | Voorbeeld |
+  |---|---|---|
+  | opdracht | Yaesu/Kenwood: de CAT-opdracht zonder `;`. Icom: de CI-V-opdracht in hex, zonder `FE FE`, adres en `FD` | `EX075`, `1A050116` |
+  | naam | zoals in het menu van de set | `FM OUT LEVEL` |
+  | goed | leeg = alleen laten zien; één waarde, een keuze, een bereik, of bij Icom-niveaus (0–255) een bereik in procent | `2`, `1,2`, `55-70`, `20-80%` |
+  | waarden | namen bij de getallen (met spaties ertussen) | `1=DATA 2=USB` |
+  | als | alleen controleren als het past: `mode=FM` of `mode=DATA` (de mode die AX25Chat gebruikt), `ptt=CAT/RTS/DTR/VOX`, `modem=300/1200/9600/auto`, `systeem=pi/linux/windows`. Meer keuzes met een komma, meer voorwaarden met een spatie | `mode=FM ptt=RTS` |
+  | uitleg | wat de gebruiker moet doen als het niet goed staat | `Menu 075 FM OUT LEVEL op 55 tot 70.` |
+
+  Voorbeelden uit de startvulling:
+
+  ```
+  EX075 | FM OUT LEVEL | 55-70 | | mode=FM | Menu 075 FM OUT LEVEL op 55 tot 70.
+  1A050120 | USB SEND | 0 | 0=OFF 1=USB(A) DTR 2=USB(A) RTS 3=USB(B) DTR 4=USB(B) RTS | ptt=CAT | USB SEND op OFF.
+  ```
+
+  Regels die met `#` beginnen zijn commentaar. Een regel die niet klopt, krijgt bij opslaan `# fout: ...` ervoor en
+  doet niet mee. Waarden bij Icom zijn de BCD-getallen uit de CI-V-handleiding (`0128` = 128, als procent 50%).
+  De startvulling heeft controles voor de FT-991/991A, IC-9700 en IC-7300 (uit de CAT-handleidingen). Bij het
+  bijwerken van de plugin krijgen sets met een leeg veld *Controles* die vanzelf; wat je zelf invulde blijft staan.
 
 **Setprofielen → Meldingen.** De laatste 200 meldingen: welk profiel, werkt of mislukt, programma en versie,
 platform, Hamlib-versie en de USB-chip van de CAT-poort. Geen roepnaam en geen IP-adres. *Station* is een
