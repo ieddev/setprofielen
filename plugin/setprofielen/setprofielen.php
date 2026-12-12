@@ -3,7 +3,7 @@
  * Plugin Name:       Setprofielen
  * Plugin URI:        https://github.com/ieddev/setprofielen
  * Description:       Gedeelde database met setprofielen voor "Zoek mijn set" in AX25Chat, Noodnet en WeSC: werkende combinaties van Hamlib-model, snelheid, PTT en handshake per transceiver. Met API en beheerpagina.
- * Version:           0.9.3
+ * Version:           0.9.4
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Gert de Haan (PD3PAM) en Claude.AI
@@ -17,8 +17,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('SETPROFIELEN_VERSIE', '0.9.3');
-define('SETPROFIELEN_DB_VERSIE', 7);
+define('SETPROFIELEN_VERSIE', '0.9.4');
+define('SETPROFIELEN_DB_VERSIE', 8);
 define('SETPROFIELEN_MAP', __DIR__);
 
 require_once __DIR__ . '/includes/db.php';
