@@ -59,7 +59,7 @@ class TestSetprofielen(unittest.TestCase):
         self.assertEqual(modellen["FT-991 / FT-991A"]["yaesu_id"], ["0570", "0670"])
         self.assertEqual(modellen["FTX-1"]["profielen"], [], "een nieuw profiel hoort niet in /alle")
         self.assertIn("EX075 | FM OUT LEVEL | 55-70", modellen["FT-991 / FT-991A"]["controles"])
-        self.assertIn("1A050120 | USB SEND", modellen["IC-9700"]["controles"])
+        self.assertIn("1A050120 | USB SEND | 0,4", modellen["IC-9700"]["controles"])
         self.assertIn("1A050067 | DATA MOD", modellen["IC-7300"]["controles"])
         self.assertEqual(modellen["UV-5R"]["controles"], "", "zonder CAT geen controles")
         etag = kop.get("ETag") or kop.get("Etag")
