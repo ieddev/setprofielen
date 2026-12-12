@@ -122,7 +122,8 @@ function setprofielen_start_controles(): array
         ]),
         3081 => implode("\n", [                                   // Icom IC-9700
             '1A050116 | DATA MOD | 3 | 0=MIC 1=ACC 2=MIC,ACC 3=USB 4=MIC,USB 5=LAN | | MENU > SET > Connectors > MOD Input > DATA MOD op USB.',
-            '1A050120 | USB SEND | 0 | 0=OFF 1=USB(A) DTR 2=USB(A) RTS 3=USB(B) DTR 4=USB(B) RTS | ptt=CAT | MENU > SET > Connectors > USB SEND/Keying > USB SEND op OFF (AX25Chat zendt via CAT).',
+            '1A050120 | USB SEND | 0 | 0=OFF 1=USB(A) DTR 2=USB(A) RTS 3=USB(B) DTR 4=USB(B) RTS | ptt=CAT systeem=pi,linux | MENU > SET > Connectors > USB SEND/Keying > USB SEND op OFF (AX25Chat zendt via CAT).',
+            '1A050120 | USB SEND | 0,4 | 0=OFF 1=USB(A) DTR 2=USB(A) RTS 3=USB(B) DTR 4=USB(B) RTS | ptt=CAT systeem=windows | MENU > SET > Connectors > USB SEND/Keying > USB SEND op OFF (AX25Chat zendt via CAT). USB(B) RTS mag op Windows ook, maar zet hem dan even op OFF bij Zoek mijn set.',
             '1A050120 | USB SEND | 4 | 0=OFF 1=USB(A) DTR 2=USB(A) RTS 3=USB(B) DTR 4=USB(B) RTS | ptt=RTS | USB SEND op USB(B) RTS (AX25Chat zendt via RTS op poort B).',
             '1A050113 | USB MOD Level | 20-80% | | | MENU > SET > Connectors > MOD Input > USB MOD Level: 50% als begin.',
             '1A050106 | USB AF Output Level | | | | Geluid naar de computer (Connectors > USB AF/IF Output > AF Output Level); de luistertest zegt of het goed staat.',
@@ -139,6 +140,22 @@ function setprofielen_start_controles(): array
     ];
 }
 
+/** Teksten van eerdere startvullingen: staan die er nog ongewijzigd, dan worden ze bij het bijwerken vervangen. */
+function setprofielen_oude_controles(): array
+{
+    $nieuw = setprofielen_start_controles();
+    return [
+        // v0.9.0: USB SEND bij PTT via CAT alleen OFF, ook op Windows
+        3081 => [str_replace(
+            "ptt=CAT systeem=pi,linux | MENU > SET > Connectors > USB SEND/Keying > USB SEND op OFF (AX25Chat zendt via CAT).\n"
+            . "1A050120 | USB SEND | 0,4 | 0=OFF 1=USB(A) DTR 2=USB(A) RTS 3=USB(B) DTR 4=USB(B) RTS | ptt=CAT systeem=windows | "
+            . "MENU > SET > Connectors > USB SEND/Keying > USB SEND op OFF (AX25Chat zendt via CAT). USB(B) RTS mag op Windows ook, "
+            . "maar zet hem dan even op OFF bij Zoek mijn set.",
+            "ptt=CAT | MENU > SET > Connectors > USB SEND/Keying > USB SEND op OFF (AX25Chat zendt via CAT).",
+            $nieuw[3081])],
+    ];
+}
+
 /** Controles uit de startvulling invullen bij sets die er nog geen hebben (na het bijwerken van de plugin). */
 function setprofielen_controles_aanvullen(): void
 {
@@ -148,6 +165,11 @@ function setprofielen_controles_aanvullen(): void
     foreach (setprofielen_start_controles() as $hamlib => $tekst) {
         $klaar = $db->query($db->prepare("UPDATE $ts SET controles = %s WHERE hamlib_model = %d AND controles = ''",
             $tekst, $hamlib)) || $klaar;
+        // Nog de tekst van een eerdere startvulling (niet zelf veranderd): dan de nieuwe
+        foreach (setprofielen_oude_controles()[$hamlib] ?? [] as $oud) {
+            $klaar = $db->query($db->prepare("UPDATE $ts SET controles = %s WHERE hamlib_model = %d AND controles = %s",
+                $tekst, $hamlib, $oud)) || $klaar;
+        }
     }
     if ($klaar) {
         setprofielen_versie_omhoog();
