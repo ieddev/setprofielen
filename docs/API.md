@@ -27,6 +27,7 @@ momentopname mee te leveren met een release.
   "sets": [
     {"id": 1, "merk": "Icom", "model": "IC-9700", "hamlib_model": 3081, "yaesu_id": [], "alleen_hf": false,
      "geen_hf": true, "tips": "MENU > SET > Connectors > ...",
+     "controles": "1A050116 | DATA MOD | 3 | 0=MIC ... | | ...",
      "usb": [{"vid_pid": "10c4:ea60", "naam": "IC-9700"}],
      "profielen": [
        {"id": 1, "platform": "alle", "cat_model": 3081, "cat_baud": 115200, "cat_handshake": "", "ptt_methode": "CAT",
@@ -65,7 +66,7 @@ minder *mislukt*.
 
 ## GET /sets
 
-Alle sets met een merk, voor een keuzelijst: `{"versie", "sets": [{id, merk, model, hamlib_model, yaesu_id, alleen_hf, geen_hf, tips}]}`.
+Alle sets met een merk, voor een keuzelijst: `{"versie", "sets": [{id, merk, model, hamlib_model, yaesu_id, alleen_hf, geen_hf, tips, controles}]}`. Het formaat van `controles` staat in BEHEER.md.
 
 ## POST /melding
 

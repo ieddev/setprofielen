@@ -104,6 +104,7 @@ function setprofielen_beheer_acties(): void
                 'alleen_hf' => empty($in['alleen_hf']) ? 0 : 1,
                 'geen_hf' => empty($in['geen_hf']) ? 0 : 1,
                 'tips' => sanitize_textarea_field($in['tips'] ?? ''),
+                'controles' => setprofielen_schoon_controles((string) ($in['controles'] ?? '')),
                 'bijgewerkt' => setprofielen_nu(),
             ];
             if ($rij['model'] === '') {
@@ -189,7 +190,8 @@ function setprofielen_importeer(string $json): array
                 'merk' => sanitize_text_field($s['merk'] ?? ''), 'model' => sanitize_text_field($s['model']),
                 'hamlib_model' => $hamlib, 'yaesu_id' => preg_replace('/[^\d,]/', '', $yid),
                 'alleen_hf' => empty($s['alleen_hf']) ? 0 : 1, 'geen_hf' => empty($s['geen_hf']) ? 0 : 1,
-                'tips' => sanitize_textarea_field($s['tips'] ?? ''), 'bijgewerkt' => setprofielen_nu(),
+                'tips' => sanitize_textarea_field($s['tips'] ?? ''),
+                'controles' => setprofielen_schoon_controles((string) ($s['controles'] ?? '')), 'bijgewerkt' => setprofielen_nu(),
             ]);
             $set_id = (int) $db->insert_id;
             $nieuwe_sets++;
@@ -457,14 +459,15 @@ function setprofielen_tab_sets(): void
     echo '<p class="description">Een set zonder merk is automatisch gemaakt uit een melding met een onbekend Hamlib-model: '
         . 'geef hem een merk en naam.</p>';
     echo '<table class="widefat striped"><thead><tr><th>Merk</th><th>Model</th><th>Hamlib</th><th>Yaesu-ID</th><th>Banden</th>'
-        . '<th>USB</th><th>Tips</th><th>Profielen</th><th></th></tr></thead><tbody>';
+        . '<th>USB</th><th>Tips</th><th>Controles</th><th>Profielen</th><th></th></tr></thead><tbody>';
     foreach ($sets as $s) {
         $u = array_map(fn($x) => trim($x['vid_pid'] . ' ' . $x['naam']), array_filter($usb, fn($x) => (int) $x['set_id'] === (int) $s['id']));
         $banden = $s['alleen_hf'] ? 'alleen HF/6 m' : ($s['geen_hf'] ? 'geen HF' : 'alle');
-        printf('<tr><td>%s</td><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td>'
+        printf('<tr><td>%s</td><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td>'
             . '<td><a href="%s">Bewerken</a>%s</td></tr>',
             esc_html($s['merk'] ?: '—'), esc_html($s['model']), (int) $s['hamlib_model'], esc_html($s['yaesu_id']),
-            $banden, esc_html(implode(', ', $u)), $s['tips'] !== '' ? 'ja' : '', (int) $s['n'],
+            $banden, esc_html(implode(', ', $u)), $s['tips'] !== '' ? 'ja' : '',
+            trim((string) ($s['controles'] ?? '')) !== '' ? count(setprofielen_controle_regels($s['controles'])) : '', (int) $s['n'],
             esc_url(setprofielen_url(['tab' => 'sets', 'bewerk' => $s['id']])),
             (int) $s['n'] ? '' : sprintf(' · <a href="%s" onclick="return confirm(\'Set verwijderen?\')" style="color:#b32d2e">Verwijderen</a>',
                 esc_url(setprofielen_actie_url('set_weg', ['id' => $s['id']]))));
@@ -476,7 +479,7 @@ function setprofielen_form_set(int $id): void
 {
     $db = setprofielen_db();
     $s = $id ? $db->get_row($db->prepare('SELECT * FROM ' . setprofielen_tabel('sets') . ' WHERE id = %d', $id), ARRAY_A) : null;
-    $s = $s ?: ['merk' => '', 'model' => '', 'hamlib_model' => '', 'yaesu_id' => '', 'alleen_hf' => 0, 'geen_hf' => 0, 'tips' => ''];
+    $s = $s ?: ['merk' => '', 'model' => '', 'hamlib_model' => '', 'yaesu_id' => '', 'alleen_hf' => 0, 'geen_hf' => 0, 'tips' => '', 'controles' => ''];
     $usb = $id ? $db->get_results($db->prepare('SELECT * FROM ' . setprofielen_tabel('usb') . ' WHERE set_id = %d', $id), ARRAY_A) : [];
     echo '<h2>' . ($id ? 'Set bewerken' : 'Set toevoegen') . '</h2>';
     echo '<form method="post" action="' . esc_url(setprofielen_url(['tab' => 'sets'])) . '">';
@@ -498,6 +501,11 @@ function setprofielen_form_set(int $id): void
             . 'Bijv. <code>10c4:ea60 IC-9700</code> (Icom) of <code>10c4:ea70</code> (CP2105 van Yaesu, past op elke set ermee).</p>'],
         ['Tips', '<textarea name="tips" rows="6" class="large-text">' . esc_textarea($s['tips']) . '</textarea>'
             . '<p class="description">Menu-instellingen op de set. AX25Chat laat ze zien bij het voorstel van Zoek mijn set (Noodnet en WeSC straks ook).</p>'],
+        ['Controles', '<textarea name="controles" rows="8" class="large-text code">' . esc_textarea($s['controles'] ?? '') . '</textarea>'
+            . '<p class="description">Menu-instellingen die AX25Chat via CAT uitleest en controleert (alleen lezen, de set wordt niet veranderd). '
+            . 'Eén per regel: <code>opdracht | naam | goed | waarden | als | uitleg</code>, bijv. '
+            . '<code>EX075 | FM OUT LEVEL | 55-70 | | mode=FM | Menu 075 FM OUT LEVEL op 55 tot 70.</code> '
+            . 'Zie BEHEER.md op GitHub voor de uitleg.</p>'],
     ];
     foreach ($regels as [$label, $veld]) {
         echo "<tr><th>$label</th><td>$veld</td></tr>";

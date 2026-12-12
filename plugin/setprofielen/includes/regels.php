@@ -221,6 +221,7 @@ function setprofielen_set_uit(array $s): array
         'alleen_hf' => (bool) $s['alleen_hf'],
         'geen_hf' => (bool) $s['geen_hf'],
         'tips' => $s['tips'],
+        'controles' => (string) ($s['controles'] ?? ''),
     ];
 }
 
@@ -300,4 +301,80 @@ function setprofielen_zoek_sets(array $usb_lijst, string $yaesu_id = '', int $mo
         }
     }
     return $gevonden;
+}
+
+/*
+ * Controles: menu-instellingen die een programma via CAT uitleest en controleert (alleen lezen).
+ * Eén per regel: opdracht | naam | goed | waarden | als | uitleg. Regels die met # beginnen zijn commentaar.
+ *   opdracht  Yaesu/Kenwood: de tekstopdracht zonder ; (bijv. EX075). Icom: de CI-V-opdracht in hex zonder FE FE,
+ *             adres en FD (bijv. 1A050116).
+ *   goed      leeg = alleen laten zien; 3 of 2,3 (een van deze); 55-70 (van-tot); 20-80% (Icom-niveau 0-255 als procent).
+ *   waarden   namen bij de getallen, bijv. 1=DATA 2=USB.
+ *   als       alleen controleren als het past: mode=FM|DATA, ptt=CAT|RTS|DTR|VOX, modem=300|1200|9600|auto,
+ *             systeem=pi|linux|windows; meer keuzes met komma (ptt=RTS,DTR), meer voorwaarden met een spatie.
+ */
+
+/** De geldige regels als [opdracht, naam, goed, waarden, als, uitleg]. */
+function setprofielen_controle_regels(string $tekst): array
+{
+    $uit = [];
+    foreach (preg_split('/\r?\n/', $tekst) as $regel) {
+        $regel = trim($regel);
+        if ($regel === '' || $regel[0] === '#') {
+            continue;
+        }
+        $v = setprofielen_controle_regel($regel);
+        if (is_array($v)) {
+            $uit[] = $v;
+        }
+    }
+    return $uit;
+}
+
+/** Eén regel ontleden: array met 6 velden, of een tekst met wat er niet klopt. */
+function setprofielen_controle_regel(string $regel)
+{
+    $v = array_map('trim', explode('|', $regel));
+    if (count($v) > 6) {                                   // een | in de uitleg mag
+        $v = array_merge(array_slice($v, 0, 5), [implode(' | ', array_slice($v, 5))]);
+    }
+    $v = array_pad($v, 6, '');
+    [$opdracht, $naam, $goed, , $als] = $v;
+    $opdracht = strtoupper(str_replace(' ', '', $opdracht));
+    $v[0] = $opdracht;
+    if (!preg_match('/^[A-Z]{2}[0-9A-Z]{0,10}$/', $opdracht) && !preg_match('/^([0-9A-F]{2}){1,6}$/', $opdracht)) {
+        return 'opdracht niet herkend (Yaesu bijv. EX075, Icom bijv. 1A050116)';
+    }
+    if ($naam === '') {
+        return 'naam ontbreekt';
+    }
+    if ($goed !== '' && !preg_match('/^(\d+(,\d+)*|\d+-\d+%?)$/', str_replace(' ', '', $goed))) {
+        return 'goed niet herkend (bijv. 2 of 1,2 of 55-70 of 20-80%)';
+    }
+    $v[2] = str_replace(' ', '', $goed);
+    foreach (preg_split('/\s+/', $als, -1, PREG_SPLIT_NO_EMPTY) as $x) {
+        if (!preg_match('/^(mode|ptt|modem|systeem)=[A-Za-z0-9]+(,[A-Za-z0-9]+)*$/', $x)) {
+            return "voorwaarde '$x' niet herkend (mode=, ptt=, modem= of systeem=)";
+        }
+    }
+    return $v;
+}
+
+/** Bij opslaan: regels netjes zetten; een regel die niet klopt blijft staan met '# fout: ...' ervoor. */
+function setprofielen_schoon_controles(string $tekst): string
+{
+    $uit = [];
+    foreach (preg_split('/\r?\n/', sanitize_textarea_field($tekst)) as $regel) {
+        $regel = trim($regel);
+        if ($regel === '') {
+            continue;
+        }
+        if ($regel[0] === '#') {
+            $uit[] = $regel;
+            continue;
+        }
+        $v = setprofielen_controle_regel($regel);
+        $uit[] = is_array($v) ? rtrim(implode(' | ', $v), ' |') : "# fout: $v: $regel";
+    }
+    return implode("\n", $uit);
 }

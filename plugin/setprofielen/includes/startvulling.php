@@ -100,6 +100,60 @@ function setprofielen_start_profielen(): array
     ];
 }
 
+/**
+ * Controles per Hamlib-model: menu-instellingen die AX25Chat via CAT uitleest (zie setprofielen_controle_regels).
+ * Menunummers uit de CAT-handleidingen: FT-991/991A CAT Operation Reference, IC-9700 en IC-7300 CI-V Reference.
+ */
+function setprofielen_start_controles(): array
+{
+    return [
+        1035 => implode("\n", [                                   // Yaesu FT-991 / FT-991A
+            'EX077 | FM PKT PORT SELECT | 2 | 1=DATA 2=USB | mode=FM | Menu 077 FM PKT PORT SELECT op USB, anders komt het geluid van de computer niet bij de set.',
+            'EX075 | FM OUT LEVEL | 55-70 | | mode=FM | Menu 075 FM OUT LEVEL op 55 tot 70. Dit is het geluid naar de computer in DATA-FM (073 DATA OUT LEVEL geldt alleen voor DATA-USB).',
+            'EX079 | FM PKT MODE | 0 | 0=1200 1=9600 | mode=FM modem=1200,auto | Menu 079 FM PKT MODE op 1200.',
+            'EX079 | FM PKT MODE | 1 | 0=1200 1=9600 | mode=FM modem=9600 | Menu 079 FM PKT MODE op 9600.',
+            'EX078 | FM PKT TX GAIN | | | mode=FM | Zendniveau in DATA-FM (menu 078); stel af met de testuitzending.',
+            'EX076 | FM PKT PTT SELECT | 1 | 0=DAKY 1=RTS 2=DTR | mode=FM ptt=RTS | Menu 076 FM PKT PTT SELECT op RTS (zenden via RTS op de Standard COM-poort).',
+            'EX072 | DATA PORT SELECT | 2 | 1=DATA 2=USB | mode=DATA | Menu 072 DATA PORT SELECT op USB.',
+            'EX070 | DATA IN SELECT | 1 | 0=MIC 1=REAR | mode=DATA | Menu 070 DATA IN SELECT op REAR.',
+            'EX062 | DATA MODE | 1 | 0=PSK 1=OTHERS | mode=DATA | Menu 062 DATA MODE op OTHERS.',
+            'EX073 | DATA OUT LEVEL | | | mode=DATA | Geluid naar de computer in DATA-USB (menu 073); de luistertest zegt of het goed staat.',
+            'EX071 | DATA PTT SELECT | 1 | 0=DAKY 1=RTS 2=DTR | mode=DATA ptt=RTS | Menu 071 DATA PTT SELECT op RTS (zenden via RTS op de Standard COM-poort).',
+        ]),
+        3081 => implode("\n", [                                   // Icom IC-9700
+            '1A050116 | DATA MOD | 3 | 0=MIC 1=ACC 2=MIC,ACC 3=USB 4=MIC,USB 5=LAN | | MENU > SET > Connectors > MOD Input > DATA MOD op USB.',
+            '1A050120 | USB SEND | 0 | 0=OFF 1=USB(A) DTR 2=USB(A) RTS 3=USB(B) DTR 4=USB(B) RTS | ptt=CAT | MENU > SET > Connectors > USB SEND/Keying > USB SEND op OFF (AX25Chat zendt via CAT).',
+            '1A050120 | USB SEND | 4 | 0=OFF 1=USB(A) DTR 2=USB(A) RTS 3=USB(B) DTR 4=USB(B) RTS | ptt=RTS | USB SEND op USB(B) RTS (AX25Chat zendt via RTS op poort B).',
+            '1A050113 | USB MOD Level | 20-80% | | | MENU > SET > Connectors > MOD Input > USB MOD Level: 50% als begin.',
+            '1A050106 | USB AF Output Level | | | | Geluid naar de computer (Connectors > USB AF/IF Output > AF Output Level); de luistertest zegt of het goed staat.',
+            '1A050129 | CI-V USB Port | 1 | 0=Link to [REMOTE] 1=Unlink from [REMOTE] | | MENU > SET > Connectors > CI-V > CI-V USB Port op Unlink from [REMOTE].',
+        ]),
+        3073 => implode("\n", [                                   // Icom IC-7300
+            '1A050067 | DATA MOD | 3 | 0=MIC 1=ACC 2=MIC,ACC 3=USB | | MENU > SET > Connectors > MOD Input > DATA MOD op USB.',
+            '1A050078 | USB SEND | 0 | 0=OFF 1=DTR 2=RTS | ptt=CAT | MENU > SET > Connectors > USB SEND op OFF (AX25Chat zendt via CAT).',
+            '1A050078 | USB SEND | 2 | 0=OFF 1=DTR 2=RTS | ptt=RTS | USB SEND op RTS (AX25Chat zendt via RTS).',
+            '1A050065 | USB MOD Level | 20-80% | | | MENU > SET > Connectors > MOD Input > USB MOD Level: 50 tot 70%.',
+            '1A050060 | USB AF Output Level | | | | Geluid naar de computer (Connectors > ACC/USB AF Output Level); de luistertest zegt of het goed staat.',
+            '1A050074 | CI-V USB Port | 1 | 0=Link to [REMOTE] 1=Unlink from [REMOTE] | | MENU > SET > Connectors > CI-V > CI-V USB Port op Unlink from [REMOTE].',
+        ]),
+    ];
+}
+
+/** Controles uit de startvulling invullen bij sets die er nog geen hebben (na het bijwerken van de plugin). */
+function setprofielen_controles_aanvullen(): void
+{
+    $db = setprofielen_db();
+    $ts = setprofielen_tabel('sets');
+    $klaar = false;
+    foreach (setprofielen_start_controles() as $hamlib => $tekst) {
+        $klaar = $db->query($db->prepare("UPDATE $ts SET controles = %s WHERE hamlib_model = %d AND controles = ''",
+            $tekst, $hamlib)) || $klaar;
+    }
+    if ($klaar) {
+        setprofielen_versie_omhoog();
+    }
+}
+
 function setprofielen_startvulling(): void
 {
     setprofielen_vul(setprofielen_start_sets());
@@ -118,6 +172,7 @@ function setprofielen_startvulling_aanvullen(): void
     if ($nieuw) {
         setprofielen_vul($nieuw);
     }
+    setprofielen_controles_aanvullen();
 }
 
 /** De sets erin zetten, met de profielen uit de startvulling die bij deze sets horen. */
@@ -128,7 +183,8 @@ function setprofielen_vul(array $sets): void
     $ids = [];
     foreach ($sets as [$merk, $model, $hamlib, $yid, $hf, $geenhf, $usb, $tips]) {
         $db->insert(setprofielen_tabel('sets'), ['merk' => $merk, 'model' => $model, 'hamlib_model' => $hamlib,
-            'yaesu_id' => $yid, 'alleen_hf' => $hf, 'geen_hf' => $geenhf, 'tips' => $tips, 'bijgewerkt' => $nu]);
+            'yaesu_id' => $yid, 'alleen_hf' => $hf, 'geen_hf' => $geenhf, 'tips' => $tips,
+            'controles' => setprofielen_start_controles()[$hamlib] ?? '', 'bijgewerkt' => $nu]);
         $sleutel = $hamlib ?: $model;
         $ids[$sleutel] = (int) $db->insert_id;
         foreach ($usb as [$vp, $naam]) {
