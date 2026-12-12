@@ -176,7 +176,9 @@ uit de database; je hoeft hem nooit bij te werken.
 | `[setprofielen tips="ja"]` | Met de menu-instellingen per set eronder (langere pagina) |
 
 Per profiel: de set, de aansluiting (CAT-snelheid en PTT, of DigiRig/geluidskaart), de computer (Windows, Linux,
-Raspberry Pi of alle), de status en het aantal meldingen. **Niet** in de lijst: afgekeurde profielen, sets zonder merk
+Raspberry Pi of alle), de status en het aantal meldingen. Heeft de set *Controles* (zie hierboven), dan staat onder de naam het label
+**✓ Set controleren** (vanaf v0.10.0): AX25Chat leest bij die set het menu uit. Dat gaat vanzelf: vul je bij een
+nieuwe set controles in, dan krijgt hij het label meteen. **Niet** in de lijst: afgekeurde profielen, sets zonder merk
 (door een gebruiker ingetypt; geef ze eerst een merk), de notitie (daar kan een roepnaam in staan), USB-kenmerken en
 installaties. Op een telefoon worden de rijen onder elkaar gezet.
 

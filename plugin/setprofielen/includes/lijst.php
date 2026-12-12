@@ -44,7 +44,7 @@ function setprofielen_lijst_gegevens(array $statussen): array
     $db = setprofielen_db();
     $in = implode(',', array_fill(0, count($statussen), '%s'));
     $rijen = $db->get_results($db->prepare(
-        'SELECT p.*, s.merk, s.model, s.tips FROM ' . setprofielen_tabel('profielen') . ' p JOIN ' .
+        'SELECT p.*, s.merk, s.model, s.tips, s.controles FROM ' . setprofielen_tabel('profielen') . ' p JOIN ' .
         setprofielen_tabel('sets') . " s ON s.id = p.set_id WHERE p.status IN ($in) AND s.merk <> ''
         ORDER BY s.merk, s.model, FIELD(p.status, 'goedgekeurd', 'bevestigd', 'nieuw'), p.werkt DESC, p.id",
         ...$statussen
@@ -52,7 +52,8 @@ function setprofielen_lijst_gegevens(array $statussen): array
     $sets = [];
     foreach ($rijen as $r) {
         $naam = trim($r['merk'] . ' ' . $r['model']);
-        $sets[$naam] ??= ['set' => $naam, 'tips' => (string) $r['tips'], 'profielen' => []];
+        $sets[$naam] ??= ['set' => $naam, 'tips' => (string) $r['tips'],
+            'controleren' => setprofielen_controle_regels((string) $r['controles']) !== [], 'profielen' => []];
         $sets[$naam]['profielen'][] = $r;
     }
     return array_values($sets);
@@ -110,6 +111,7 @@ function setprofielen_shortcode($atts): string
 .setprofielen-lijst .sp-nieuw{background:#eef0f2;color:#4a5560}
 .setprofielen-lijst .sp-tips{font-size:13px;color:#4a5560;margin:4px 0 0;padding-left:18px}
 .setprofielen-lijst .sp-klein{font-size:13px;color:#4a5560}
+.setprofielen-lijst .sp-controle{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:13px;background:#fff1dc;color:#8a5300;white-space:nowrap}
 @media (max-width:640px){.setprofielen-lijst thead{display:none}.setprofielen-lijst td{display:block;border:0;padding:2px 10px}
 .setprofielen-lijst tr{display:block;border-bottom:1px solid #dde3ea;padding:6px 0}}
 </style>';
@@ -122,6 +124,9 @@ function setprofielen_shortcode($atts): string
             $set = '';
             if ($eerste) {
                 $set = '<b>' . esc_html($s['set']) . '</b>';
+                if ($s['controleren']) {
+                    $set .= '<br><span class="sp-controle" title="' . esc_attr('AX25Chat leest de packet-instellingen uit het menu van deze set (via CAT) en meldt wat anders staat dan aangeraden') . '">✓ Set controleren</span>';
+                }
                 if ($tips && trim($s['tips']) !== '') {
                     $regels = array_filter(array_map('trim', explode("\n", $s['tips'])));
                     $set .= '<ul class="sp-tips">' . implode('', array_map(fn($t) => '<li>' . esc_html($t) . '</li>', $regels)) . '</ul>';
@@ -140,6 +145,7 @@ function setprofielen_shortcode($atts): string
     }
     $uit .= '</tbody></table><p class="sp-klein"><b>Goedgekeurd</b>: nagekeken door de beheerder. <b>Bevestigd</b>: door minstens
 twee stations gemeld. Beide gebruikt Zoek mijn set meteen. <b>Getest</b>: door één station gemeld, wacht nog op een tweede
-melding.</p></div>';
+melding. <b>✓ Set controleren</b>: AX25Chat leest bij deze set de packet-instellingen uit het menu (via CAT) en
+meldt wat anders staat dan aangeraden; hij verandert zelf niets.</p></div>';
     return $uit;
 }
