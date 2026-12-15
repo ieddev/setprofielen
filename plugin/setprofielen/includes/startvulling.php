@@ -69,7 +69,25 @@ function setprofielen_start_sets(): array
         ['Motorola', 'GM-340', 0, '', 0, 1, [],
             "Geen CAT: programmeer vooraf een kanaal met de packetfrequentie (en een met 144,800 voor APRS).\n" .
             "Met een DigiRig: PTT via RTS. APRS-baken alleen als de set zelf op 144,800 staat."],
+        ['Yaesu', 'FTM-200D', 0, '', 0, 1, [], setprofielen_tips_ftm(
+            "Getest door PD3PAM met een DigiRig Mobile (Linux, 12-2026).\n" .
+            "Menu 67 DATA BAND op de band van packet (standaard B-BAND FIX!), 68 DATA SPEED 1200, 69 DATA SQL standaard.")],
+        ['Yaesu', 'FTM-300D', 0, '', 0, 1, [], setprofielen_tips_ftm(
+            "Nog niet getest; zoals de FTM-200D. Menunummers kunnen anders zijn: zoek DATA BAND, DATA SPEED, DATA SQL.")],
+        ['Yaesu', 'FTM-400D', 0, '', 0, 1, [], setprofielen_tips_ftm(
+            "Nog niet getest; zoals de FTM-200D. Menunummers kunnen anders zijn: zoek DATA BAND, DATA SPEED, DATA SQL.")],
+        ['Yaesu', 'FTM-500D', 0, '', 0, 1, [], setprofielen_tips_ftm(
+            "Nog niet getest; zoals de FTM-200D. Menunummers kunnen anders zijn: zoek DATA BAND, DATA SPEED, DATA SQL.")],
     ];
+}
+
+/** Tips die voor de hele Yaesu FTM-reeks gelden (DATA-aansluiting, geen CAT), na de regel(s) voor die ene set. */
+function setprofielen_tips_ftm(string $eerst): string
+{
+    return $eerst . "\n" .
+        "Geen CAT (de COM-poort is alleen voor GPS): zet de frequentie op de set zelf. APRS-baken alleen op 144,800.\n" .
+        "DigiRig-kabel Yaesu FTM Mini-DIN-10 op de DATA-aansluiting achter. PTT via RTS. Gewone FM, niet AMS of DN.\n" .
+        "Vast niveau: de volumeknop doet niets, regel met Ontvangstniveau. Meet met signaal (squelch).";
 }
 
 /** [hamlib van de set (of het model bij een set zonder CAT), profiel, status, notitie] */
@@ -97,6 +115,9 @@ function setprofielen_start_profielen(): array
         ['GM-340', ['platform' => 'alle', 'cat_model' => 0, 'aansluiting' => 'digirig', 'ptt_methode' => 'RTS',
             'modem' => '1200', 'txdelay_ms' => 300, 'geluid' => 'USB Audio Device'],
             'goedgekeurd', 'Getest door PD3PAM: GM-340 met DigiRig, PTT via RTS.'],
+        ['FTM-200D', ['platform' => 'alle', 'cat_model' => 0, 'aansluiting' => 'digirig', 'ptt_methode' => 'RTS',
+            'modem' => '1200', 'txdelay_ms' => 300, 'geluid' => 'USB Audio Device'],
+            'goedgekeurd', 'Getest door PD3PAM: FTM-200D met DigiRig (DATA-aansluiting), PTT via RTS.'],
     ];
 }
 
