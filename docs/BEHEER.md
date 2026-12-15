@@ -86,7 +86,10 @@ Aanleiding: een IC-705-profiel met *2- DisplayLink Audio* (10-12-2026).
   van de set. Typt een gebruiker een set in die er nog niet is, dan komt er een set zonder merk bij (*Sets*, merk —);
   geef hem een merk en model, dan staat hij voortaan in de keuzelijst van de programma's.
 - Bij het bijwerken van de plugin komen nieuwe sets uit de startvulling erbij (v0.4.0: Baofeng UV-5R en Motorola
-  GM-340, met hun DigiRig-profiel). Wat je zelf hebt aangepast of verwijderd, blijft zoals het is.
+  GM-340, met hun DigiRig-profiel; v0.11.0: Yaesu FTM-200D met DigiRig-profiel, en FTM-300D, FTM-400D en FTM-500D
+  zonder profiel, nog niet getest). Wat je zelf hebt aangepast of verwijderd, blijft zoals het is. Staat er al een
+  ingetypte set zonder merk met dezelfde naam (bijv. *— FTM-200D*), dan staat hij er daarna twee keer: gooi de
+  ingetypte weg (meldingen bij die set tellen dan niet meer mee).
 
 **Setprofielen → Sets.** Merk, model, Hamlib-nummer, Yaesu-ID (antwoord op `ID;`), banden, USB-kenmerken en
 **tips** (menu-instellingen op de set; de programma's laten die zien bij het voorstel van Zoek mijn set).
