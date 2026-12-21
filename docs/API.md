@@ -113,3 +113,23 @@ Staan dezelfde instellingen er al voor `alle` platforms, of met een `hamlib_min`
 de melding daar mee en komt er geen tweede profiel voor alleen dit platform. `txdelay_ms` en `geluid` tellen niet mee
 bij het vergelijken.
 Een `mislukt` voor een combinatie die nog niet bestaat, wordt niet bewaard.
+
+## POST /probleem
+
+De knop *Probleem melden* in AX25Chat (Status → Probleem melden). De server mailt de melding meteen door naar het
+adres op *Setprofielen → Instellingen* (leeg = het beheerdersadres van WordPress), met de logboeken als bijlage
+(`ax25chat-probleem-<roepnaam>-<datum>.txt`). Er wordt niets bewaard.
+
+```json
+{"installatie": "3f2a...", "programma": "AX25Chat", "versie": "win-v0.76", "platform": "windows",
+ "roepnaam": "PD3PAM", "contact": "iemand@voorbeeld.nl",
+ "omschrijving": "Na wisselen van 2 m naar 20 m zendt hij niet meer.",
+ "bijlage": "AX25Chat probleemmelding ...\n==== Logboek Direwolf ... ===="}
+```
+
+- `contact` mag leeg; anders wordt het de *Reply-To* van de mail, zodat je met Beantwoorden de gebruiker mailt.
+- `omschrijving` 5 tot 4000 tekens; `bijlage` platte tekst, hoogstens 300 kB (groter: 413).
+- Daglimiet per IP-adres (dezelfde als bij `/melding`) en hoogstens 40 probleemmeldingen per dag in totaal: 429.
+- Kan WordPress niet mailen: 502. Het programma zegt dan dat de gebruiker de melding als bestand kan opslaan.
+
+Antwoord: `{"ok": true, "uitleg": "Dank je, je melding is verstuurd naar de maker."}`.

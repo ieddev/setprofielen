@@ -153,6 +153,8 @@ function setprofielen_beheer_acties(): void
             update_option('setprofielen_drempel', max(1, min(10, (int) ($_POST['drempel'] ?? 2))));
             update_option('setprofielen_limiet', max(1, min(1000, (int) ($_POST['limiet'] ?? 20))));
             update_option('setprofielen_mail', empty($_POST['mail']) ? 0 : 1);
+            $aan = sanitize_email(wp_unslash($_POST['probleem_aan'] ?? ''));
+            update_option('setprofielen_probleem_aan', is_email($aan) ? $aan : '');
             update_option('setprofielen_programmas', sanitize_text_field(wp_unslash($_POST['programmas'] ?? 'AX25Chat,Noodnet,WeSC')));
             setprofielen_terug(['tab' => 'instellingen'], 'Instellingen opgeslagen.');
     }
@@ -566,13 +568,17 @@ function setprofielen_tab_instellingen(): void
     echo '<tr><th>Mail</th><td><label><input type="checkbox" name="mail" value="1"' . checked(get_option('setprofielen_mail', 1), 1, false)
         . '> Mail naar ' . esc_html(get_option('admin_email')) . ' bij een nieuw profiel</label>'
         . '<p class="description">Het beheerdersadres van WordPress (Instellingen → Algemeen).</p></td></tr>';
+    echo '<tr><th>Probleemmeldingen naar</th><td><input name="probleem_aan" type="email" class="regular-text" value="'
+        . esc_attr((string) get_option('setprofielen_probleem_aan', '')) . '" placeholder="' . esc_attr(get_option('admin_email'))
+        . '"><p class="description">Knop <i>Probleem melden</i> in AX25Chat: de beschrijving en de logboeken (bijlage) '
+        . 'komen op dit adres binnen. Leeg = het beheerdersadres. Er wordt niets bewaard.</p></td></tr>';
     echo '<tr><th>Programma\'s</th><td><input name="programmas" class="regular-text" value="'
         . esc_attr(implode(',', setprofielen_programmas())) . '"><p class="description">Welke programma\'s meldingen mogen '
         . 'sturen (veld <code>programma</code>), met komma\'s ertussen.</p></td></tr>';
     echo '</table>';
     submit_button('Opslaan');
     echo '</form><h2>Adressen van de API</h2><ul>';
-    foreach (['alle', 'sets', 'profielen?usb=10c4:ea70&platform=windows', 'melding (POST)'] as $pad) {
+    foreach (['alle', 'sets', 'profielen?usb=10c4:ea70&platform=windows', 'melding (POST)', 'probleem (POST)'] as $pad) {
         $url = $api . preg_replace('/ \(POST\)$/', '', $pad);
         printf('<li><code>%s</code>%s</li>', esc_html($api . $pad),
             str_ends_with($pad, '(POST)') ? '' : ' · <a href="' . esc_url($url) . '" target="_blank">openen</a>');

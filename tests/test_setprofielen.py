@@ -47,6 +47,20 @@ def meld(**velden):
         return f.code, json.loads(f.read().decode())
 
 
+def probleem(**velden):
+    body = {"installatie": uuid.uuid4().hex, "programma": "AX25Chat", "versie": "win-v0.76", "platform": "windows",
+            "roepnaam": "PD3PAM", "contact": "", "omschrijving": "Na wisselen naar 20 m zendt hij niet",
+            "bijlage": "AX25Chat probleemmelding\nregel 1\n"}
+    body.update(velden)
+    req = urllib.request.Request(url("/probleem"), data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, json.loads(r.read().decode())
+    except urllib.error.HTTPError as f:
+        return f.code, json.loads(f.read().decode())
+
+
 @unittest.skipUnless(API, "geef het adres van de API mee")
 class TestSetprofielen(unittest.TestCase):
     def test_1_alle_en_etag(self):
@@ -189,6 +203,17 @@ class TestSetprofielen(unittest.TestCase):
             st, a = meld(**velden)
             self.assertEqual(st, 400, velden)
             self.assertIn(woord, a["fout"])
+
+    def test_7b_probleem(self):
+        """POST /probleem: foute meldingen worden geweigerd voordat er iets gemaild wordt."""
+        for fout in ({"programma": "Onbekend"}, {"omschrijving": "kort"}, {"contact": "geen-adres"},
+                     {"installatie": "!"}, {"bijlage": "x" * 300001}):
+            st, data = probleem(**fout)
+            self.assertIn(st, (400, 413), fout)
+            self.assertFalse(data["ok"])
+        st, data = probleem(contact="iemand@example.com")
+        # 200 als de testserver kan mailen, 502 als niet (geen mailserver), 429 na de daglimiet
+        self.assertIn(st, (200, 429, 502), data)
 
     def test_8_daglimiet(self):
         st = 200
