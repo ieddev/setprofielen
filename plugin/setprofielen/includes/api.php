@@ -6,6 +6,7 @@
  *   GET  /profielen  profielen voor de USB-apparaten van de vrager, beste eerst
  *   GET  /sets       lijst merk/model (keuzelijst)
  *   POST /melding    "dit profiel werkte" of "werkte niet", na een test in het programma
+ *   POST /probleem   knop Probleem melden: beschrijving + logboeken, wordt doorgemaild (zie probleem.php)
  *
  * Er wordt geen roepnaam, naam, e-mail of IP-adres opgeslagen. Het IP-adres wordt alleen gebruikt voor de
  * daglimiet, als hash met een zout dat elke dag anders is; die tabel wordt elke dag geleegd.
@@ -37,6 +38,11 @@ function setprofielen_rest_routes(): void
     register_rest_route(SETPROFIELEN_NS, '/melding', [
         'methods' => 'POST',
         'callback' => 'setprofielen_api_melding',
+        'permission_callback' => '__return_true',
+    ]);
+    register_rest_route(SETPROFIELEN_NS, '/probleem', [
+        'methods' => 'POST',
+        'callback' => 'setprofielen_api_probleem',
         'permission_callback' => '__return_true',
     ]);
 }

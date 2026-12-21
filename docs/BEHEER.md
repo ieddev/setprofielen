@@ -162,6 +162,9 @@ zonder dat nummer tellen alleen mee bij *Lijst opgehaald*, onder *anders* als ze
 - *Mail*: een mail naar het beheerdersadres van WordPress (Instellingen → Algemeen) bij elk nieuw profiel, met de
   set, de instellingen en van welk programma het kwam. Standaard aan. Je hoeft niets met de mail te doen: na genoeg
   stations wordt het profiel vanzelf bevestigd; vertrouw je het niet, keur het dan af.
+- *Probleemmeldingen naar* (vanaf v0.12.0): waar de knop *Probleem melden* van AX25Chat heen mailt (beschrijving
+  in de mail, logboeken als bijlage, *Beantwoorden* gaat naar de gebruiker als die een adres invulde). Leeg = het
+  beheerdersadres. De mail gaat via WP Mail SMTP, net als het contactformulier. Er wordt niets bewaard.
 - *Programma's*: welke programma's meldingen mogen sturen (standaard `AX25Chat,Noodnet,WeSC`). Een nieuw programma
   voeg je hier toe; meer is er niet nodig.
 - Daaronder staan de adressen van de API.
@@ -201,6 +204,9 @@ stuurt `Cache-Control: no-cache`; de programma's krijgen dankzij de ETag toch ee
   per dag) wordt na 90 dagen gewist.
 - Het IP-adres wordt alleen gebruikt voor de daglimiet, als hash met een zout dat elke dag anders is. Die tabel
   wordt elke dag geleegd.
+- Probleemmeldingen (knop *Probleem melden*) worden niet bewaard: ze gaan alleen als mail naar het adres op
+  Instellingen. Daarin staan wel de roepnaam, het e-mailadres (als de gebruiker dat invulde) en de logboeken; de
+  gebruiker ziet vooraf wat er meegaat en verstuurt pas na een klik.
 - Eén stem per station per profiel; een nieuwe melding van hetzelfde station vervangt de vorige.
 - Elk veld wordt gecontroleerd (vaste lijsten voor snelheid, PTT, mode, modem, platform). Gebruikers kunnen geen
   vrije tekst in profielen zetten; tips en notities schrijf alleen jij.
