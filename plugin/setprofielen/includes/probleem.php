@@ -87,8 +87,8 @@ function setprofielen_api_probleem(WP_REST_Request $req): WP_REST_Response
     set_transient($teller, $aantal + 1, DAY_IN_SECONDS);
 
     $wie = $roepnaam ?: 'onbekend';
-    $onderwerp = "[$programma] Probleem van $wie" . ($versie ? " ($versie)" : '') . ': '
-        . mb_substr(preg_replace('/\s+/u', ' ', $omschrijving) ?? '', 0, 60);
+    // Kort onderwerp: alleen wie en welke versie; de beschrijving staat in de mail zelf
+    $onderwerp = "[$programma] Probleem van $wie" . ($versie ? " ($versie)" : '');
     $tekst = implode("\n", [
         "Probleemmelding uit $programma (knop Probleem melden).",
         '',
