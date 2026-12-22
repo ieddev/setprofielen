@@ -183,6 +183,46 @@ class TestSetprofielen(unittest.TestCase):
         st, b = meld(yaesu_id="", usb="0c26:0036 usb-Icom_Inc._IC-705_1-if00-port0", profiel=prof)
         self.assertEqual((b["profiel_id"], b["status"]), (a["profiel_id"], "nieuw"))
 
+    def test_5e_toepassingen(self):
+        """GET /toepassingen (RigReady): menu's per toepassing in de vorm van common/data in ieddev/rigready."""
+        st, kop, data = haal("/toepassingen")
+        self.assertEqual((st, data["format"]), (200, 1))
+        sets = {f"{t['brand']} {t['model']}": t for t in data["transceivers"]}
+        self.assertEqual(sets["Icom IC-9700"]["civ_address"], "A2")
+        ft991 = sets["Yaesu FT-991 / FT-991A"]["applications"]
+        self.assertEqual(sorted(ft991), ["ft8", "packet", "sstv"])
+        menu = next(c for c in ft991["ft8"]["checks"] if c["command"] == "EX070")
+        self.assertEqual((menu["values"], menu["good"]), ({"0": "MIC", "1": "REAR"}, [1]))
+        self.assertEqual(sorted(menu["why"]), ["de", "en", "nl"])
+        self.assertEqual([p["application"] for p in sets["Yaesu FT-991 / FT-991A"]["worked"]], ["packet"])
+        for naam in ("Yaesu FTX-1", "Yaesu FTDX3000", "Yaesu FT-897D"):
+            checks = sets[naam]["applications"]["ft8"]["checks"]
+            self.assertTrue(checks and not any(c["verified"] for c in checks), naam)
+        self.assertEqual(sets["Yaesu FT-897D"]["applications"]["ft8"]["checks"][0]["wanted"], "USER-U")
+        self.assertEqual(sets["Yaesu FTM-200D"]["applications"]["sstv"]["checks"][0]["wanted"], "A-BAND FIX")
+        st, _, _ = haal("/toepassingen", {"If-None-Match": kop.get("ETag") or kop.get("Etag")})
+        self.assertEqual(st, 304)
+
+    def test_5f_ft8_blijft_uit_de_packetlijst(self):
+        """Een FT8-melding telt nooit voor packet: AX25Chat (/alle, /profielen) mag er niets van merken."""
+        prof = {"cat_model": 3073, "cat_baud": 115200, "ptt_methode": "CAT", "cat_mode": "PKTUSB", "geluid": "USB Audio CODEC"}
+        icom = {"programma": "RigReady", "versie": "0.9", "yaesu_id": "", "usb": "10c4:ea60 IC-7300", "profiel": prof}
+        _, _, voor = haal("/alle")
+        st, a = meld(toepassing="FT8", doel="WSJT-X", firmware="1.42", menus={"1A050067": 3, "DROP": 1}, **icom)
+        self.assertEqual((st, a["status"]), (200, "nieuw"))
+        st, b = meld(toepassing="ft8", doel="JTDX", **icom)
+        self.assertEqual((b["profiel_id"], b["status"]), (a["profiel_id"], "bevestigd"))
+        _, _, na = haal("/alle")
+        self.assertEqual(na["sets"], voor["sets"])
+        self.assertGreater(na["versie"], voor["versie"])
+        _, _, p = haal("/profielen", model=3073)
+        self.assertNotIn(a["profiel_id"], [x["id"] for x in p["profielen"]])
+        _, _, p = haal("/profielen", model=3073, toepassing="ft8")
+        self.assertEqual([x["id"] for x in p["profielen"]], [a["profiel_id"]])
+        _, _, t = haal("/toepassingen")
+        ic7300 = next(x for x in t["transceivers"] if x["hamlib_model"] == 3073)
+        self.assertIn(("ft8", 115200, 2), [(w["application"], w["baud"], w["works"]) for w in ic7300["worked"]])
+
     def test_6_onbekende_set(self):
         st, a = meld(yaesu_id="", usb="0403:6001 FTDI FT232R USB UART",
                      profiel={"cat_model": 2048, "cat_baud": 9600, "ptt_methode": "CAT"})
@@ -196,7 +236,8 @@ class TestSetprofielen(unittest.TestCase):
 
     def test_7_foute_meldingen(self):
         for velden, woord in [({"installatie": "x"}, "installatie"), ({"programma": "Spam"}, "programma"),
-                              ({"uitkomst": "ja"}, "uitkomst"), ({"platform": "mac"}, "platform"),
+                              ({"uitkomst": "ja"}, "uitkomst"),
+                              ({"toepassing": "morse"}, "toepassing"), ({"programma": "RigReady"}, "AX25Chat"), ({"platform": "mac"}, "platform"),
                               ({"profiel": {"cat_model": 1037, "cat_baud": 1234}}, "cat_baud"),
                               ({"profiel": {"cat_model": 0, "cat_baud": 4800}}, "cat_model"),
                               ({"profiel": {"cat_model": 1037, "cat_baud": 4800, "ptt_methode": "X"}}, "ptt")]:
