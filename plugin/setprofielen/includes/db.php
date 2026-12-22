@@ -57,10 +57,12 @@ function setprofielen_installeer(): void
     } else {
         setprofielen_startvulling_aanvullen();       // nieuwe sets uit een nieuwere versie (bijv. sets zonder CAT)
     }
+    setprofielen_civ_startvulling();
+    setprofielen_menus_startvulling();
     add_option('setprofielen_drempel', 2);        // aantal verschillende installaties voor 'bevestigd'
     add_option('setprofielen_limiet', 20);        // meldingen per IP-adres per dag
     add_option('setprofielen_versie', 1);
-    add_option('setprofielen_programmas', 'AX25Chat,Noodnet,WeSC');
+    add_option('setprofielen_programmas', 'AX25Chat,RigReady,Noodnet,WeSC');
     add_option('setprofielen_mail', 1);              // mail naar het beheerdersadres bij een nieuw profiel
     update_option(setprofielen_db_versie_optie(), SETPROFIELEN_DB_VERSIE);
 }
@@ -93,6 +95,7 @@ function setprofielen_maak_tabellen(): void
     $g = setprofielen_tabel('gebruik');
     $i = setprofielen_tabel('installaties');
     $b = setprofielen_tabel('bezoek');
+    $n = setprofielen_tabel('menus');
     $sql = [
         "CREATE TABLE $s (
   id int unsigned NOT NULL AUTO_INCREMENT,
@@ -100,6 +103,7 @@ function setprofielen_maak_tabellen(): void
   model varchar(60) NOT NULL DEFAULT '',
   hamlib_model int unsigned NOT NULL DEFAULT 0,
   yaesu_id varchar(40) NOT NULL DEFAULT '',
+  civ_adres varchar(2) NOT NULL DEFAULT '',
   alleen_hf tinyint(1) NOT NULL DEFAULT 0,
   geen_hf tinyint(1) NOT NULL DEFAULT 0,
   tips text NOT NULL,
@@ -121,6 +125,7 @@ function setprofielen_maak_tabellen(): void
   id int unsigned NOT NULL AUTO_INCREMENT,
   set_id int unsigned NOT NULL DEFAULT 0,
   sleutel char(40) NOT NULL DEFAULT '',
+  toepassing varchar(10) NOT NULL DEFAULT 'packet',
   platform varchar(10) NOT NULL DEFAULT 'alle',
   cat_model int unsigned NOT NULL DEFAULT 0,
   cat_baud int unsigned NOT NULL DEFAULT 0,
@@ -156,6 +161,9 @@ function setprofielen_maak_tabellen(): void
   usb varchar(255) NOT NULL DEFAULT '',
   yaesu_id varchar(4) NOT NULL DEFAULT '',
   uitkomst varchar(8) NOT NULL DEFAULT '',
+  doel varchar(20) NOT NULL DEFAULT '',
+  firmware varchar(20) NOT NULL DEFAULT '',
+  menus text NULL,
   datum datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY een_stem (profiel_id,installatie),
@@ -189,6 +197,16 @@ function setprofielen_maak_tabellen(): void
   dag date NOT NULL,
   id char(64) NOT NULL DEFAULT '',
   PRIMARY KEY  (dag,id)
+) $tekenset;",
+        "CREATE TABLE $n (
+  id int unsigned NOT NULL AUTO_INCREMENT,
+  set_id int unsigned NOT NULL DEFAULT 0,
+  toepassing varchar(10) NOT NULL DEFAULT '',
+  gegevens longtext NOT NULL,
+  start varchar(40) NOT NULL DEFAULT '',
+  bijgewerkt datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY set_toepassing (set_id,toepassing)
 ) $tekenset;",
     ];
     // dbDelta werkt altijd met de globale $wpdb: bij een eigen database die even omwisselen.

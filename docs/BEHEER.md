@@ -74,6 +74,8 @@ maar gemarkeerd: geel in de lijst met die tekst onder *Geluid*, in het bewerksch
 wordt **niet vanzelf bevestigd**, ook niet na genoeg meldingen: jij beslist met *Goedkeuren* of *Afkeuren*.
 Aanleiding: een IC-705-profiel met *2- DisplayLink Audio* (10-12-2026).
 
+- **Voor** (vanaf v0.13.0): Packet, FT8 of SSTV. AX25Chat krijgt alleen de profielen voor Packet; meldingen van RigReady komen
+  binnen als FT8 of SSTV en tellen niet mee voor Packet.
 - **Goedkeuren / Afkeuren / Bewerken / Verwijderen** staan achter elk profiel.
 - Een rode regel met *vaak mislukt*: minstens 3 meldingen *werkte niet* en meer mislukt dan werkt. Kijk of het
   profiel nog klopt.
@@ -127,6 +129,26 @@ Aanleiding: een IC-705-profiel met *2- DisplayLink Audio* (10-12-2026).
   072/077 zoals de echte set antwoordt: 0=DATA 1=USB, de handleiding zegt 1/2). Bij het
   bijwerken van de plugin krijgen sets met een leeg veld *Controles* die vanzelf; wat je zelf invulde blijft staan.
 
+**Setprofielen → Menu's** (vanaf v0.13.0). Wat RigReady per set laat zien en controleert, apart voor FT8, SSTV en Packet.
+RigReady haalt een wijziging op bij de volgende keer zoeken; er is geen nieuwe versie van RigReady voor nodig.
+
+- De tabel telt per set de menu's en hoeveel er zijn *nagekeken*. Klik op een vakje om ze te bekijken, te wijzigen of er een
+  toe te voegen.
+- **Nagekeken op een echte set**: zet dit vinkje pas als iemand de waarde die RigReady leest heeft vergeleken met het scherm
+  van zijn set. Een handleiding kan fout zijn: bij de FT-991A klopten 072 en 077 niet. Zonder vinkje zegt RigReady erbij dat
+  het uit de handleiding komt.
+- **Opdracht**: `EX070` (Yaesu) of `1A050116` (Icom). Er zijn alleen opdrachten mogelijk die lezen. Leeg = de computer kan het
+  menu niet uitlezen; zet dan bij *Goed* wat er op de set moet staan, bijv. `USER-U`.
+- **Goed**: `1` (één waarde), `1,2` (mag allebei), `20-80` (bereik; bij Icom in procent) of leeg (alleen laten zien).
+- **Waarden**: één per regel, bijv. `0=MIC`.
+- **Alleen vanaf MHz**: voor menu's die pas bij FM tellen, bijv. `28`. **Vanaf firmware**: alleen invullen als oudere firmware
+  dit menu niet heeft.
+- **Uitleg**: Nederlands, Engels en Duits. Mist er een, dan toont RigReady een andere taal.
+- Bij *FT8* staan de menu's voor geluid via DATA-USB. Bij *SSTV* en *Packet* alleen wat er voor FM bij komt.
+- De plugin komt met menu's voor de IC-7300, IC-9700 en FT-991/991A, voor de FTM-200D en UV-5R (zonder CAT), en uit de
+  handleiding voor de FTX-1, FTDX3000 en FT-897/897D. Wat je zelf opslaat, blijft bij het bijwerken staan.
+- Dit staat los van *Controles* bij *Sets*: die zijn voor AX25Chat.
+
 **Setprofielen → Meldingen.** De laatste 200 meldingen: welk profiel, werkt of mislukt, programma en versie,
 platform, Hamlib-versie en de USB-chip van de CAT-poort. Geen roepnaam en geen IP-adres. *Station* is een
 versleuteld nummer, zodat je ziet of twee meldingen van hetzelfde station komen.
@@ -143,9 +165,11 @@ zonder dat nummer tellen alleen mee bij *Lijst opgehaald*, onder *anders* als ze
 
 **Setprofielen → Importeren / exporteren.**
 
-- *JSON downloaden*: alles behalve afgekeurde profielen. Goed als reservekopie, en als momentopname die met een
+- *JSON downloaden*: alles behalve afgekeurde profielen, met de menu's. FT8- en SSTV-profielen staan apart in
+  `profielen_toepassing`, zodat een programma dat alleen packet kent ze niet gebruikt. Goed als reservekopie, en als momentopname die met een
   release van een programma meegaat (zodat een Pi zonder internet ook de lijst heeft).
-- *Importeren*: plak JSON in hetzelfde formaat. Handig als een gebruiker een zoeklog mailt: Claude maakt er een
+- *Importeren*: plak JSON in hetzelfde formaat. Staan er menu's in (`"menus": {"ft8": {"checks": [...]}}`), dan vervangen die
+  wat er voor die set en toepassing stond. Handig als een gebruiker een zoeklog mailt: Claude maakt er een
   profiel van en jij plakt het hier. Een profiel zonder status wordt *goedgekeurd*; een profiel dat al bestaat
   wordt overgeslagen. Voorbeeld:
 
@@ -165,7 +189,7 @@ zonder dat nummer tellen alleen mee bij *Lijst opgehaald*, onder *anders* als ze
 - *Probleemmeldingen naar* (vanaf v0.12.0): waar de knop *Probleem melden* van AX25Chat heen mailt (beschrijving
   in de mail, logboeken als bijlage, *Beantwoorden* gaat naar de gebruiker als die een adres invulde). Leeg = het
   beheerdersadres. De mail gaat via WP Mail SMTP, net als het contactformulier. Er wordt niets bewaard.
-- *Programma's*: welke programma's meldingen mogen sturen (standaard `AX25Chat,Noodnet,WeSC`). Een nieuw programma
+- *Programma's*: welke programma's meldingen mogen sturen (standaard `AX25Chat,RigReady,Noodnet,WeSC`). Een nieuw programma
   voeg je hier toe; meer is er niet nodig.
 - Daaronder staan de adressen van de API.
 
@@ -179,6 +203,7 @@ uit de database; je hoeft hem nooit bij te werken.
 |---|---|
 | `[setprofielen]` | Alle geteste sets: *Goedgekeurd*, *Bevestigd* en *Getest* (nog maar door één station gemeld) |
 | `[setprofielen status="bevestigd"]` | Alleen wat Zoek mijn set ook gebruikt (goedgekeurd en bevestigd) |
+| `[setprofielen toepassing="ft8"]` | De sets die via RigReady met FT8 getest zijn (`sstv` kan ook). Zonder toepassing: Packet |
 | `[setprofielen tips="ja"]` | Met de menu-instellingen per set eronder (langere pagina) |
 
 Per profiel: de set, de aansluiting (CAT-snelheid en PTT, of DigiRig/geluidskaart), de computer (Windows, Linux,
@@ -196,7 +221,7 @@ stuurt `Cache-Control: no-cache`; de programma's krijgen dankzij de ETag toch ee
 
 ## Privacy en spam
 
-- Opgeslagen per melding: profiel, werkt/mislukt, programma en versie, platform, Hamlib-versie, USB-chip van de
+- Opgeslagen per melding: profiel, werkt/mislukt, programma en versie, het doel (bijv. WSJT-X), firmware en uitgelezen menuwaarden van de set, platform, Hamlib-versie, USB-chip van de
   CAT-poort, Yaesu-ID, datum, en een **versleuteld** installatienummer (een willekeurig nummer dat het programma zelf
   maakt). Geen roepnaam, naam, e-mail, computernaam, COM-poort of IP-adres.
 - Bij het ophalen van de lijst: per dag en programma een teller; per installatie een **versleuteld** nummer met

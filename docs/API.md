@@ -45,6 +45,38 @@ Hoe een programma een set bij een USB-apparaat zoekt (zelfde regel als de server
 - Zonder naam (`10c4:ea70`) past hij op elk apparaat met die VID:PID.
 - Antwoordt een Yaesu op `ID;` met een nummer uit `yaesu_id`, dan is het precies die set.
 
+`/alle` geeft **alleen packet**, ook nu er profielen voor FT8 en SSTV zijn: AX25Chat kent geen toepassing. De rest staat in
+`/toepassingen`.
+
+## GET /toepassingen
+
+Vanaf v0.13.0, voor RigReady. Per set (alleen met een merk) de menu's per toepassing en de CAT-instellingen die bij andere
+stations werkten. Veldnamen in het Engels. `ETag` en de koppen voor de telling werken zoals bij `/alle`.
+
+```json
+{
+  "format": 1, "version": 31, "updated": "2026-12-22T16:00:00Z",
+  "transceivers": [
+    {"id": 8, "hamlib_model": 1035, "brand": "Yaesu", "model": "FT-991 / FT-991A", "yaesu_id": ["0570", "0670"],
+     "civ_address": "", "usb": [{"vid_pid": "10c4:ea70", "name": ""}],
+     "worked": [{"application": "ft8", "platform": "windows", "baud": 38400, "handshake": "", "ptt": "CAT",
+                 "connection": "", "hamlib_min": "", "approved": true, "works": 3, "failed": 0}],
+     "applications": {
+       "ft8": {"checks": [{"command": "EX070", "name": "070 DATA IN SELECT", "values": {"0": "MIC", "1": "REAR"}, "good": [1],
+                           "verified": true, "why": {"nl": "...", "en": "...", "de": "..."}}],
+               "note": {"nl": "...", "en": "...", "de": "..."}}}}
+  ]
+}
+```
+
+- `applications`: `ft8`, `sstv` en `packet`. De menu's hebben de vorm van `common/data/` in
+  [ieddev/rigready](https://github.com/ieddev/rigready/blob/main/docs/MENUS.md). Bij `sstv` en `packet` staat alleen wat er
+  bovenop `ft8` komt.
+- Zonder `command` kan de computer het menu niet lezen; in `wanted` staat wat de gebruiker op de set moet zien.
+- `verified` onwaar: uit de handleiding, nog niet met een echte set vergeleken.
+- `firmware` (mag ontbreken): vanaf welke firmware de set dit menu heeft.
+- `worked`: alleen bevestigde en goedgekeurde profielen, van alle toepassingen, beste eerst.
+
 ## GET /profielen
 
 Profielen voor één station, beste eerst.
@@ -56,6 +88,7 @@ Profielen voor één station, beste eerst.
 | `model` | `1037` | Hamlib-model (bijv. als de gebruiker zelf een set kiest) |
 | `platform` | `pi`, `linux`, `windows` | eigen platform eerst; een Pi krijgt ook `linux` |
 | `hamlib` | `4.7.2` | profielen met een hogere `hamlib_min` vallen weg |
+| `toepassing` | `ft8` | `packet` (ook als hij ontbreekt), `ft8` of `sstv` |
 | `ook_nieuw` | `1` | ook nog niet bevestigde profielen (achteraan) |
 
 Minstens één van `usb`, `yaesu_id`, `model` is nodig. Antwoord: `{"versie", "profielen": [... met "set" en
@@ -88,7 +121,7 @@ wat er verstuurd wordt.
 | Veld | Regel |
 |---|---|
 | `installatie` | Willekeurig nummer dat het programma één keer maakt en bewaart (8-64 tekens, letters, cijfers, `-`). Geen roepnaam of computernaam. |
-| `programma` | Een van de programma's op *Instellingen* (standaard `AX25Chat`, `Noodnet`, `WeSC`) |
+| `programma` | Een van de programma's op *Instellingen* (standaard `AX25Chat`, `RigReady`, `Noodnet`, `WeSC`) |
 | `platform` | `pi`, `linux` of `windows` |
 | `usb` | Alleen de USB-chip van de **CAT-poort** (niet de geluidskaart: die is bij veel merken gelijk) |
 | `profiel.cat_baud` | 1200, 2400, 4800, 9600, 19200, 38400, 57600 of 115200 |
@@ -97,6 +130,17 @@ wat er verstuurd wordt.
 | `profiel.cat_mode` | `""`, `PKTFM`, `PKTUSB`, `PKTLSB` of `FM` |
 | `profiel.modem` | `""`, `auto`, `300`, `1200` of `9600` |
 | `uitkomst` | `werkt` of `mislukt` |
+
+**Andere toepassing** (vanaf v0.13.0): deze velden staan naast `profiel` en mogen ontbreken.
+
+| Veld | Regel |
+|---|---|
+| `toepassing` | `packet` (ook als het veld ontbreekt), `ft8` of `sstv`. Een FT8-melding telt nooit mee voor packet |
+| `doel` | Het programma dat ermee werkte, bijv. `WSJT-X` |
+| `firmware` | Firmware van de set, als de gebruiker die invulde |
+| `menus` | De waarden die de set zelf teruggaf: `{"EX070": 1, "EX072": 1}`. Te zien bij *Meldingen* en in de mail |
+
+`RigReady` mag geen `packet` melden (400): het test geen pakketten, dat doet AX25Chat zelf.
 
 **Set zonder CAT** (vanaf v0.4.0; bijv. een UV-5R met een DigiRig): `profiel.cat_model` `0`, `profiel.aansluiting`
 `digirig`, `geluidskaart` (losse USB-geluidskaart, VOX) of `anders`, en `ptt_methode` `RTS`, `DTR` of `VOX`.

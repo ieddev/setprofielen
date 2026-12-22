@@ -1,7 +1,7 @@
 <?php
 /**
  * Beheerpagina in wp-admin: menu "Setprofielen".
- * Tabbladen: Profielen, Sets, Meldingen, Importeren/exporteren, Instellingen.
+ * Tabbladen: Profielen, Sets, Menu's (menusbeheer.php), Meldingen, Importeren/exporteren, Instellingen.
  */
 
 if (!defined('ABSPATH')) {
@@ -101,6 +101,7 @@ function setprofielen_beheer_acties(): void
                 'hamlib_model' => (int) ($in['hamlib_model'] ?? 0),
                 'yaesu_id' => implode(',', array_filter(array_map('trim', explode(',', (string) ($in['yaesu_id'] ?? ''))),
                     fn($x) => (bool) preg_match('/^\d{4}$/', $x))),
+                'civ_adres' => preg_match('/^[0-9a-f]{2}$/i', trim((string) ($in['civ_adres'] ?? ''))) ? strtoupper(trim($in['civ_adres'])) : '',
                 'alleen_hf' => empty($in['alleen_hf']) ? 0 : 1,
                 'geen_hf' => empty($in['geen_hf']) ? 0 : 1,
                 'tips' => sanitize_textarea_field($in['tips'] ?? ''),
@@ -133,18 +134,22 @@ function setprofielen_beheer_acties(): void
             }
             $db->delete($ts, ['id' => $id]);
             $db->delete(setprofielen_tabel('usb'), ['set_id' => $id]);
+            $db->delete(setprofielen_tabel('menus'), ['set_id' => $id]);
             setprofielen_versie_omhoog();
             setprofielen_terug(['tab' => 'sets'], "Set $id verwijderd.");
+        case 'menus_opslaan':
+            setprofielen_menus_opslaan();
+            break;
         case 'exporteer':
             nocache_headers();
             header('Content-Type: application/json; charset=utf-8');
             header('Content-Disposition: attachment; filename="setprofielen-' . gmdate('Y-m-d') . '.json"');
-            echo wp_json_encode(setprofielen_alles(['nieuw', 'bevestigd', 'goedgekeurd']),
+            echo wp_json_encode(setprofielen_alles(['nieuw', 'bevestigd', 'goedgekeurd'], true),
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             exit;
         case 'importeer':
-            [$sets, $profielen, $fouten] = setprofielen_importeer((string) wp_unslash($_POST['json'] ?? ''));
-            $tekst = "Geïmporteerd: $sets nieuwe set(s), $profielen nieuwe profiel(en).";
+            [$sets, $profielen, $fouten, $menus] = setprofielen_importeer((string) wp_unslash($_POST['json'] ?? ''));
+            $tekst = "Geïmporteerd: $sets nieuwe set(s), $profielen nieuwe profiel(en), menu's van $menus set(s) of toepassing(en).";
             if ($fouten) {
                 $tekst .= ' Overgeslagen: ' . implode(' · ', array_slice($fouten, 0, 5));
             }
@@ -155,7 +160,7 @@ function setprofielen_beheer_acties(): void
             update_option('setprofielen_mail', empty($_POST['mail']) ? 0 : 1);
             $aan = sanitize_email(wp_unslash($_POST['probleem_aan'] ?? ''));
             update_option('setprofielen_probleem_aan', is_email($aan) ? $aan : '');
-            update_option('setprofielen_programmas', sanitize_text_field(wp_unslash($_POST['programmas'] ?? 'AX25Chat,Noodnet,WeSC')));
+            update_option('setprofielen_programmas', sanitize_text_field(wp_unslash($_POST['programmas'] ?? 'AX25Chat,RigReady,Noodnet,WeSC')));
             setprofielen_terug(['tab' => 'instellingen'], 'Instellingen opgeslagen.');
     }
 }
@@ -163,19 +168,20 @@ function setprofielen_beheer_acties(): void
 /**
  * Importeren: hetzelfde formaat als /alle en de export ({"sets": [{merk, model, hamlib_model, ..., profielen: [...]}]}),
  * of één set zo'n object. Sets worden herkend aan hun Hamlib-model; bestaande profielen worden overgeslagen.
- * Een profiel zonder status wordt 'goedgekeurd' (de beheerder importeert het zelf).
+ * Een profiel zonder status wordt 'goedgekeurd' (de beheerder importeert het zelf). Menu's ("menus": {"ft8": {"checks": [...]}})
+ * vervangen wat er voor die set en toepassing stond.
  */
 function setprofielen_importeer(string $json): array
 {
     $data = json_decode($json, true);
     if (!is_array($data)) {
-        return [0, 0, ['geen geldige JSON']];
+        return [0, 0, ['geen geldige JSON'], 0];
     }
     $lijst = isset($data['sets']) ? $data['sets'] : (isset($data['model']) ? [$data] : $data);
     $db = setprofielen_db();
     $ts = setprofielen_tabel('sets');
     $tp = setprofielen_tabel('profielen');
-    $nieuwe_sets = $nieuwe_prof = 0;
+    $nieuwe_sets = $nieuwe_prof = $menus = 0;
     $fouten = [];
     foreach ((array) $lijst as $s) {
         if (!is_array($s) || empty($s['model'])) {
@@ -191,6 +197,7 @@ function setprofielen_importeer(string $json): array
             $db->insert($ts, [
                 'merk' => sanitize_text_field($s['merk'] ?? ''), 'model' => sanitize_text_field($s['model']),
                 'hamlib_model' => $hamlib, 'yaesu_id' => preg_replace('/[^\d,]/', '', $yid),
+                'civ_adres' => preg_match('/^[0-9a-f]{2}$/i', (string) ($s['civ_adres'] ?? '')) ? strtoupper($s['civ_adres']) : '',
                 'alleen_hf' => empty($s['alleen_hf']) ? 0 : 1, 'geen_hf' => empty($s['geen_hf']) ? 0 : 1,
                 'tips' => sanitize_textarea_field($s['tips'] ?? ''),
                 'controles' => setprofielen_schoon_controles((string) ($s['controles'] ?? '')), 'bijgewerkt' => setprofielen_nu(),
@@ -204,7 +211,7 @@ function setprofielen_importeer(string $json): array
                 }
             }
         }
-        foreach ((array) ($s['profielen'] ?? []) as $in) {
+        foreach (array_merge((array) ($s['profielen'] ?? []), (array) ($s['profielen_toepassing'] ?? [])) as $in) {
             [$p, $fout] = is_array($in) ? setprofielen_controleer_profiel($in) : [null, 'geen profiel'];
             if (!$p) {
                 $fouten[] = "{$s['model']}: $fout";
@@ -220,11 +227,20 @@ function setprofielen_importeer(string $json): array
                 'aangemaakt' => setprofielen_nu(), 'bijgewerkt' => setprofielen_nu()]));
             $nieuwe_prof++;
         }
+        foreach ((array) ($s['menus'] ?? []) as $naam => $in) {
+            $toepassing = is_string($naam) && $naam !== '' ? setprofielen_toepassing($naam) : '';
+            [$gegevens, $fout] = $toepassing && is_array($in) ? setprofielen_menus_schoon($in) : [null, ["onbekende toepassing $naam"]];
+            if (!$gegevens) {
+                $fouten[] = "{$s['model']}: " . implode(', ', $fout);
+            } elseif (setprofielen_menus_bewaar($set_id, $toepassing, $gegevens)) {
+                $menus++;
+            }
+        }
     }
-    if ($nieuwe_sets || $nieuwe_prof) {
+    if ($nieuwe_sets || $nieuwe_prof || $menus) {
         setprofielen_versie_omhoog();
     }
-    return [$nieuwe_sets, $nieuwe_prof, $fouten];
+    return [$nieuwe_sets, $nieuwe_prof, $fouten, $menus];
 }
 
 function setprofielen_pagina(): void
@@ -233,10 +249,10 @@ function setprofielen_pagina(): void
         return;
     }
     $tab = sanitize_key($_GET['tab'] ?? 'profielen');
-    $tabs = ['profielen' => 'Profielen', 'sets' => 'Sets', 'meldingen' => 'Meldingen', 'gebruik' => 'Gebruik',
+    $tabs = ['profielen' => 'Profielen', 'sets' => 'Sets', 'menus' => "Menu's", 'meldingen' => 'Meldingen', 'gebruik' => 'Gebruik',
         'import' => 'Importeren / exporteren', 'instellingen' => 'Instellingen'];
     echo '<div class="wrap"><h1>Setprofielen</h1>';
-    echo '<p>Werkende instellingen per transceiver voor <em>Zoek mijn set</em> in AX25Chat, Noodnet en WeSC. Versie van de lijst: <strong>'
+    echo '<p>Werkende instellingen per transceiver voor <em>Zoek mijn set</em> in AX25Chat, RigReady, Noodnet en WeSC. Versie van de lijst: <strong>'
         . (int) get_option('setprofielen_versie', 1) . '</strong>.</p>';
     if (!empty($_GET['sp_melding'])) {
         echo '<div class="notice notice-info is-dismissible"><p>' . esc_html(wp_unslash(rawurldecode($_GET['sp_melding'])))
@@ -250,6 +266,7 @@ function setprofielen_pagina(): void
     echo '</nav><div style="margin-top:1em">';
     match ($tab) {
         'sets' => setprofielen_tab_sets(),
+        'menus' => setprofielen_tab_menus(),
         'meldingen' => setprofielen_tab_meldingen(),
         'gebruik' => setprofielen_tab_gebruik(),
         'import' => setprofielen_tab_import(),
@@ -296,12 +313,12 @@ function setprofielen_tab_profielen(): void
         . 'Een nieuw profiel wordt vanzelf bevestigd na ' . (int) get_option('setprofielen_drempel', 2)
         . ' geslaagde meldingen van verschillende installaties.</p>';
     echo '<style>.sp-grens td{border-top:2px solid #8c8f94}</style>';
-    echo '<table class="widefat striped"><thead><tr>' . $kop('#', 'id') . $kop('Set', 'set') . $kop('Platform', 'platform')
+    echo '<table class="widefat striped"><thead><tr>' . $kop('#', 'id') . $kop('Set', 'set') . $kop('Voor') . $kop('Platform', 'platform')
         . $kop('Hamlib-model', 'hamlib') . $kop('Baud') . $kop('Handshake') . $kop('PTT') . $kop('Mode / modem') . $kop('Geluid')
         . $kop('Hamlib vanaf') . $kop('Status', 'status') . $kop('Werkt / mislukt', 'werkt') . $kop('Notitie') . $kop('')
         . '</tr></thead><tbody>';
     if (!$rijen) {
-        echo '<tr><td colspan="14">Geen profielen.</td></tr>';
+        echo '<tr><td colspan="15">Geen profielen.</td></tr>';
     }
     $vorige_set = null;
     foreach ($rijen as $r) {
@@ -320,10 +337,10 @@ function setprofielen_tab_profielen(): void
         $knoppen[] = sprintf('<a href="%s">Bewerken</a>', esc_url(setprofielen_url(['bewerk' => $r['id']])));
         $knoppen[] = sprintf('<a href="%s" onclick="return confirm(\'Profiel %d verwijderen?\')" style="color:#b32d2e">Verwijderen</a>',
             esc_url(setprofielen_actie_url('profiel_weg', ['id' => $r['id']])), (int) $r['id']);
-        printf('<tr%s><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td>'
+        printf('<tr%s><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td>'
             . '<td>%s%s</td><td>%s</td><td><strong>%s</strong>%s</td><td>%d / %d</td><td>%s</td><td>%s</td></tr>',
             setprofielen_rijstijl($twijfel ? 'background:#fcf0f1' : ($letop ? 'background:#fcf9e8' : ''), $grens), (int) $r['id'], esc_html($namen[(int) $r['set_id']] ?? '?'),
-            esc_html($r['platform']), (int) $r['cat_model'] ?: esc_html('geen CAT: ' . $r['aansluiting']), (int) $r['cat_baud'],
+            esc_html(SETPROFIELEN_TOEPASSINGEN[$r['toepassing']] ?? $r['toepassing']), esc_html($r['platform']), (int) $r['cat_model'] ?: esc_html('geen CAT: ' . $r['aansluiting']), (int) $r['cat_baud'],
             esc_html($r['cat_handshake'] ?: 'standaard'), esc_html($r['ptt_methode'] . ($r['ptt_letter'] ? ' poort ' . $r['ptt_letter'] : '')),
             esc_html(trim(($r['cat_mode'] ?: 'auto') . ' / ' . ($r['modem'] ?: 'auto'))), esc_html($r['geluid']),
             $letop ? '<br><em style="color:#996800">' . esc_html($letop) . '</em>' : '', esc_html($r['hamlib_min']), esc_html($r['status']), $twijfel ? '<br><em>vaak mislukt</em>' : '',
@@ -358,7 +375,7 @@ function setprofielen_order_by(string $sorteer, string $richting): string
         'hamlib' => "p.cat_model $r, $set, p.id",
         'status' => "$status, $set, p.id",
         'werkt' => "p.werkt $r, p.mislukt " . ($r === 'ASC' ? 'DESC' : 'ASC') . ", $set, p.id",
-        default => "$set, p.platform, $status, p.id",
+        default => "$set, p.toepassing, p.platform, $status, p.id",
     };
 }
 
@@ -400,7 +417,7 @@ function setprofielen_form_profiel(int $id): void
 {
     $db = setprofielen_db();
     $r = $id ? $db->get_row($db->prepare('SELECT * FROM ' . setprofielen_tabel('profielen') . ' WHERE id = %d', $id), ARRAY_A) : null;
-    $r = $r ?: ['set_id' => 0, 'platform' => 'alle', 'cat_model' => '', 'cat_baud' => 38400, 'cat_handshake' => '',
+    $r = $r ?: ['set_id' => 0, 'toepassing' => 'packet', 'platform' => 'alle', 'cat_model' => '', 'cat_baud' => 38400, 'cat_handshake' => '',
         'ptt_methode' => 'CAT', 'ptt_letter' => '', 'cat_mode' => '', 'modem' => '', 'txdelay_ms' => 0, 'geluid' => '',
         'hamlib_min' => '', 'status' => 'goedgekeurd', 'notitie' => ''];
     $tw = fn(array $l) => array_combine($l, array_map(fn($x) => $x === '' ? '(automatisch)' : $x, $l));
@@ -411,6 +428,8 @@ function setprofielen_form_profiel(int $id): void
     echo '<table class="form-table">';
     $regels = [
         ['Set', setprofielen_select('set_id', setprofielen_setnamen(), $r['set_id'])],
+        ['Voor', setprofielen_select('toepassing', SETPROFIELEN_TOEPASSINGEN, $r['toepassing'])
+            . ' <span class="description">AX25Chat gebruikt alleen Packet</span>'],
         ['Platform', setprofielen_select('platform', array_combine(SETPROFIELEN_PLATFORMS, SETPROFIELEN_PLATFORMS), $r['platform'])
             . ' <span class="description">linux geldt ook voor de Pi</span>'],
         ['Hamlib-model', '<input name="cat_model" type="number" min="0" required value="' . esc_attr($r['cat_model']) . '">'
@@ -481,7 +500,7 @@ function setprofielen_form_set(int $id): void
 {
     $db = setprofielen_db();
     $s = $id ? $db->get_row($db->prepare('SELECT * FROM ' . setprofielen_tabel('sets') . ' WHERE id = %d', $id), ARRAY_A) : null;
-    $s = $s ?: ['merk' => '', 'model' => '', 'hamlib_model' => '', 'yaesu_id' => '', 'alleen_hf' => 0, 'geen_hf' => 0, 'tips' => '', 'controles' => ''];
+    $s = $s ?: ['merk' => '', 'model' => '', 'hamlib_model' => '', 'yaesu_id' => '', 'civ_adres' => '', 'alleen_hf' => 0, 'geen_hf' => 0, 'tips' => '', 'controles' => ''];
     $usb = $id ? $db->get_results($db->prepare('SELECT * FROM ' . setprofielen_tabel('usb') . ' WHERE set_id = %d', $id), ARRAY_A) : [];
     echo '<h2>' . ($id ? 'Set bewerken' : 'Set toevoegen') . '</h2>';
     echo '<form method="post" action="' . esc_url(setprofielen_url(['tab' => 'sets'])) . '">';
@@ -494,6 +513,8 @@ function setprofielen_form_set(int $id): void
         ['Hamlib-model', '<input name="hamlib_model" type="number" value="' . esc_attr($s['hamlib_model']) . '">'],
         ['Yaesu-ID', '<input name="yaesu_id" value="' . esc_attr($s['yaesu_id']) . '" placeholder="bijv. 0570,0670">'
             . ' <span class="description">antwoord op de CAT-opdracht ID; (meerdere met komma)</span>'],
+        ['CI-V-adres', '<input name="civ_adres" size="4" maxlength="2" pattern="[0-9A-Fa-f]{2}" value="' . esc_attr($s['civ_adres'])
+            . '" placeholder="A2"> <span class="description">alleen Icom: standaard van de fabriek, zonder h</span>'],
         ['Banden', '<label><input type="checkbox" name="alleen_hf" value="1"' . checked($s['alleen_hf'], 1, false)
             . '> alleen HF en 6 m (geen 2 m)</label><br><label><input type="checkbox" name="geen_hf" value="1"'
             . checked($s['geen_hf'], 1, false) . '> geen HF (alleen 2 m / 70 cm)</label>'],
@@ -524,27 +545,29 @@ function setprofielen_tab_meldingen(): void
     echo '<p class="description">De laatste 200 meldingen. Er staat geen roepnaam of IP-adres in; "station" is een '
         . 'versleuteld nummer van de installatie, zodat te zien is of meldingen van hetzelfde station komen.</p>';
     echo '<table class="widefat striped"><thead><tr><th>Datum (UTC)</th><th>Profiel</th><th>Uitkomst</th><th>Programma</th>'
-        . '<th>Platform</th><th>Hamlib</th><th>USB</th><th>Yaesu-ID</th><th>Station</th></tr></thead><tbody>';
+        . '<th>Platform</th><th>Hamlib</th><th>USB</th><th>Yaesu-ID</th><th>Station</th><th>Menu\'s</th></tr></thead><tbody>';
     if (!$rijen) {
-        echo '<tr><td colspan="9">Nog geen meldingen.</td></tr>';
+        echo '<tr><td colspan="10">Nog geen meldingen.</td></tr>';
     }
     foreach ($rijen as $r) {
         printf('<tr><td>%s</td><td><a href="%s">%d</a></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>'
-            . '<td>%s</td><td><code>%s</code></td></tr>',
+            . '<td>%s</td><td><code>%s</code></td><td>%s</td></tr>',
             esc_html($r['datum']), esc_url(setprofielen_url(['bewerk' => $r['profiel_id']])), (int) $r['profiel_id'],
-            esc_html($r['uitkomst']), esc_html($r['programma'] . ' ' . $r['versie']), esc_html($r['platform']),
-            esc_html($r['hamlib']), esc_html($r['usb']), esc_html($r['yaesu_id']), esc_html(substr($r['installatie'], 0, 8)));
+            esc_html($r['uitkomst']), esc_html($r['programma'] . ' ' . $r['versie'] . ($r['doel'] !== '' ? ' (' . $r['doel'] . ')' : '')), esc_html($r['platform']),
+            esc_html($r['hamlib']), esc_html($r['usb']), esc_html($r['yaesu_id']), esc_html(substr($r['installatie'], 0, 8)),
+            esc_html(($r['firmware'] !== '' ? "firmware {$r['firmware']}; " : '') . $r['menus']));
     }
     echo '</tbody></table>';
 }
 
 function setprofielen_tab_import(): void
 {
-    echo '<h2>Exporteren</h2><p>Alle sets en profielen (behalve afgekeurde) als JSON, in hetzelfde formaat als '
-        . '<code>/alle</code>. Gebruik dit als reservekopie, of als momentopname voor een release van AX25Chat, Noodnet of WeSC.</p>';
+    echo '<h2>Exporteren</h2><p>Alle sets, menu\'s en profielen (behalve afgekeurde) als JSON. Het formaat is dat van '
+        . '<code>/alle</code>, met wat niet voor packet is in eigen velden. Gebruik dit als reservekopie, of als momentopname voor een release van AX25Chat, Noodnet of WeSC.</p>';
     echo '<p><a class="button" href="' . esc_url(setprofielen_actie_url('exporteer')) . '">JSON downloaden</a></p>';
     echo '<h2>Importeren</h2><p>Plak JSON in hetzelfde formaat (bijvoorbeeld een profiel dat Claude uit een zoeklog maakte). '
-        . 'Sets worden herkend aan hun Hamlib-model; een profiel dat al bestaat wordt overgeslagen. Een profiel zonder status '
+        . 'Sets worden herkend aan hun Hamlib-model; een profiel dat al bestaat wordt overgeslagen. '
+        . 'Menu\'s vervangen wat er voor die set en toepassing stond. Een profiel zonder status '
         . 'wordt <strong>goedgekeurd</strong>.</p>';
     echo '<form method="post" action="' . esc_url(setprofielen_url(['tab' => 'import'])) . '">';
     wp_nonce_field('setprofielen_importeer');
@@ -578,7 +601,7 @@ function setprofielen_tab_instellingen(): void
     echo '</table>';
     submit_button('Opslaan');
     echo '</form><h2>Adressen van de API</h2><ul>';
-    foreach (['alle', 'sets', 'profielen?usb=10c4:ea70&platform=windows', 'melding (POST)', 'probleem (POST)'] as $pad) {
+    foreach (['alle', 'toepassingen', 'sets', 'profielen?usb=10c4:ea70&platform=windows', 'melding (POST)', 'probleem (POST)'] as $pad) {
         $url = $api . preg_replace('/ \(POST\)$/', '', $pad);
         printf('<li><code>%s</code>%s</li>', esc_html($api . $pad),
             str_ends_with($pad, '(POST)') ? '' : ' · <a href="' . esc_url($url) . '" target="_blank">openen</a>');

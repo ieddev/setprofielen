@@ -1,0 +1,975 @@
+{
+ "format": 1,
+ "about": "First filling of the menus per application. Same shape as common/data in ieddev/rigready. FTX-1, FTDX3000 and FT-897(D) come from the manuals and were not checked with a real transceiver yet.",
+ "applications": {
+  "ft8": [
+   {
+    "hamlib_model": 3073,
+    "checks": [
+     {
+      "command": "1A050067",
+      "name": "DATA MOD",
+      "path": "MENU > SET > Connectors > MOD Input",
+      "values": {
+       "0": "MIC",
+       "1": "ACC",
+       "2": "MIC,ACC",
+       "3": "USB"
+      },
+      "good": [
+       3
+      ],
+      "verified": true,
+      "why": {
+       "nl": "Anders komt het geluid van de computer niet bij de set.",
+       "en": "Otherwise the sound from the computer does not reach the transceiver.",
+       "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an."
+      }
+     },
+     {
+      "command": "1A050078",
+      "name": "USB SEND",
+      "path": "MENU > SET > Connectors",
+      "values": {
+       "0": "OFF",
+       "1": "DTR",
+       "2": "RTS"
+      },
+      "good": [
+       0
+      ],
+      "verified": true,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met een andere stand kan de set gaan zenden zodra een programma de COM-poort opent.",
+       "en": "{program} makes the transceiver transmit via CAT. With another setting it may start transmitting as soon as a program opens the COM port.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit einer anderen Einstellung kann es senden, sobald ein Programm den COM-Port öffnet."
+      }
+     },
+     {
+      "command": "1A050065",
+      "name": "USB MOD Level",
+      "path": "MENU > SET > Connectors > MOD Input",
+      "range": [
+       20,
+       80
+      ],
+      "verified": true,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin rond 50% en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start around 50% and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit etwa 50% beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "1A050060",
+      "name": "USB AF Output Level",
+      "path": "MENU > SET > Connectors > ACC/USB AF Output Level",
+      "verified": true,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     },
+     {
+      "command": "1A050074",
+      "name": "CI-V USB Port",
+      "path": "MENU > SET > Connectors > CI-V",
+      "values": {
+       "0": "Link to [REMOTE]",
+       "1": "Unlink from [REMOTE]"
+      },
+      "good": [
+       1
+      ],
+      "verified": true,
+      "why": {
+       "nl": "Dan heeft de besturing via USB een eigen verbinding, los van de REMOTE-bus.",
+       "en": "Then control via USB has its own connection, separate from the REMOTE jack.",
+       "de": "Dann hat die Steuerung über USB eine eigene Verbindung, getrennt von der REMOTE-Buchse."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 3081,
+    "checks": [
+     {
+      "command": "1A050116",
+      "name": "DATA MOD",
+      "path": "MENU > SET > Connectors > MOD Input",
+      "values": {
+       "0": "MIC",
+       "1": "ACC",
+       "2": "MIC,ACC",
+       "3": "USB",
+       "4": "MIC,USB",
+       "5": "LAN"
+      },
+      "good": [
+       3
+      ],
+      "verified": true,
+      "why": {
+       "nl": "Anders komt het geluid van de computer niet bij de set.",
+       "en": "Otherwise the sound from the computer does not reach the transceiver.",
+       "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an."
+      }
+     },
+     {
+      "command": "1A050120",
+      "name": "USB SEND",
+      "path": "MENU > SET > Connectors > USB SEND/Keying",
+      "values": {
+       "0": "OFF",
+       "1": "USB(A) DTR",
+       "2": "USB(A) RTS",
+       "3": "USB(B) DTR",
+       "4": "USB(B) RTS"
+      },
+      "good": [
+       0
+      ],
+      "verified": true,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met een andere stand kan de set gaan zenden zodra een programma de COM-poort opent.",
+       "en": "{program} makes the transceiver transmit via CAT. With another setting it may start transmitting as soon as a program opens the COM port.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit einer anderen Einstellung kann es senden, sobald ein Programm den COM-Port öffnet."
+      }
+     },
+     {
+      "command": "1A050113",
+      "name": "USB MOD Level",
+      "path": "MENU > SET > Connectors > MOD Input",
+      "range": [
+       20,
+       80
+      ],
+      "verified": true,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin rond 50% en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start around 50% and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit etwa 50% beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "1A050106",
+      "name": "AF Output Level",
+      "path": "MENU > SET > Connectors > USB AF/IF Output",
+      "verified": true,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     },
+     {
+      "command": "1A050129",
+      "name": "CI-V USB Port",
+      "path": "MENU > SET > Connectors > CI-V",
+      "values": {
+       "0": "Link to [REMOTE]",
+       "1": "Unlink from [REMOTE]"
+      },
+      "good": [
+       1
+      ],
+      "verified": true,
+      "why": {
+       "nl": "Dan heeft de besturing via USB een eigen verbinding, los van de REMOTE-bus.",
+       "en": "Then control via USB has its own connection, separate from the REMOTE jack.",
+       "de": "Dann hat die Steuerung über USB eine eigene Verbindung, getrennt von der REMOTE-Buchse."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1035,
+    "checks": [
+     {
+      "command": "EX062",
+      "name": "062 DATA MODE",
+      "values": {
+       "0": "PSK",
+       "1": "OTHERS"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Voor digitale modes zoals FT8, SSTV en packet op HF.",
+       "en": "For digital modes such as FT8, SSTV and packet on HF.",
+       "de": "Für digitale Betriebsarten wie FT8, SSTV und Packet auf KW."
+      }
+     },
+     {
+      "command": "EX070",
+      "name": "070 DATA IN SELECT",
+      "values": {
+       "0": "MIC",
+       "1": "REAR"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Anders zendt de set het geluid van de microfoon uit.",
+       "en": "Otherwise the transceiver transmits the sound of the microphone.",
+       "de": "Sonst sendet das Funkgerät den Ton des Mikrofons."
+      }
+     },
+     {
+      "command": "EX072",
+      "name": "072 DATA PORT SELECT",
+      "values": {
+       "0": "DATA",
+       "1": "USB"
+      },
+      "good": [
+       1
+      ],
+      "verified": true,
+      "why": {
+       "nl": "Dan gaat het geluid via de USB-kabel.",
+       "en": "Then the sound goes through the USB cable.",
+       "de": "Dann geht der Ton über das USB-Kabel."
+      }
+     },
+     {
+      "command": "EX073",
+      "name": "073 DATA OUT LEVEL",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat; 50 is een goed begin. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer; 50 is a good start. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht; 50 ist ein guter Anfang. Der Empfangstest zeigt, ob es passt."
+      }
+     }
+    ],
+    "note": {
+     "nl": "Hamlib, waarmee RigReady je set bestuurt, zet bij deze set zelf menu 032 CAT TOT op 100 ms. Dat is goed zo.",
+     "en": "Hamlib, which RigReady uses to control your transceiver, sets menu 032 CAT TOT of this transceiver to 100 ms by itself. That is fine.",
+     "de": "Hamlib, womit RigReady dein Funkgerät steuert, stellt bei diesem Gerät das Menü 032 CAT TOT selbst auf 100 ms. Das ist in Ordnung."
+    }
+   },
+   {
+    "hamlib_model": 1051,
+    "checks": [
+     {
+      "command": "EX010413",
+      "name": "MOD SOURCE",
+      "path": "FUNC > RADIO SETTING > MODE DATA",
+      "values": {
+       "0": "MIC",
+       "1": "USB",
+       "2": "Bluetooth",
+       "3": "AUTO"
+      },
+      "good": [
+       1,
+       3
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Anders komt het geluid van de computer niet bij de set. AUTO is de standaard en mag ook.",
+       "en": "Otherwise the sound from the computer does not reach the transceiver. AUTO is the default and is fine too.",
+       "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an. AUTO ist der Standard und geht auch."
+      }
+     },
+     {
+      "command": "EX010415",
+      "name": "RPTT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE DATA",
+      "values": {
+       "0": "OFF",
+       "1": "RTS",
+       "2": "DTR"
+      },
+      "good": [
+       0
+      ],
+      "verified": false,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met RTS of DTR kan de set gaan zenden zodra een programma een COM-poort opent.",
+       "en": "{program} makes the transceiver transmit via CAT. With RTS or DTR it may start transmitting as soon as a program opens a COM port.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit RTS oder DTR kann es senden, sobald ein Programm einen COM-Port öffnet."
+      }
+     },
+     {
+      "command": "EX010414",
+      "name": "USB MOD GAIN",
+      "path": "FUNC > RADIO SETTING > MODE DATA",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "EX010411",
+      "name": "USB OUT LEVEL",
+      "path": "FUNC > RADIO SETTING > MODE DATA",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1037,
+    "checks": [
+     {
+      "command": "EX067",
+      "name": "067 DATA MODE",
+      "values": {
+       "0": "PSK",
+       "1": "OTHERS"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Voor digitale modes zoals FT8, SSTV en packet op HF.",
+       "en": "For digital modes such as FT8, SSTV and packet on HF.",
+       "de": "Für digitale Betriebsarten wie FT8, SSTV und Packet auf KW."
+      }
+     },
+     {
+      "command": "EX075",
+      "name": "075 DATA IN SELECT",
+      "values": {
+       "0": "DATA",
+       "1": "USB"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Dan gaat het geluid via de USB-kabel. Kies DATA als je een losse geluidskaart op de DATA-aansluiting hebt.",
+       "en": "Then the sound goes through the USB cable. Choose DATA if you have a separate sound card on the DATA jack.",
+       "de": "Dann geht der Ton über das USB-Kabel. Wähle DATA, wenn eine eigene Soundkarte an der DATA-Buchse hängt."
+      }
+     },
+     {
+      "command": "EX077",
+      "name": "077 DATA OUT LEVEL",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1043,
+    "checks": [
+     {
+      "name": "038 DIG MODE",
+      "wanted": "USER-U",
+      "verified": false,
+      "why": {
+       "nl": "Anders werkt DIG als RTTY. Alleen voor SSTV onder 10 MHz kies je USER-L.",
+       "en": "Otherwise DIG works as RTTY. Only for SSTV below 10 MHz choose USER-L.",
+       "de": "Sonst arbeitet DIG als RTTY. Nur für SSTV unter 10 MHz wählst du USER-L."
+      }
+     },
+     {
+      "name": "037 DIG GAIN",
+      "wanted": "50",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "name": "036 DIG DISP",
+      "wanted": "0 Hz",
+      "verified": false,
+      "why": {
+       "nl": "Anders staat er een andere frequentie op de set dan in {program}.",
+       "en": "Otherwise the transceiver shows another frequency than {program}.",
+       "de": "Sonst zeigt das Funkgerät eine andere Frequenz als {program}."
+      }
+     },
+     {
+      "name": "039 DIG SHIFT",
+      "wanted": "0 Hz",
+      "verified": false,
+      "why": {
+       "nl": "Anders zend en ontvang je naast de frequentie.",
+       "en": "Otherwise you transmit and receive beside the frequency.",
+       "de": "Sonst sendest und empfängst du neben der Frequenz."
+      }
+     },
+     {
+      "name": "040 DIG VOX",
+      "wanted": "0",
+      "verified": false,
+      "why": {
+       "nl": "Anders gaat de set vanzelf zenden bij elk geluid van de computer.",
+       "en": "Otherwise the transceiver starts transmitting at any sound from the computer.",
+       "de": "Sonst sendet das Funkgerät bei jedem Ton des Computers von selbst."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1023,
+    "checks": [
+     {
+      "name": "038 DIG MODE",
+      "wanted": "USER-U",
+      "verified": false,
+      "why": {
+       "nl": "Anders werkt DIG als RTTY. Alleen voor SSTV onder 10 MHz kies je USER-L.",
+       "en": "Otherwise DIG works as RTTY. Only for SSTV below 10 MHz choose USER-L.",
+       "de": "Sonst arbeitet DIG als RTTY. Nur für SSTV unter 10 MHz wählst du USER-L."
+      }
+     },
+     {
+      "name": "037 DIG GAIN",
+      "wanted": "50",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "name": "036 DIG DISP",
+      "wanted": "0 Hz",
+      "verified": false,
+      "why": {
+       "nl": "Anders staat er een andere frequentie op de set dan in {program}.",
+       "en": "Otherwise the transceiver shows another frequency than {program}.",
+       "de": "Sonst zeigt das Funkgerät eine andere Frequenz als {program}."
+      }
+     },
+     {
+      "name": "039 DIG SHIFT",
+      "wanted": "0 Hz",
+      "verified": false,
+      "why": {
+       "nl": "Anders zend en ontvang je naast de frequentie.",
+       "en": "Otherwise you transmit and receive beside the frequency.",
+       "de": "Sonst sendest und empfängst du neben der Frequenz."
+      }
+     },
+     {
+      "name": "040 DIG VOX",
+      "wanted": "0",
+      "verified": false,
+      "why": {
+       "nl": "Anders gaat de set vanzelf zenden bij elk geluid van de computer.",
+       "en": "Otherwise the transceiver starts transmitting at any sound from the computer.",
+       "de": "Sonst sendet das Funkgerät bei jedem Ton des Computers von selbst."
+      }
+     }
+    ]
+   }
+  ],
+  "sstv": [
+   {
+    "hamlib_model": 1035,
+    "checks": [
+     {
+      "command": "EX074",
+      "name": "074 FM MIC SELECT",
+      "from_hz": 28000000,
+      "values": {
+       "0": "MIC",
+       "1": "REAR"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Alleen voor SSTV in FM. Bij zenden via CAT komt het geluid anders van de microfoon.",
+       "en": "Only for SSTV in FM. When keyed via CAT, the sound would otherwise come from the microphone.",
+       "de": "Nur für SSTV in FM. Beim Senden über CAT kommt der Ton sonst vom Mikrofon."
+      }
+     },
+     {
+      "command": "EX077",
+      "name": "077 FM PKT PORT SELECT",
+      "from_hz": 28000000,
+      "values": {
+       "0": "DATA",
+       "1": "USB"
+      },
+      "good": [
+       1
+      ],
+      "verified": true,
+      "why": {
+       "nl": "Alleen voor SSTV in FM. Dan gaat het geluid via de USB-kabel.",
+       "en": "Only for SSTV in FM. Then the sound goes through the USB cable.",
+       "de": "Nur für SSTV in FM. Dann geht der Ton über das USB-Kabel."
+      }
+     },
+     {
+      "command": "EX075",
+      "name": "075 FM OUT LEVEL",
+      "from_hz": 28000000,
+      "verified": true,
+      "why": {
+       "nl": "Hoe hard de ontvangst in FM naar de computer gaat; 55 tot 70 is een goed begin.",
+       "en": "How loud the received sound goes to the computer in FM; 55 to 70 is a good start.",
+       "de": "Wie laut der Empfang in FM zum Computer geht; 55 bis 70 ist ein guter Anfang."
+      }
+     }
+    ]
+   },
+   {
+    "name": "Yaesu FTM-200D",
+    "note": {
+     "nl": "De volumeknop heeft geen invloed op de DATA-aansluiting. Regel het geluid op de computer.",
+     "en": "The volume knob does not affect the DATA jack. Adjust the sound on the computer.",
+     "de": "Der Lautstärkeregler wirkt nicht auf die DATA-Buchse. Stelle den Ton am Computer ein."
+    },
+    "checks": [
+     {
+      "name": "67 DATA BAND, DATA",
+      "wanted": "A-BAND FIX",
+      "why": {
+       "nl": "De band waarop de DATA-aansluiting luistert en zendt. Kies B-BAND FIX als je band B gebruikt. De regel APRS erboven laat je zoals hij is.",
+       "en": "The band on which the DATA jack listens and transmits. Choose B-BAND FIX if you use band B. Leave the line APRS above it as it is.",
+       "de": "Das Band, auf dem die DATA-Buchse hört und sendet. Wähle B-BAND FIX, wenn du Band B benutzt. Die Zeile APRS darüber bleibt, wie sie ist."
+      },
+      "verified": true
+     },
+     {
+      "name": "68 DATA SPEED",
+      "wanted": "1200",
+      "why": {
+       "nl": "Dat is nodig voor packet op 1200 baud. Voor een plaatje ook: de set behandelt het geluid dan als gewone spraak.",
+       "en": "Needed for packet at 1200 baud. For a picture too: the transceiver then treats the sound like ordinary speech.",
+       "de": "Das braucht Packet mit 1200 Baud. Ein Bild auch: Das Funkgerät behandelt den Ton dann wie normale Sprache."
+      },
+      "verified": true
+     },
+     {
+      "name": "50 DUAL RCV MODE",
+      "wanted": "OFF",
+      "why": {
+       "nl": "Anders luistert de set om de beurt naar twee banden. Dan mis je berichten en vallen er stukken uit een plaatje.",
+       "en": "Otherwise the transceiver listens to two bands in turn. Then you miss messages and parts of a picture are lost.",
+       "de": "Sonst hört das Funkgerät abwechselnd auf zwei Bänder. Dann verpasst du Nachrichten und Teile eines Bildes fehlen."
+      },
+      "verified": true
+     },
+     {
+      "name": "Mode",
+      "wanted": "FM",
+      "why": {
+       "nl": "Gewone FM, niet AMS of DN. Anders kan de set digitaal gaan zenden.",
+       "en": "Ordinary FM, not AMS or DN. Otherwise the transceiver may transmit digitally.",
+       "de": "Normales FM, nicht AMS oder DN. Sonst sendet das Funkgerät vielleicht digital."
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1051,
+    "checks": [
+     {
+      "command": "EX010312",
+      "name": "MOD SOURCE",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "MIC",
+       "1": "USB",
+       "2": "Bluetooth",
+       "3": "AUTO"
+      },
+      "good": [
+       1,
+       3
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Anders komt het geluid van de computer niet bij de set. AUTO is de standaard en mag ook.",
+       "en": "Otherwise the sound from the computer does not reach the transceiver. AUTO is the default and is fine too.",
+       "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an. AUTO ist der Standard und geht auch."
+      },
+      "from_hz": 28000000
+     },
+     {
+      "command": "EX010314",
+      "name": "RPTT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "OFF",
+       "1": "RTS",
+       "2": "DTR"
+      },
+      "good": [
+       0
+      ],
+      "verified": false,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met RTS of DTR kan de set gaan zenden zodra een programma een COM-poort opent.",
+       "en": "{program} makes the transceiver transmit via CAT. With RTS or DTR it may start transmitting as soon as a program opens a COM port.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit RTS oder DTR kann es senden, sobald ein Programm einen COM-Port öffnet."
+      },
+      "from_hz": 28000000
+     },
+     {
+      "command": "EX010313",
+      "name": "USB MOD GAIN",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      },
+      "from_hz": 28000000
+     },
+     {
+      "command": "EX010311",
+      "name": "USB OUT LEVEL",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      },
+      "from_hz": 28000000
+     }
+    ]
+   }
+  ],
+  "packet": [
+   {
+    "hamlib_model": 1035,
+    "checks": [
+     {
+      "command": "EX077",
+      "name": "077 FM PKT PORT SELECT",
+      "values": {
+       "0": "DATA",
+       "1": "USB"
+      },
+      "good": [
+       1
+      ],
+      "verified": true,
+      "why": {
+       "nl": "Voor 2 m en 70 cm: dan gaat het geluid via de USB-kabel.",
+       "en": "For 2 m and 70 cm: then the sound goes through the USB cable.",
+       "de": "Für 2 m und 70 cm: Dann geht der Ton über das USB-Kabel."
+      }
+     },
+     {
+      "command": "EX074",
+      "name": "074 FM MIC SELECT",
+      "values": {
+       "0": "MIC",
+       "1": "REAR"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Voor 2 m en 70 cm: bij zenden via CAT komt het geluid anders van de microfoon.",
+       "en": "For 2 m and 70 cm: when keyed via CAT, the sound would otherwise come from the microphone.",
+       "de": "Für 2 m und 70 cm: Beim Senden über CAT kommt der Ton sonst vom Mikrofon."
+      }
+     },
+     {
+      "command": "EX079",
+      "name": "079 FM PKT MODE",
+      "values": {
+       "0": "1200",
+       "1": "9600"
+      },
+      "good": [
+       0
+      ],
+      "verified": false,
+      "why": {
+       "nl": "De snelheid van packet op 2 m. Zet hem alleen op 9600 als je met 9600 baud werkt, zoals op 438,175 MHz.",
+       "en": "The speed of packet on 2 m. Only choose 9600 if you work with 9600 baud.",
+       "de": "Die Geschwindigkeit von Packet auf 2 m. Wähle 9600 nur, wenn du mit 9600 Baud arbeitest."
+      }
+     },
+     {
+      "command": "EX075",
+      "name": "075 FM OUT LEVEL",
+      "verified": true,
+      "why": {
+       "nl": "Hoe hard de ontvangst op 2 m en 70 cm naar de computer gaat; 55 tot 70 is een goed begin.",
+       "en": "How loud the received sound goes to the computer on 2 m and 70 cm; 55 to 70 is a good start.",
+       "de": "Wie laut der Empfang auf 2 m und 70 cm zum Computer geht; 55 bis 70 ist ein guter Anfang."
+      }
+     }
+    ]
+   },
+   {
+    "name": "Yaesu FTM-200D",
+    "note": {
+     "nl": "De volumeknop heeft geen invloed op de DATA-aansluiting. Regel het geluid op de computer.",
+     "en": "The volume knob does not affect the DATA jack. Adjust the sound on the computer.",
+     "de": "Der Lautstärkeregler wirkt nicht auf die DATA-Buchse. Stelle den Ton am Computer ein."
+    },
+    "checks": [
+     {
+      "name": "67 DATA BAND, DATA",
+      "wanted": "A-BAND FIX",
+      "why": {
+       "nl": "De band waarop de DATA-aansluiting luistert en zendt. Kies B-BAND FIX als je band B gebruikt. De regel APRS erboven laat je zoals hij is.",
+       "en": "The band on which the DATA jack listens and transmits. Choose B-BAND FIX if you use band B. Leave the line APRS above it as it is.",
+       "de": "Das Band, auf dem die DATA-Buchse hört und sendet. Wähle B-BAND FIX, wenn du Band B benutzt. Die Zeile APRS darüber bleibt, wie sie ist."
+      },
+      "verified": true
+     },
+     {
+      "name": "68 DATA SPEED",
+      "wanted": "1200",
+      "why": {
+       "nl": "Dat is nodig voor packet op 1200 baud. Voor een plaatje ook: de set behandelt het geluid dan als gewone spraak.",
+       "en": "Needed for packet at 1200 baud. For a picture too: the transceiver then treats the sound like ordinary speech.",
+       "de": "Das braucht Packet mit 1200 Baud. Ein Bild auch: Das Funkgerät behandelt den Ton dann wie normale Sprache."
+      },
+      "verified": true
+     },
+     {
+      "name": "50 DUAL RCV MODE",
+      "wanted": "OFF",
+      "why": {
+       "nl": "Anders luistert de set om de beurt naar twee banden. Dan mis je berichten en vallen er stukken uit een plaatje.",
+       "en": "Otherwise the transceiver listens to two bands in turn. Then you miss messages and parts of a picture are lost.",
+       "de": "Sonst hört das Funkgerät abwechselnd auf zwei Bänder. Dann verpasst du Nachrichten und Teile eines Bildes fehlen."
+      },
+      "verified": true
+     },
+     {
+      "name": "Mode",
+      "wanted": "FM",
+      "why": {
+       "nl": "Gewone FM, niet AMS of DN. Anders kan de set digitaal gaan zenden.",
+       "en": "Ordinary FM, not AMS or DN. Otherwise the transceiver may transmit digitally.",
+       "de": "Normales FM, nicht AMS oder DN. Sonst sendet das Funkgerät vielleicht digital."
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "name": "Baofeng UV-5R",
+    "note": {
+     "nl": "Tik de frequentie in op VFO; een geheugenkanaal kan een toon bevatten. Zet de volumeknop laag: een klein stukje open is genoeg. Zendt de set steeds kort aan en uit, zet het uitvoervolume op de computer dan lager (rond 30%) en doe ferriet om de kabel.",
+     "en": "Enter the frequency in VFO mode; a memory channel may contain a tone. Keep the volume low: slightly open is enough. If the transceiver keeps keying on and off, lower the output volume on the computer (around 30%) and put ferrite on the cable.",
+     "de": "Gib die Frequenz im VFO-Betrieb ein; ein Speicherkanal kann einen Ton enthalten. Stelle die Lautstärke niedrig ein: ein kleines Stück offen genügt. Schaltet das Gerät ständig kurz auf Senden und zurück, stelle die Ausgabelautstärke am Computer niedriger (etwa 30%) und setze Ferrit auf das Kabel."
+    },
+    "checks": [
+     {
+      "name": "5 WN",
+      "wanted": "WIDE",
+      "why": {
+       "nl": "Op smal vervormt het signaal zo dat er niets te lezen valt.",
+       "en": "On narrow the signal is distorted so much that nothing can be read.",
+       "de": "Auf schmal wird das Signal so verzerrt, dass nichts lesbar ist."
+      },
+      "verified": true
+     },
+     {
+      "name": "3 SAVE",
+      "wanted": "OFF",
+      "why": {
+       "nl": "In de spaarstand mist de set het begin van een bericht.",
+       "en": "When saving power, the transceiver misses the start of a message.",
+       "de": "Im Sparbetrieb verpasst das Gerät den Anfang einer Nachricht."
+      },
+      "verified": true
+     },
+     {
+      "name": "7 TDR",
+      "wanted": "OFF",
+      "why": {
+       "nl": "Anders springt de set heen en weer tussen A en B.",
+       "en": "Otherwise the transceiver keeps switching between A and B.",
+       "de": "Sonst springt das Gerät zwischen A und B hin und her."
+      },
+      "verified": true
+     },
+     {
+      "name": "4 VOX",
+      "wanted": "OFF",
+      "why": {
+       "nl": "De DigiRig laat de set zenden.",
+       "en": "The DigiRig keys the transceiver.",
+       "de": "Der DigiRig schaltet das Gerät auf Senden."
+      },
+      "verified": true
+     },
+     {
+      "name": "11 R-CTCS",
+      "wanted": "OFF",
+      "why": {
+       "nl": "Met een toon op ontvangst blijft de set stil bij packet.",
+       "en": "With a tone set for receiving, the transceiver stays silent on packet.",
+       "de": "Mit einem Ton beim Empfang bleibt das Gerät bei Packet stumm."
+      },
+      "verified": true
+     },
+     {
+      "name": "12 R-DCS",
+      "wanted": "OFF",
+      "why": {
+       "nl": "Hetzelfde, maar dan voor een digitale code.",
+       "en": "The same, for a digital code.",
+       "de": "Dasselbe, für einen digitalen Code."
+      },
+      "verified": true
+     },
+     {
+      "name": "0 SQL",
+      "wanted": "1",
+      "why": {
+       "nl": "Dan komen ook zwakke stations binnen.",
+       "en": "Then weak stations come in too.",
+       "de": "Dann kommen auch schwache Stationen herein."
+      },
+      "verified": true
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1051,
+    "checks": [
+     {
+      "command": "EX010312",
+      "name": "MOD SOURCE",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "MIC",
+       "1": "USB",
+       "2": "Bluetooth",
+       "3": "AUTO"
+      },
+      "good": [
+       1,
+       3
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Anders komt het geluid van de computer niet bij de set. AUTO is de standaard en mag ook.",
+       "en": "Otherwise the sound from the computer does not reach the transceiver. AUTO is the default and is fine too.",
+       "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an. AUTO ist der Standard und geht auch."
+      }
+     },
+     {
+      "command": "EX010314",
+      "name": "RPTT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "OFF",
+       "1": "RTS",
+       "2": "DTR"
+      },
+      "good": [
+       0
+      ],
+      "verified": false,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met RTS of DTR kan de set gaan zenden zodra een programma een COM-poort opent.",
+       "en": "{program} makes the transceiver transmit via CAT. With RTS or DTR it may start transmitting as soon as a program opens a COM port.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit RTS oder DTR kann es senden, sobald ein Programm einen COM-Port öffnet."
+      }
+     },
+     {
+      "command": "EX010313",
+      "name": "USB MOD GAIN",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "EX010311",
+      "name": "USB OUT LEVEL",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1043,
+    "checks": [
+     {
+      "name": "073 PKT RATE",
+      "wanted": "1200",
+      "verified": false,
+      "why": {
+       "nl": "De snelheid van packet op 2 m. Kies 9600 alleen als je met 9600 baud werkt.",
+       "en": "The speed of packet on 2 m. Only choose 9600 if you work with 9600 baud.",
+       "de": "Die Geschwindigkeit von Packet auf 2 m. Wähle 9600 nur, wenn du mit 9600 Baud arbeitest."
+      }
+     },
+     {
+      "name": "071 PKT 1200",
+      "wanted": "50",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1023,
+    "checks": [
+     {
+      "name": "073 PKT RATE",
+      "wanted": "1200",
+      "verified": false,
+      "why": {
+       "nl": "De snelheid van packet op 2 m. Kies 9600 alleen als je met 9600 baud werkt.",
+       "en": "The speed of packet on 2 m. Only choose 9600 if you work with 9600 baud.",
+       "de": "Die Geschwindigkeit von Packet auf 2 m. Wähle 9600 nur, wenn du mit 9600 Baud arbeitest."
+      }
+     },
+     {
+      "name": "071 PKT 1200",
+      "wanted": "50",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

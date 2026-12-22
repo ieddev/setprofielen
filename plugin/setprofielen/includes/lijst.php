@@ -5,6 +5,7 @@
  *   [setprofielen]                    alle geteste profielen (nieuw, bevestigd, goedgekeurd); afgekeurd nooit
  *   [setprofielen status="bevestigd"] alleen wat Zoek mijn set ook gebruikt (bevestigd en goedgekeurd)
  *   [setprofielen tips="ja"]          met de menu-instellingen per set
+ *   [setprofielen toepassing="ft8"]   de sets die met FT8 getest zijn (RigReady); zonder toepassing: packet
  *
  * Laat geen persoonsgegevens zien: geen notitie (daar kan een roepnaam in staan), geen USB-kenmerk, geen
  * installaties. Sets zonder merk (door een gebruiker ingetypt, nog niet nagekeken) komen er niet in.
@@ -39,15 +40,15 @@ add_action('template_redirect', function () {
 }, 0);
 
 /** De rijen voor de lijst: [['set' => 'Icom IC-9700', 'tips' => ..., 'profielen' => [...]], ...], gesorteerd op merk/model. */
-function setprofielen_lijst_gegevens(array $statussen): array
+function setprofielen_lijst_gegevens(array $statussen, string $toepassing = 'packet'): array
 {
     $db = setprofielen_db();
     $in = implode(',', array_fill(0, count($statussen), '%s'));
     $rijen = $db->get_results($db->prepare(
         'SELECT p.*, s.merk, s.model, s.tips, s.controles FROM ' . setprofielen_tabel('profielen') . ' p JOIN ' .
-        setprofielen_tabel('sets') . " s ON s.id = p.set_id WHERE p.status IN ($in) AND s.merk <> ''
+        setprofielen_tabel('sets') . " s ON s.id = p.set_id WHERE p.status IN ($in) AND p.toepassing = %s AND s.merk <> ''
         ORDER BY s.merk, s.model, FIELD(p.status, 'goedgekeurd', 'bevestigd', 'nieuw'), p.werkt DESC, p.id",
-        ...$statussen
+        ...array_merge($statussen, [$toepassing])
     ), ARRAY_A) ?: [];
     $sets = [];
     foreach ($rijen as $r) {
@@ -88,11 +89,15 @@ function setprofielen_lijst_status(string $status): string
 
 function setprofielen_shortcode($atts): string
 {
-    $atts = shortcode_atts(['status' => 'getest', 'tips' => 'nee'], $atts, 'setprofielen');
+    $atts = shortcode_atts(['status' => 'getest', 'tips' => 'nee', 'toepassing' => 'packet'], $atts, 'setprofielen');
     $statussen = $atts['status'] === 'bevestigd' ? SETPROFIELEN_ZICHTBAAR : ['nieuw', 'bevestigd', 'goedgekeurd'];
     $tips = in_array(strtolower((string) $atts['tips']), ['ja', '1', 'true'], true);
+    // De controles en de tips bij een set gaan over packet: bij een andere toepassing niet laten zien.
+    $toepassing = setprofielen_toepassing($atts['toepassing']) ?: 'packet';
+    $packet = $toepassing === 'packet';
+    $tips = $tips && $packet;
     try {
-        $sets = setprofielen_lijst_gegevens($statussen);
+        $sets = setprofielen_lijst_gegevens($statussen, $toepassing);
     } catch (Throwable $e) {
         return '<p>De lijst met sets is nu niet beschikbaar.</p>';
     }
@@ -124,7 +129,7 @@ function setprofielen_shortcode($atts): string
             $set = '';
             if ($eerste) {
                 $set = '<b>' . esc_html($s['set']) . '</b>';
-                if ($s['controleren']) {
+                if ($s['controleren'] && $packet) {
                     $set .= '<br><span class="sp-controle" title="' . esc_attr('AX25Chat leest de packet-instellingen uit het menu van deze set (via CAT) en meldt wat anders staat dan aangeraden') . '">✓ Set controleren</span>';
                 }
                 if ($tips && trim($s['tips']) !== '') {
@@ -145,7 +150,7 @@ function setprofielen_shortcode($atts): string
     }
     $uit .= '</tbody></table><p class="sp-klein"><b>Goedgekeurd</b>: nagekeken door de beheerder. <b>Bevestigd</b>: door minstens
 twee stations gemeld. Beide gebruikt Zoek mijn set meteen. <b>Getest</b>: door één station gemeld, wacht nog op een tweede
-melding. <b>✓ Set controleren</b>: AX25Chat leest bij deze set de packet-instellingen uit het menu (via CAT) en
-meldt wat anders staat dan aangeraden; hij verandert zelf niets.</p></div>';
+melding.' . ($packet ? ' <b>✓ Set controleren</b>: AX25Chat leest bij deze set de packet-instellingen uit het menu (via CAT) en
+meldt wat anders staat dan aangeraden; hij verandert zelf niets.' : '') . '</p></div>';
     return $uit;
 }

@@ -82,7 +82,7 @@ function setprofielen_mail_nieuw(int $pid): void
         return;
     }
     $set = trim(($p['merk'] ?: '(nieuwe set)') . ' ' . $p['model']);
-    $m = $db->get_row($db->prepare('SELECT programma, versie, hamlib, usb, yaesu_id FROM ' . setprofielen_tabel('meldingen')
+    $m = $db->get_row($db->prepare('SELECT programma, versie, hamlib, usb, yaesu_id, doel, firmware, menus FROM ' . setprofielen_tabel('meldingen')
         . ' WHERE profiel_id = %d ORDER BY id LIMIT 1', $pid), ARRAY_A) ?: [];
     $letop = setprofielen_geluid_letop($p);
     setprofielen_mail("Nieuw profiel: $set" . ($letop ? ' (let op: geluidskaart)' : ''), implode("\n", [
@@ -90,6 +90,7 @@ function setprofielen_mail_nieuw(int $pid): void
         '',
         ...($letop ? [ucfirst($letop) . ": {$p['geluid']}. Het wordt niet vanzelf bevestigd; goedkeuren of afkeuren doe je zelf.", ''] : []),
         "Set:        $set",
+        'Voor:       ' . SETPROFIELEN_TOEPASSINGEN[$p['toepassing']] . (!empty($m['doel']) ? " met {$m['doel']}" : ''),
         "Platform:   {$p['platform']}",
         (int) $p['cat_model'] ? "Hamlib:     model {$p['cat_model']}, {$p['cat_baud']} baud" . ($p['cat_handshake'] ? ', zonder handshake' : '')
             : "Aansluiting: {$p['aansluiting']} (geen CAT), TXDELAY {$p['txdelay_ms']} ms",
@@ -98,6 +99,8 @@ function setprofielen_mail_nieuw(int $pid): void
         'Mode/modem: ' . ($p['cat_mode'] ?: 'auto') . ' / ' . ($p['modem'] ?: 'auto'),
         'Van:        ' . trim(($m['programma'] ?? '') . ' ' . ($m['versie'] ?? '')) . ', Hamlib ' . ($m['hamlib'] ?? '?'),
         'USB:        ' . ($m['usb'] ?? '') . (!empty($m['yaesu_id']) ? " (ID{$m['yaesu_id']})" : ''),
+        ...(!empty($m['firmware']) ? ["Firmware:   {$m['firmware']}"] : []),
+        ...(!empty($m['menus']) ? ["Menu's:     {$m['menus']}"] : []),
         '',
         $letop ? 'Klopt de geluidskaart toch (of maakt het niet uit), keur het profiel dan zelf goed.'
         : 'Je hoeft niets te doen: na ' . (int) get_option('setprofielen_drempel', 2) . ' stations wordt het vanzelf bevestigd. '

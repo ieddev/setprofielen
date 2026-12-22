@@ -19,7 +19,7 @@ const SETPROFIELEN_MODEM = ['', 'auto', '300', '1200', '9600'];
 /** Programma's die meldingen mogen sturen (aan te passen op Setprofielen → Instellingen). */
 function setprofielen_programmas(): array
 {
-    $lijst = array_map('trim', explode(',', (string) get_option('setprofielen_programmas', 'AX25Chat,Noodnet,WeSC')));
+    $lijst = array_map('trim', explode(',', (string) get_option('setprofielen_programmas', 'AX25Chat,RigReady,Noodnet,WeSC')));
     return array_values(array_filter($lijst, fn($x) => (bool) preg_match('/^[A-Za-z0-9_\-]{2,20}$/', $x)));
 }
 
@@ -30,6 +30,10 @@ function setprofielen_programmas(): array
 function setprofielen_controleer_profiel(array $in): array
 {
     $p = [];
+    $p['toepassing'] = setprofielen_toepassing($in['toepassing'] ?? '');
+    if ($p['toepassing'] === '') {
+        return [null, 'toepassing moet ' . implode(', ', array_keys(SETPROFIELEN_TOEPASSINGEN)) . ' zijn'];
+    }
     $model = (int) ($in['cat_model'] ?? 0);
     $aansl = strtolower((string) ($in['aansluiting'] ?? ''));
     if (!in_array($aansl, SETPROFIELEN_AANSLUITING, true)) {
@@ -141,6 +145,9 @@ function setprofielen_sleutel(int $set_id, array $p): string
     if (($p['aansluiting'] ?? '') !== '') {
         $delen[] = $p['aansluiting'];          // alleen dan: zo blijven de sleutels van bestaande profielen gelijk
     }
+    if (($p['toepassing'] ?? 'packet') !== 'packet') {
+        $delen[] = 'toepassing=' . $p['toepassing'];
+    }
     return sha1(implode('|', $delen));
 }
 
@@ -225,8 +232,11 @@ function setprofielen_set_uit(array $s): array
     ];
 }
 
-/** Alle sets met hun USB-kenmerken en profielen (voor /alle en de export). */
-function setprofielen_alles(array $statussen = SETPROFIELEN_ZICHTBAAR): array
+/**
+ * Alle sets met hun USB-kenmerken en profielen (voor /alle en de export). 'profielen' is altijd alleen packet: AX25Chat kent
+ * geen toepassing en zou een FT8-profiel (PKTUSB) voor packet gebruiken. $export: ook de rest, in eigen velden.
+ */
+function setprofielen_alles(array $statussen = SETPROFIELEN_ZICHTBAAR, bool $export = false): array
 {
     $db = setprofielen_db();
     $sets = $db->get_results('SELECT * FROM ' . setprofielen_tabel('sets') . ' ORDER BY merk, model', ARRAY_A) ?: [];
@@ -236,6 +246,7 @@ function setprofielen_alles(array $statussen = SETPROFIELEN_ZICHTBAAR): array
         'SELECT * FROM ' . setprofielen_tabel('profielen') . " WHERE status IN ($in) ORDER BY id",
         ...$statussen
     ), ARRAY_A) : [];
+    $menus = $export ? setprofielen_menus_alle() : [];
     $uit = [];
     foreach ($sets as $s) {
         $set = setprofielen_set_uit($s);
@@ -246,7 +257,14 @@ function setprofielen_alles(array $statussen = SETPROFIELEN_ZICHTBAAR): array
             }
         }
         $eigen = array_filter($prof ?: [], fn($p) => (int) $p['set_id'] === (int) $s['id']);
-        $set['profielen'] = array_map('setprofielen_profiel_uit', setprofielen_orden(array_values($eigen)));
+        $packet = array_filter($eigen, fn($p) => $p['toepassing'] === 'packet');
+        $set['profielen'] = array_map('setprofielen_profiel_uit', setprofielen_orden(array_values($packet)));
+        if ($export) {
+            $set['civ_adres'] = $s['civ_adres'];
+            $set['profielen_toepassing'] = array_map(fn($p) => ['toepassing' => $p['toepassing']] + setprofielen_profiel_uit($p),
+                setprofielen_orden(array_values(array_diff_key($eigen, $packet))));
+            $set['menus'] = (object) ($menus[(int) $s['id']] ?? []);
+        }
         $uit[] = $set;
     }
     return [

@@ -5,6 +5,7 @@
  *   GET  /alle       alle sets met hun USB-kenmerken en (bevestigde/goedgekeurde) profielen; met ETag
  *   GET  /profielen  profielen voor de USB-apparaten van de vrager, beste eerst
  *   GET  /sets       lijst merk/model (keuzelijst)
+ *   GET  /toepassingen  voor RigReady: menu's per toepassing (FT8, SSTV, packet) en CAT-instellingen die werkten; met ETag
  *   POST /melding    "dit profiel werkte" of "werkte niet", na een test in het programma
  *   POST /probleem   knop Probleem melden: beschrijving + logboeken, wordt doorgemaild (zie probleem.php)
  *
@@ -28,6 +29,11 @@ function setprofielen_rest_routes(): void
     register_rest_route(SETPROFIELEN_NS, '/profielen', [
         'methods' => 'GET',
         'callback' => 'setprofielen_api_profielen',
+        'permission_callback' => '__return_true',
+    ]);
+    register_rest_route(SETPROFIELEN_NS, '/toepassingen', [
+        'methods' => 'GET',
+        'callback' => 'setprofielen_api_toepassingen',
         'permission_callback' => '__return_true',
     ]);
     register_rest_route(SETPROFIELEN_NS, '/sets', [
@@ -55,10 +61,20 @@ function setprofielen_fout(string $tekst, int $status = 400): WP_REST_Response
 /** GET /alle. Stuurt het programma If-None-Match met de vorige ETag mee en is er niets veranderd: 304 zonder inhoud. */
 function setprofielen_api_alle(WP_REST_Request $req): WP_REST_Response
 {
-    $versie = (int) get_option('setprofielen_versie', 1);
-    $etag = '"sp-' . $versie . '"';
+    return setprofielen_lijst_antwoord($req, 'sp-', 'setprofielen_alles');
+}
+
+/** GET /toepassingen: wat RigReady nodig heeft (zie setprofielen_toepassingen in menus.php). */
+function setprofielen_api_toepassingen(WP_REST_Request $req): WP_REST_Response
+{
+    return setprofielen_lijst_antwoord($req, 'spt-', 'setprofielen_toepassingen');
+}
+
+function setprofielen_lijst_antwoord(WP_REST_Request $req, string $soort, callable $maak): WP_REST_Response
+{
+    $etag = '"' . $soort . (int) get_option('setprofielen_versie', 1) . '"';
     $ongewijzigd = trim((string) $req->get_header('if_none_match')) === $etag;
-    $r = $ongewijzigd ? new WP_REST_Response(null, 304) : new WP_REST_Response(setprofielen_alles());
+    $r = $ongewijzigd ? new WP_REST_Response(null, 304) : new WP_REST_Response($maak());
     setprofielen_tel($req, $ongewijzigd);
     $r->header('ETag', $etag);
     $r->header('Cache-Control', 'no-cache');   // altijd vers (ETag maakt het goedkoop); geen tussencache
@@ -78,7 +94,7 @@ function setprofielen_usb_param($x): array
 
 /**
  * GET /profielen?usb=10c4:ea70 Silicon Labs CP2105|08bb:2901 USB Audio CODEC&platform=windows&hamlib=4.7.2
- *   &yaesu_id=0462&model=1037&ook_nieuw=1
+ *   &yaesu_id=0462&model=1037&ook_nieuw=1&toepassing=ft8   (zonder toepassing: packet)
  */
 function setprofielen_api_profielen(WP_REST_Request $req): WP_REST_Response
 {
@@ -89,6 +105,10 @@ function setprofielen_api_profielen(WP_REST_Request $req): WP_REST_Response
     $platform = in_array($platform, SETPROFIELEN_PLATFORMS, true) ? $platform : '';
     $hamlib = preg_match('/^\d{1,2}(\.\d{1,3}){0,2}/', (string) $req->get_param('hamlib'), $m) ? $m[0] : '';
     $statussen = $req->get_param('ook_nieuw') ? ['nieuw', 'bevestigd', 'goedgekeurd'] : SETPROFIELEN_ZICHTBAAR;
+    $toepassing = setprofielen_toepassing($req->get_param('toepassing'));
+    if ($toepassing === '') {
+        return setprofielen_fout('toepassing moet ' . implode(', ', array_keys(SETPROFIELEN_TOEPASSINGEN)) . ' zijn.');
+    }
     if (!$usb && !$yaesu && !$model) {
         return setprofielen_fout('Geef usb, yaesu_id of model mee.');
     }
@@ -102,8 +122,8 @@ function setprofielen_api_profielen(WP_REST_Request $req): WP_REST_Response
         $pfin = implode(',', array_fill(0, count($pf), '%s'));
         $rijen = $db->get_results($db->prepare(
             'SELECT * FROM ' . setprofielen_tabel('profielen') .
-            " WHERE set_id IN ($ids) AND status IN ($st) AND platform IN ($pfin)",
-            ...array_merge($statussen, $pf)
+            " WHERE set_id IN ($ids) AND status IN ($st) AND platform IN ($pfin) AND toepassing = %s",
+            ...array_merge($statussen, $pf, [$toepassing])
         ), ARRAY_A) ?: [];
         $rijen = array_filter($rijen, fn($r) => setprofielen_hamlib_ok($r['hamlib_min'], $hamlib));
         $setrijen = [];
@@ -165,7 +185,9 @@ function setprofielen_limiet_ok(): bool
  *   "yaesu_id": "0462",                                                            (mag leeg)
  *   "profiel": {"cat_model": 1037, "cat_baud": 38400, "cat_handshake": "", "ptt_methode": "CAT", "ptt_letter": "",
  *               "cat_mode": "PKTUSB", "modem": "300", "txdelay_ms": 300, "geluid": "USB Audio CODEC"},
- *   "uitkomst": "werkt"                                                             (of "mislukt")
+ *   "uitkomst": "werkt",                                                            (of "mislukt")
+ *   "toepassing": "ft8", "doel": "WSJT-X",                       (mag weg: dan is het packet; doel = het programma dat ermee werkt)
+ *   "firmware": "1.40", "menus": {"EX070": 1, "EX072": 1}        (mogen weg; de waarden die de set zelf teruggaf)
  * }
  */
 function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
@@ -192,10 +214,18 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
     }
     $prof = is_array($in['profiel'] ?? null) ? $in['profiel'] : [];
     $prof['platform'] = $platform;                 // een melding geldt voor het eigen platform
+    $prof['toepassing'] = $in['toepassing'] ?? '';
     [$p, $fout] = setprofielen_controleer_profiel($prof);
     if (!$p) {
         return setprofielen_fout($fout);
     }
+    if ($programma === 'RigReady' && $p['toepassing'] === 'packet') {
+        // RigReady test alleen zenden en ontvangen, geen pakketten; AX25Chat meldt packet zelf als het echt werkt.
+        return setprofielen_fout('Voor packet komt de melding van AX25Chat zelf.');
+    }
+    $doel = setprofielen_schoon_tekst($in['doel'] ?? '', 20);
+    $firmware = setprofielen_schoon_tekst($in['firmware'] ?? '', 20);
+    $menus = setprofielen_menus_melding($in['menus'] ?? null);
     $yaesu = preg_match('/^\d{4}$/', (string) ($in['yaesu_id'] ?? '')) ? (string) $in['yaesu_id'] : '';
     $usb = setprofielen_usb((string) ($in['usb'] ?? ''));
     $versie = setprofielen_schoon_tekst($in['versie'] ?? '', 30);
@@ -220,10 +250,10 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
     if (!$profiel) {
         // Dezelfde instellingen staan er al voor alle platforms, of met een minimale Hamlib-versie (bijv. uit de
         // startvulling): dan telt de melding daar mee in plaats van een dubbel profiel te maken.
-        $profiel = $db->get_row($db->prepare("SELECT * FROM $tp WHERE set_id = %d AND platform IN (%s, 'alle')
+        $profiel = $db->get_row($db->prepare("SELECT * FROM $tp WHERE set_id = %d AND toepassing = %s AND platform IN (%s, 'alle')
             AND cat_model = %d AND cat_baud = %d AND cat_handshake = %s AND ptt_methode = %s AND ptt_letter = %s
             AND cat_mode = %s AND modem = %s AND aansluiting = %s ORDER BY (platform = %s) DESC, id LIMIT 1",
-            $set_id, $p['platform'], $p['cat_model'], $p['cat_baud'], $p['cat_handshake'], $p['ptt_methode'],
+            $set_id, $p['toepassing'], $p['platform'], $p['cat_model'], $p['cat_baud'], $p['cat_handshake'], $p['ptt_methode'],
             $p['ptt_letter'], $p['cat_mode'], $p['modem'], $p['aansluiting'], $p['platform']), ARRAY_A);
     }
     if (!$profiel) {
@@ -246,17 +276,18 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
     $hash = hash('sha256', $inst . '|' . wp_salt('auth'));
     // Eén stem per installatie per profiel; een nieuwe melding vervangt de vorige (bijv. eerst mislukt, nu werkt).
     $db->query($db->prepare("INSERT INTO $tm (profiel_id, installatie, programma, versie, platform, hamlib, usb, yaesu_id,
-        uitkomst, datum) VALUES (%d, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        uitkomst, datum, doel, firmware, menus) VALUES (%d, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         ON DUPLICATE KEY UPDATE uitkomst = VALUES(uitkomst), versie = VALUES(versie), hamlib = VALUES(hamlib),
-        usb = VALUES(usb), datum = VALUES(datum)",
+        usb = VALUES(usb), datum = VALUES(datum), doel = VALUES(doel), firmware = VALUES(firmware), menus = VALUES(menus)",
         $pid, $hash, $programma, $versie, $platform, $hamlib, $usb ? trim($usb[0] . ' ' . $usb[1]) : '', $yaesu,
-        $uitkomst, setprofielen_nu()));
+        $uitkomst, setprofielen_nu(), $doel, $firmware, $menus));
     $status = setprofielen_tel_opnieuw($pid);
     if (!empty($nieuw_profiel)) {
         setprofielen_mail_nieuw($pid);
     }
-    // Alleen bij CAT hoort de USB-chip bij de set; bij een DigiRig is het de chip van de DigiRig.
-    if (in_array($status, SETPROFIELEN_ZICHTBAAR, true) && $usb && $p['cat_model'] > 0) {
+    // Alleen bij CAT hoort de USB-chip bij de set; bij een DigiRig is het de chip van de DigiRig. En alleen bij packet:
+    // AX25Chat zoekt met deze kenmerken, dus die lijst verandert niet door een FT8-melding.
+    if ($p['toepassing'] === 'packet' && in_array($status, SETPROFIELEN_ZICHTBAAR, true) && $usb && $p['cat_model'] > 0) {
         setprofielen_koppel_usb($set_id, $usb);
     }
     return new WP_REST_Response([
@@ -267,6 +298,18 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
             ? 'Dank je. Het profiel wordt gedeeld zodra nog een station het bevestigt of de beheerder het goedkeurt.'
             : 'Dank je. Je melding telt mee.',
     ]);
+}
+
+/** De uitgelezen menuwaarden uit een melding: {"EX070": 1} -> 'EX070=1, EX072=1'. Alleen geldige opdrachten en getallen. */
+function setprofielen_menus_melding($in): string
+{
+    $uit = [];
+    foreach (array_slice(is_array($in) ? $in : [], 0, SETPROFIELEN_MENUS_MAX, true) as $k => $v) {
+        if (preg_match('/^(EX|1A05)\d{3,6}$/', (string) $k) && is_int($v) && $v >= 0 && $v <= 99999) {
+            $uit[] = "$k=$v";
+        }
+    }
+    return implode(', ', $uit);
 }
 
 /**
