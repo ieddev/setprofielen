@@ -52,6 +52,7 @@ jobs:
                   require_once ABSPATH . "wp-admin/includes/plugin.php";
                   $r = activate_plugin("setprofielen/setprofielen.php"); if (is_wp_error($r)) { echo $r->get_error_message(); exit(1); }
                   echo "geactiveerd\n";'
+          php tests/test_lijst.php "$wp"
           python3 tests/test_setprofielen.py "http://127.0.0.1:8099/?rest_route=/setprofielen/v1"
 
       - name: Zip maken

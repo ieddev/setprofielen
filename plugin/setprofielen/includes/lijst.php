@@ -6,6 +6,7 @@
  *   [setprofielen status="bevestigd"] alleen wat Zoek mijn set ook gebruikt (bevestigd en goedgekeurd)
  *   [setprofielen tips="ja"]          met de menu-instellingen per set
  *   [setprofielen toepassing="ft8"]   de sets die met FT8 getest zijn (RigReady); zonder toepassing: packet
+ *   [setprofielen programma="rigready"] alles wat met RigReady getest is, en de sets waar nog een tester voor nodig is
  *
  * Laat geen persoonsgegevens zien: geen notitie (daar kan een roepnaam in staan), geen USB-kenmerk, geen
  * installaties. Sets zonder merk (door een gebruiker ingetypt, nog niet nagekeken) komen er niet in.
@@ -16,6 +17,12 @@ if (!defined('ABSPATH')) {
 }
 
 const SETPROFIELEN_PLATFORM_NAAM = ['alle' => 'Alle', 'windows' => 'Windows', 'linux' => 'Linux', 'pi' => 'Raspberry Pi'];
+/**
+ * Programma's die op de website genoemd mogen worden. De naam komt uit een anonieme melding: wat hier niet in staat
+ * (een nieuw programma, of onzin), komt niet op de openbare pagina.
+ */
+const SETPROFIELEN_BEKENDE_DOELEN = ['WSJT-X', 'JTDX', 'MSHV', 'WS', 'WSJT-Z', 'JS8Call', 'Fldigi', 'KOGGE Chat', 'MMSSTV',
+    'YONIQ', 'QSSTV', 'AX25Chat'];
 const SETPROFIELEN_AANSLUITING_NAAM = ['digirig' => 'DigiRig', 'geluidskaart' => 'USB-geluidskaart', 'anders' => 'PTT-kabel'];
 
 add_action('init', function () {
@@ -76,21 +83,111 @@ function setprofielen_lijst_aansluiting(array $p): string
     return "$cat · $ptt$modem";
 }
 
-function setprofielen_lijst_status(string $status): string
+function setprofielen_lijst_status(string $status, string $gebruiker = 'Zoek mijn set'): string
 {
     $uitleg = [
-        'goedgekeurd' => ['Goedgekeurd', 'Nagekeken door de beheerder; Zoek mijn set gebruikt dit'],
-        'bevestigd' => ['Bevestigd', 'Door minstens twee stations gemeld; Zoek mijn set gebruikt dit'],
+        'goedgekeurd' => ['Goedgekeurd', "Nagekeken door de beheerder; $gebruiker gebruikt dit"],
+        'bevestigd' => ['Bevestigd', "Door minstens twee stations gemeld; $gebruiker gebruikt dit"],
         'nieuw' => ['Getest', 'Door één station gemeld; wacht op een tweede melding of goedkeuring'],
     ][$status] ?? [$status, ''];
     return '<span class="sp-status sp-' . esc_attr($status) . '" title="' . esc_attr($uitleg[1]) . '">' .
         esc_html($uitleg[0]) . '</span>';
 }
 
+const SETPROFIELEN_LIJST_STIJL = '<style>
+.setprofielen-lijst table{width:100%;border-collapse:collapse;font-size:15px}
+.setprofielen-lijst th,.setprofielen-lijst td{text-align:left;padding:8px 10px;border-bottom:1px solid #dde3ea;vertical-align:top}
+.setprofielen-lijst th{background:#f4f6f8}
+.setprofielen-lijst .sp-status{display:inline-block;padding:2px 8px;border-radius:10px;font-size:13px;white-space:nowrap}
+.setprofielen-lijst .sp-goedgekeurd{background:#dff3e4;color:#14632b}
+.setprofielen-lijst .sp-bevestigd{background:#e1ecf8;color:#1d4f91}
+.setprofielen-lijst .sp-nieuw{background:#eef0f2;color:#4a5560}
+.setprofielen-lijst .sp-gezocht{background:#fff1dc;color:#8a5300}
+.setprofielen-lijst .sp-tips{font-size:13px;color:#4a5560;margin:4px 0 0;padding-left:18px}
+.setprofielen-lijst .sp-klein{font-size:13px;color:#4a5560}
+.setprofielen-lijst .sp-controle{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:13px;background:#fff1dc;color:#8a5300;white-space:nowrap}
+@media (max-width:640px){.setprofielen-lijst thead{display:none}.setprofielen-lijst td{display:block;border:0;padding:2px 10px}
+.setprofielen-lijst tr{display:block;border-bottom:1px solid #dde3ea;padding:6px 0}}
+</style>';
+
+/**
+ * De gegevens voor programma="rigready": ['getest' => [set => profielen], 'gezocht' => [set => toepassingen]].
+ * FT8 / data en SSTV komen altijd van RigReady; Packet ook van AX25Chat, dus daar telt alleen een melding van RigReady.
+ * Gezocht: sets waarvan RigReady de menu's kent (tabblad Menu's), maar die nog niemand met RigReady testte.
+ */
+function setprofielen_rigready_gegevens(array $statussen): array
+{
+    $db = setprofielen_db();
+    $in = implode(',', array_fill(0, count($statussen), '%s'));
+    $sets = setprofielen_tabel('sets');
+    $getest = [];
+    foreach ($db->get_results($db->prepare('SELECT p.*, s.merk, s.model FROM ' . setprofielen_tabel('profielen') .
+        " p JOIN $sets s ON s.id = p.set_id WHERE p.status IN ($in) AND s.merk <> '' AND (p.werkt > 0 OR p.mislukt = 0)
+        AND (p.toepassing <> 'packet' OR EXISTS (SELECT 1 FROM " . setprofielen_tabel('meldingen') . " m
+            WHERE m.profiel_id = p.id AND m.programma = 'RigReady' AND m.uitkomst = 'werkt'))
+        ORDER BY s.merk, s.model, FIELD(p.toepassing, 'ft8', 'sstv', 'packet'),
+            FIELD(p.status, 'goedgekeurd', 'bevestigd', 'nieuw'), p.werkt DESC, p.id", ...$statussen), ARRAY_A) ?: [] as $p) {
+        $getest[trim($p['merk'] . ' ' . $p['model'])][] = $p;
+    }
+    $gezocht = [];
+    $menus = setprofielen_menus_alle();
+    foreach ($db->get_results("SELECT id, merk, model FROM $sets WHERE merk <> '' ORDER BY merk, model", ARRAY_A) ?: [] as $s) {
+        $naam = trim($s['merk'] . ' ' . $s['model']);
+        $voor = array_keys(array_filter($menus[(int) $s['id']] ?? [], fn($m) => !empty($m['checks'])));
+        if ($voor && !isset($getest[$naam])) {
+            $gezocht[$naam] = $voor;
+        }
+    }
+    return ['getest' => $getest, 'gezocht' => $gezocht];
+}
+
+/** 'FT8 / data met JTDX, WSJT-X'; alleen bekende programmanamen. */
+function setprofielen_lijst_doel(array $p, array $doelen): string
+{
+    $namen = array_intersect(explode(', ', $doelen[(int) $p['id']] ?? ''), SETPROFIELEN_BEKENDE_DOELEN);
+    return SETPROFIELEN_TOEPASSINGEN[$p['toepassing']] . ($namen ? ' met ' . implode(', ', $namen) : '');
+}
+
+/** De lijst voor de RigReady-pagina. */
+function setprofielen_lijst_rigready(array $statussen): string
+{
+    try {
+        ['getest' => $getest, 'gezocht' => $gezocht] = setprofielen_rigready_gegevens($statussen);
+        $doelen = setprofielen_doelen();
+    } catch (Throwable $e) {
+        return '<p>De lijst met sets is nu niet beschikbaar.</p>';
+    }
+    if (!$getest && !$gezocht) {
+        return '<p>Nog geen geteste sets.</p>';
+    }
+    $uit = '<div class="setprofielen-lijst">' . SETPROFIELEN_LIJST_STIJL .
+        '<table><thead><tr><th>Set</th><th>Voor</th><th>Computer</th><th>Aansluiting</th><th>Status</th></tr></thead><tbody>';
+    foreach ($getest as $naam => $profielen) {
+        foreach ($profielen as $i => $p) {
+            $uit .= '<tr><td>' . ($i ? '' : '<b>' . esc_html($naam) . '</b>') . '</td><td>' .
+                esc_html(setprofielen_lijst_doel($p, $doelen)) . '</td><td>' .
+                esc_html(SETPROFIELEN_PLATFORM_NAAM[$p['platform']] ?? $p['platform']) . '</td><td>' .
+                esc_html(setprofielen_lijst_aansluiting($p)) . '</td><td>' . setprofielen_lijst_status($p['status'], 'RigReady') .
+                '</td></tr>';
+        }
+    }
+    foreach ($gezocht as $naam => $voor) {
+        $uit .= '<tr><td><b>' . esc_html($naam) . '</b></td><td>' .
+            esc_html(implode(', ', array_map(fn($t) => SETPROFIELEN_TOEPASSINGEN[$t], $voor))) .
+            '</td><td></td><td></td><td><span class="sp-status sp-gezocht">Tester gezocht</span></td></tr>';
+    }
+    return $uit . '</tbody></table><p class="sp-klein"><b>Goedgekeurd</b>: nagekeken door de beheerder. <b>Bevestigd</b>: door
+minstens twee stations gemeld. <b>Getest</b>: door één station gemeld. <b>Tester gezocht</b>: RigReady kent de menu\'s van
+deze set, maar er is nog geen melding dat het werkt.</p></div>';
+}
+
 function setprofielen_shortcode($atts): string
 {
-    $atts = shortcode_atts(['status' => 'getest', 'tips' => 'nee', 'toepassing' => 'packet'], $atts, 'setprofielen');
+    $atts = shortcode_atts(['status' => 'getest', 'tips' => 'nee', 'toepassing' => 'packet', 'programma' => ''], $atts, 'setprofielen');
     $statussen = $atts['status'] === 'bevestigd' ? SETPROFIELEN_ZICHTBAAR : ['nieuw', 'bevestigd', 'goedgekeurd'];
+    if (strtolower(trim((string) $atts['programma'])) === 'rigready') {
+        return setprofielen_lijst_rigready($statussen);
+    }
     $tips = in_array(strtolower((string) $atts['tips']), ['ja', '1', 'true'], true);
     // De controles en de tips bij een set gaan over packet: bij een andere toepassing niet laten zien.
     $toepassing = setprofielen_toepassing($atts['toepassing']) ?: 'packet';
@@ -106,20 +203,7 @@ function setprofielen_shortcode($atts): string
     }
     $aantal = array_sum(array_map(fn($s) => count($s['profielen']), $sets));
     $datum = (string) get_option('setprofielen_bijgewerkt', '');
-    $uit = '<div class="setprofielen-lijst"><style>
-.setprofielen-lijst table{width:100%;border-collapse:collapse;font-size:15px}
-.setprofielen-lijst th,.setprofielen-lijst td{text-align:left;padding:8px 10px;border-bottom:1px solid #dde3ea;vertical-align:top}
-.setprofielen-lijst th{background:#f4f6f8}
-.setprofielen-lijst .sp-status{display:inline-block;padding:2px 8px;border-radius:10px;font-size:13px;white-space:nowrap}
-.setprofielen-lijst .sp-goedgekeurd{background:#dff3e4;color:#14632b}
-.setprofielen-lijst .sp-bevestigd{background:#e1ecf8;color:#1d4f91}
-.setprofielen-lijst .sp-nieuw{background:#eef0f2;color:#4a5560}
-.setprofielen-lijst .sp-tips{font-size:13px;color:#4a5560;margin:4px 0 0;padding-left:18px}
-.setprofielen-lijst .sp-klein{font-size:13px;color:#4a5560}
-.setprofielen-lijst .sp-controle{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:13px;background:#fff1dc;color:#8a5300;white-space:nowrap}
-@media (max-width:640px){.setprofielen-lijst thead{display:none}.setprofielen-lijst td{display:block;border:0;padding:2px 10px}
-.setprofielen-lijst tr{display:block;border-bottom:1px solid #dde3ea;padding:6px 0}}
-</style>';
+    $uit = '<div class="setprofielen-lijst">' . SETPROFIELEN_LIJST_STIJL;
     $uit .= '<p class="sp-klein">' . esc_html(count($sets) . ' sets, ' . $aantal . ' ' . ($aantal === 1 ? 'profiel' : 'profielen')) .
         ($datum ? esc_html(', bijgewerkt ' . wp_date('j-n-Y', strtotime($datum))) : '') . '</p>';
     $uit .= '<table><thead><tr><th>Set</th><th>Aansluiting</th><th>Computer</th><th>Status</th><th>Meldingen</th></tr></thead><tbody>';
