@@ -166,6 +166,9 @@ versleuteld nummer, zodat je ziet of twee meldingen van hetzelfde station komen.
   staat dan het advies op het tabblad *Menu's*, staat bovenaan in **oranje**, bijvoorbeeld *070 DATA IN SELECT: MIC, advies REAR*.
   *(uit de handleiding)* betekent dat het advies nog niet op een echte set is nagekeken.
 - Menu's zonder vaste goede waarde, zoals het geluidsniveau 073 van de FT-991A, worden nooit oranje.
+- Menu's met *Alleen vanaf MHz* tellen alleen bij FM. Zond de set niet in FM, dan staat er *telt alleen bij FM* achter en
+  wordt het menu niet oranje (vanaf v0.17.1). Bijvoorbeeld 074 FM MIC SELECT op MIC bij SSTV in USB-data. In de mail heet
+  dat *Telt niet*. Is de mode niet gemeld, dan wordt het wel oranje.
 - Een afwijking verandert niets vanzelf: de melding telt gewoon mee en het advies blijft staan. Eén afwijking zegt weinig; het
   station zond toch met vermogen. Wijken meerdere stations op dezelfde manier af, kijk dan of het advies klopt.
 - Er wordt vergeleken met het advies van nu. Pas je het aan, dan verandert ook wat er bij oude meldingen oranje is.
