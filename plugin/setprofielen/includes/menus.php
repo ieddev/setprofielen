@@ -18,8 +18,11 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/** De toepassingen. Alles wat er vóór versie 0.13.0 was, is packet. */
-const SETPROFIELEN_TOEPASSINGEN = ['packet' => 'Packet', 'ft8' => 'FT8', 'sstv' => 'SSTV'];
+/**
+ * De toepassingen. Alles wat er vóór versie 0.13.0 was, is packet. ft8 is niet alleen FT8: ook JS8, Hell/PSK/RTTY en KOGGE,
+ * want die gebruiken dezelfde menu's, mode en CAT-instellingen van de set. Welk programma het was, staat in 'doel'.
+ */
+const SETPROFIELEN_TOEPASSINGEN = ['packet' => 'Packet', 'ft8' => 'FT8 / data', 'sstv' => 'SSTV'];
 const SETPROFIELEN_TALEN = ['nl' => 'Nederlands', 'en' => 'Engels', 'de' => 'Duits'];
 const SETPROFIELEN_MENUS_MAX = 40;
 

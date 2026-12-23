@@ -161,7 +161,7 @@ function setprofielen_maak_tabellen(): void
   usb varchar(255) NOT NULL DEFAULT '',
   yaesu_id varchar(4) NOT NULL DEFAULT '',
   uitkomst varchar(8) NOT NULL DEFAULT '',
-  doel varchar(20) NOT NULL DEFAULT '',
+  doel varchar(120) NOT NULL DEFAULT '',
   firmware varchar(20) NOT NULL DEFAULT '',
   menus text NULL,
   datum datetime NOT NULL,
