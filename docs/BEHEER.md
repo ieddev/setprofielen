@@ -81,7 +81,11 @@ Aanleiding: een IC-705-profiel met *2- DisplayLink Audio* (10-12-2026).
   - Eronder staat klein met welke programma's het werkte, bijvoorbeeld *KOGGE Chat, WSJT-X* (vanaf v0.14.0). Dat komt
     uit de meldingen; bij een profiel dat je zelf invoerde staat er niets. Meldt één station twee programma's, dan
     blijven ze allebei staan, maar het telt als één melding. Vóór v0.14.0 bleef alleen het laatste programma bewaard.
-- **Goedkeuren / Afkeuren / Bewerken / Verwijderen** staan achter elk profiel.
+- **Goedkeuren / Afkeuren / Bewerken / Kopiëren / Verwijderen** staan achter elk profiel.
+- **Kopiëren** (vanaf v0.16.0) opent een nieuw profiel, vooraf ingevuld met de gegevens van het bestaande. Handig als een set
+  voor Packet en voor SSTV werkt: dat zijn twee profielen. Klik achter het Packet-profiel op *Kopiëren*, zet *Voor* op SSTV en
+  sla op. Het bestaande profiel verandert niet. De notitie komt niet mee en de status staat op *goedgekeurd*. *Modem* en
+  *TXDELAY* zijn alleen voor Packet; bij SSTV en FT8 / data worden ze bij het opslaan leeggemaakt.
 - Een rode regel met *vaak mislukt*: minstens 3 meldingen *werkte niet* en meer mislukt dan werkt. Kijk of het
   profiel nog klopt.
 - **Platform**: `alle`, `linux` (geldt ook voor de Pi), `pi` of `windows`. Bijvoorbeeld de IC-9700: op elk platform
