@@ -112,29 +112,35 @@ const SETPROFIELEN_LIJST_STIJL = '<style>
 
 /**
  * De gegevens voor programma="rigready": ['getest' => [set => profielen], 'gezocht' => [set => toepassingen]].
- * FT8 / data en SSTV komen altijd van RigReady; Packet ook van AX25Chat, dus daar telt alleen een melding van RigReady.
- * Gezocht: sets waarvan RigReady de menu's kent (tabblad Menu's), maar die nog niemand met RigReady testte.
+ * FT8 / data en SSTV komen altijd van RigReady. Packet meldt AX25Chat zelf (de API weigert dat van RigReady): dat telt mee
+ * bij sets waarvan RigReady de menu's voor packet kent.
+ * Een vooraf ingevuld profiel zonder melding telt pas mee als het goedgekeurd is.
+ * Gezocht: sets waarvan RigReady de menu's kent (tabblad Menu's), maar die nog niemand met RigReady testte. Is alleen packet
+ * getest, dan blijven FT8 / data en SSTV gezocht.
  */
 function setprofielen_rigready_gegevens(array $statussen): array
 {
     $db = setprofielen_db();
     $in = implode(',', array_fill(0, count($statussen), '%s'));
     $sets = setprofielen_tabel('sets');
+    $menus = setprofielen_menus_alle();
     $getest = [];
     foreach ($db->get_results($db->prepare('SELECT p.*, s.merk, s.model FROM ' . setprofielen_tabel('profielen') .
-        " p JOIN $sets s ON s.id = p.set_id WHERE p.status IN ($in) AND s.merk <> '' AND (p.werkt > 0 OR p.mislukt = 0)
-        AND (p.toepassing <> 'packet' OR EXISTS (SELECT 1 FROM " . setprofielen_tabel('meldingen') . " m
-            WHERE m.profiel_id = p.id AND m.programma = 'RigReady' AND m.uitkomst = 'werkt'))
+        " p JOIN $sets s ON s.id = p.set_id WHERE p.status IN ($in) AND s.merk <> '' AND (p.werkt > 0 OR p.status = 'goedgekeurd')
         ORDER BY s.merk, s.model, FIELD(p.toepassing, 'ft8', 'sstv', 'packet'),
             FIELD(p.status, 'goedgekeurd', 'bevestigd', 'nieuw'), p.werkt DESC, p.id", ...$statussen), ARRAY_A) ?: [] as $p) {
+        if ($p['toepassing'] === 'packet' && empty($menus[(int) $p['set_id']]['packet']['checks'])) {
+            continue;
+        }
         $getest[trim($p['merk'] . ' ' . $p['model'])][] = $p;
     }
     $gezocht = [];
-    $menus = setprofielen_menus_alle();
     foreach ($db->get_results("SELECT id, merk, model FROM $sets WHERE merk <> '' ORDER BY merk, model", ARRAY_A) ?: [] as $s) {
         $naam = trim($s['merk'] . ' ' . $s['model']);
         $voor = array_keys(array_filter($menus[(int) $s['id']] ?? [], fn($m) => !empty($m['checks'])));
-        if ($voor && !isset($getest[$naam])) {
+        $klaar = array_column($getest[$naam] ?? [], 'toepassing');
+        $voor = array_diff($klaar, ['packet']) ? [] : array_diff($voor, $klaar);
+        if ($voor) {
             $gezocht[$naam] = $voor;
         }
     }
@@ -144,6 +150,9 @@ function setprofielen_rigready_gegevens(array $statussen): array
 /** 'FT8 / data met JTDX, WSJT-X'; alleen bekende programmanamen. */
 function setprofielen_lijst_doel(array $p, array $doelen): string
 {
+    if ($p['toepassing'] === 'packet') {
+        return SETPROFIELEN_TOEPASSINGEN['packet'] . ' met AX25Chat';
+    }
     $namen = array_intersect(explode(', ', $doelen[(int) $p['id']] ?? ''), SETPROFIELEN_BEKENDE_DOELEN);
     return SETPROFIELEN_TOEPASSINGEN[$p['toepassing']] . ($namen ? ' met ' . implode(', ', $namen) : '');
 }

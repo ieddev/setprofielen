@@ -189,6 +189,61 @@ function setprofielen_menus_alle(): array
     return $uit;
 }
 
+/** Een menuwaarde zoals de set hem toont: de naam van de keuze, een percentage (niveau bij Icom) of het getal. */
+function setprofielen_menu_waarde(array $check, int $waarde): string
+{
+    $namen = (array) ($check['values'] ?? []);
+    if ($namen) {
+        return (string) ($namen[(string) $waarde] ?? $waarde);
+    }
+    return str_starts_with($check['command'], '1A') ? round($waarde * 100 / 255) . '%' : (string) $waarde;
+}
+
+/**
+ * De menustanden uit een melding ('EX062=1, EX070=0') naast het advies van nu, met dezelfde regels als RigReady (judge() in
+ * common/rig_menus.py). $menus: van setprofielen_menus_alle(). SSTV bouwt net als in RigReady voort op FT8.
+ * Geeft per menu [opdracht, naam, waarde, advies, wijkt_af, nagekeken]. Zonder vaste goede waarde (een geluidsniveau) of
+ * zonder advies wijkt een menu nooit af.
+ */
+function setprofielen_menus_beoordeel(string $gemeld, array $menus, int $set_id, string $toepassing): array
+{
+    $checks = [];
+    foreach ($toepassing === 'sstv' ? ['ft8', 'sstv'] : [$toepassing] as $t) {
+        foreach ($menus[$set_id][$t]['checks'] ?? [] as $c) {
+            if (!empty($c['command'])) {
+                $checks[$c['command']] = $c;
+            }
+        }
+    }
+    $uit = [];
+    preg_match_all('/([0-9A-Z]+)=(\d+)/', $gemeld, $m, PREG_SET_ORDER);
+    foreach ($m as [, $opdracht, $waarde]) {
+        $waarde = (int) $waarde;
+        $c = $checks[$opdracht] ?? null;
+        $advies = '';
+        $af = false;
+        if ($c && !empty($c['range'])) {
+            $icom = str_starts_with($opdracht, '1A');
+            $x = $icom ? (int) round($waarde * 100 / 255) : $waarde;
+            $advies = $c['range'][0] . '-' . $c['range'][1] . ($icom ? '%' : '');
+            $af = $x < $c['range'][0] || $x > $c['range'][1];
+        } elseif ($c && !empty($c['good'])) {
+            $advies = implode(' of ', array_map(fn($g) => setprofielen_menu_waarde($c, (int) $g), $c['good']));
+            $af = !in_array($waarde, $c['good'], true);
+        }
+        $uit[] = ['opdracht' => $opdracht, 'naam' => $c['name'] ?? $opdracht,
+            'waarde' => $c ? setprofielen_menu_waarde($c, $waarde) : (string) $waarde,
+            'advies' => $advies, 'wijkt_af' => $af, 'nagekeken' => !empty($c['verified'])];
+    }
+    return $uit;
+}
+
+/** '070 DATA IN SELECT: MIC, advies REAR (uit de handleiding)' voor een menu dat afwijkt. */
+function setprofielen_menu_afwijking(array $b): string
+{
+    return "{$b['naam']}: {$b['waarde']}, advies {$b['advies']}" . ($b['nagekeken'] ? '' : ' (uit de handleiding)');
+}
+
 /**
  * Menu's uit de startvulling (menus-start.json) erbij zetten. Wat er nog niet is, komt erbij; wat nog precies de vorige
  * startvulling is, wordt vervangen; wat de beheerder zelf opsloeg, ook leeg, blijft zoals het is.
