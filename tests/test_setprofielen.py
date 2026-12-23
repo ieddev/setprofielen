@@ -212,6 +212,10 @@ class TestSetprofielen(unittest.TestCase):
         self.assertEqual((st, a["status"]), (200, "nieuw"))
         st, b = meld(toepassing="ft8", doel="JTDX", **icom)
         self.assertEqual((b["profiel_id"], b["status"]), (a["profiel_id"], "bevestigd"))
+        # Eén station met twee programma's (KOGGE gebruikt ft8): hetzelfde profiel, en het telt als één melding (zie onderaan).
+        for programma in ("JS8Call", "KOGGE Chat"):
+            st, c = meld(toepassing="ft8", doel=programma, installatie="station-met-twee-programmas", **icom)
+            self.assertEqual((st, c["profiel_id"]), (200, a["profiel_id"]))
         _, _, na = haal("/alle")
         self.assertEqual(na["sets"], voor["sets"])
         self.assertGreater(na["versie"], voor["versie"])
@@ -221,7 +225,7 @@ class TestSetprofielen(unittest.TestCase):
         self.assertEqual([x["id"] for x in p["profielen"]], [a["profiel_id"]])
         _, _, t = haal("/toepassingen")
         ic7300 = next(x for x in t["transceivers"] if x["hamlib_model"] == 3073)
-        self.assertIn(("ft8", 115200, 2), [(w["application"], w["baud"], w["works"]) for w in ic7300["worked"]])
+        self.assertIn(("ft8", 115200, 3), [(w["application"], w["baud"], w["works"]) for w in ic7300["worked"]])
 
     def test_6_onbekende_set(self):
         st, a = meld(yaesu_id="", usb="0403:6001 FTDI FT232R USB UART",

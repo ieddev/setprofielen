@@ -274,11 +274,14 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
     $pid = (int) $profiel['id'];
     $tm = setprofielen_tabel('meldingen');
     $hash = hash('sha256', $inst . '|' . wp_salt('auth'));
-    // Eén stem per installatie per profiel; een nieuwe melding vervangt de vorige (bijv. eerst mislukt, nu werkt).
+    // Eén stem per installatie per profiel; een nieuwe melding vervangt de vorige (bijv. eerst mislukt, nu werkt). Werkt het
+    // ook met een ander programma (WSJT-X, daarna KOGGE Chat), dan blijven ze allebei in doel staan.
     $db->query($db->prepare("INSERT INTO $tm (profiel_id, installatie, programma, versie, platform, hamlib, usb, yaesu_id,
         uitkomst, datum, doel, firmware, menus) VALUES (%d, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-        ON DUPLICATE KEY UPDATE uitkomst = VALUES(uitkomst), versie = VALUES(versie), hamlib = VALUES(hamlib),
-        usb = VALUES(usb), datum = VALUES(datum), doel = VALUES(doel), firmware = VALUES(firmware), menus = VALUES(menus)",
+        ON DUPLICATE KEY UPDATE doel = IF(uitkomst <> VALUES(uitkomst), VALUES(doel),
+            IF(VALUES(doel) = '' OR FIND_IN_SET(VALUES(doel), REPLACE(doel, ', ', ',')) OR CHAR_LENGTH(doel) > 98, doel,
+            CONCAT_WS(', ', NULLIF(doel, ''), VALUES(doel)))), uitkomst = VALUES(uitkomst), versie = VALUES(versie), hamlib = VALUES(hamlib),
+        usb = VALUES(usb), datum = VALUES(datum), firmware = VALUES(firmware), menus = VALUES(menus)",
         $pid, $hash, $programma, $versie, $platform, $hamlib, $usb ? trim($usb[0] . ' ' . $usb[1]) : '', $yaesu,
         $uitkomst, setprofielen_nu(), $doel, $firmware, $menus));
     $status = setprofielen_tel_opnieuw($pid);

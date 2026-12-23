@@ -74,8 +74,13 @@ maar gemarkeerd: geel in de lijst met die tekst onder *Geluid*, in het bewerksch
 wordt **niet vanzelf bevestigd**, ook niet na genoeg meldingen: jij beslist met *Goedkeuren* of *Afkeuren*.
 Aanleiding: een IC-705-profiel met *2- DisplayLink Audio* (10-12-2026).
 
-- **Voor** (vanaf v0.13.0): Packet, FT8 of SSTV. AX25Chat krijgt alleen de profielen voor Packet; meldingen van RigReady komen
-  binnen als FT8 of SSTV en tellen niet mee voor Packet.
+- **Voor** (vanaf v0.13.0): Packet, FT8 / data of SSTV. AX25Chat krijgt alleen de profielen voor Packet; meldingen van RigReady
+  komen binnen als FT8 / data of SSTV en tellen niet mee voor Packet.
+  - *FT8 / data* is ook voor JS8, Hell, PSK, RTTY en KOGGE: die gebruiken op de set dezelfde menu's en dezelfde
+    mode als FT8. Daarom delen ze één profiel, en tellen hun meldingen samen.
+  - Eronder staat klein met welke programma's het werkte, bijvoorbeeld *KOGGE Chat, WSJT-X* (vanaf v0.14.0). Dat komt
+    uit de meldingen; bij een profiel dat je zelf invoerde staat er niets. Meldt één station twee programma's, dan
+    blijven ze allebei staan, maar het telt als één melding. Vóór v0.14.0 bleef alleen het laatste programma bewaard.
 - **Goedkeuren / Afkeuren / Bewerken / Verwijderen** staan achter elk profiel.
 - Een rode regel met *vaak mislukt*: minstens 3 meldingen *werkte niet* en meer mislukt dan werkt. Kijk of het
   profiel nog klopt.

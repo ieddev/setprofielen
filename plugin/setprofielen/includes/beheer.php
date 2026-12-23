@@ -286,6 +286,21 @@ function setprofielen_setnamen(): array
     return $uit;
 }
 
+/** Met welke programma's een profiel volgens de meldingen werkte: [profiel_id => 'KOGGE Chat, WSJT-X']. */
+function setprofielen_doelen(): array
+{
+    $uit = [];
+    foreach (setprofielen_db()->get_results('SELECT profiel_id, doel FROM ' . setprofielen_tabel('meldingen')
+        . " WHERE uitkomst = 'werkt' AND doel <> ''", ARRAY_A) ?: [] as $r) {
+        $uit[(int) $r['profiel_id']] = array_merge($uit[(int) $r['profiel_id']] ?? [], explode(', ', $r['doel']));
+    }
+    return array_map(function (array $namen): string {
+        $namen = array_unique($namen);
+        natcasesort($namen);
+        return implode(', ', $namen);
+    }, $uit);
+}
+
 function setprofielen_tab_profielen(): void
 {
     $db = setprofielen_db();
@@ -321,6 +336,7 @@ function setprofielen_tab_profielen(): void
         echo '<tr><td colspan="15">Geen profielen.</td></tr>';
     }
     $vorige_set = null;
+    $doelen = setprofielen_doelen();
     foreach ($rijen as $r) {
         // Gesorteerd op set: een lijntje tussen de sets, zodat de profielen van één set als groep te zien zijn.
         $grens = $sorteer === 'set' && $vorige_set !== null && $vorige_set !== (int) $r['set_id'];
@@ -337,10 +353,11 @@ function setprofielen_tab_profielen(): void
         $knoppen[] = sprintf('<a href="%s">Bewerken</a>', esc_url(setprofielen_url(['bewerk' => $r['id']])));
         $knoppen[] = sprintf('<a href="%s" onclick="return confirm(\'Profiel %d verwijderen?\')" style="color:#b32d2e">Verwijderen</a>',
             esc_url(setprofielen_actie_url('profiel_weg', ['id' => $r['id']])), (int) $r['id']);
-        printf('<tr%s><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td>'
+        printf('<tr%s><td>%d</td><td>%s</td><td>%s%s</td><td>%s</td><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td>'
             . '<td>%s%s</td><td>%s</td><td><strong>%s</strong>%s</td><td>%d / %d</td><td>%s</td><td>%s</td></tr>',
             setprofielen_rijstijl($twijfel ? 'background:#fcf0f1' : ($letop ? 'background:#fcf9e8' : ''), $grens), (int) $r['id'], esc_html($namen[(int) $r['set_id']] ?? '?'),
-            esc_html(SETPROFIELEN_TOEPASSINGEN[$r['toepassing']] ?? $r['toepassing']), esc_html($r['platform']), (int) $r['cat_model'] ?: esc_html('geen CAT: ' . $r['aansluiting']), (int) $r['cat_baud'],
+            esc_html(SETPROFIELEN_TOEPASSINGEN[$r['toepassing']] ?? $r['toepassing']),
+            isset($doelen[(int) $r['id']]) ? '<br><small>' . esc_html($doelen[(int) $r['id']]) . '</small>' : '', esc_html($r['platform']), (int) $r['cat_model'] ?: esc_html('geen CAT: ' . $r['aansluiting']), (int) $r['cat_baud'],
             esc_html($r['cat_handshake'] ?: 'standaard'), esc_html($r['ptt_methode'] . ($r['ptt_letter'] ? ' poort ' . $r['ptt_letter'] : '')),
             esc_html(trim(($r['cat_mode'] ?: 'auto') . ' / ' . ($r['modem'] ?: 'auto'))), esc_html($r['geluid']),
             $letop ? '<br><em style="color:#996800">' . esc_html($letop) . '</em>' : '', esc_html($r['hamlib_min']), esc_html($r['status']), $twijfel ? '<br><em>vaak mislukt</em>' : '',

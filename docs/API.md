@@ -135,8 +135,8 @@ wat er verstuurd wordt.
 
 | Veld | Regel |
 |---|---|
-| `toepassing` | `packet` (ook als het veld ontbreekt), `ft8` of `sstv`. Een FT8-melding telt nooit mee voor packet |
-| `doel` | Het programma dat ermee werkte, bijv. `WSJT-X` |
+| `toepassing` | `packet` (ook als het veld ontbreekt), `ft8` of `sstv`. Een FT8-melding telt nooit mee voor packet. `ft8` is ook voor JS8, Hell, PSK, RTTY en KOGGE: zelfde menu's en mode |
+| `doel` | Het programma dat ermee werkte, bijv. `WSJT-X` of `KOGGE Chat`. Meldt een station er later nog een, dan blijven ze allebei staan (vanaf v0.14.0) |
 | `firmware` | Firmware van de set, als de gebruiker die invulde |
 | `menus` | De waarden die de set zelf teruggaf: `{"EX070": 1, "EX072": 1}`. Te zien bij *Meldingen* en in de mail |
 
