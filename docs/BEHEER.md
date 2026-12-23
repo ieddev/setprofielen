@@ -209,6 +209,7 @@ uit de database; je hoeft hem nooit bij te werken.
 | `[setprofielen]` | Alle geteste sets: *Goedgekeurd*, *Bevestigd* en *Getest* (nog maar door één station gemeld) |
 | `[setprofielen status="bevestigd"]` | Alleen wat Zoek mijn set ook gebruikt (goedgekeurd en bevestigd) |
 | `[setprofielen toepassing="ft8"]` | De sets die via RigReady met FT8 getest zijn (`sstv` kan ook). Zonder toepassing: Packet |
+| `[setprofielen programma="rigready"]` | Voor de RigReady-pagina (vanaf v0.15.0): alles wat met RigReady getest is, en de sets die nog een tester zoeken |
 | `[setprofielen tips="ja"]` | Met de menu-instellingen per set eronder (langere pagina) |
 
 Per profiel: de set, de aansluiting (CAT-snelheid en PTT, of DigiRig/geluidskaart), de computer (Windows, Linux,
@@ -217,6 +218,15 @@ Raspberry Pi of alle), de status en het aantal meldingen. Heeft de set *Controle
 nieuwe set controles in, dan krijgt hij het label meteen. **Niet** in de lijst: afgekeurde profielen, sets zonder merk
 (door een gebruiker ingetypt; geef ze eerst een merk), de notitie (daar kan een roepnaam in staan), USB-kenmerken en
 installaties. Op een telefoon worden de rijen onder elkaar gezet.
+
+**De lijst voor RigReady** (`programma="rigready"`, vanaf v0.15.0) toont per set waarvoor hij getest is (FT8 / data, SSTV of
+Packet), met welke programma's, op welke computer en met welke aansluiting. Packet staat er alleen bij als de melding van
+RigReady kwam; wat met AX25Chat getest is, blijft in de gewone lijst. Eronder staat **Tester gezocht** bij elke set die op het
+tabblad *Menu's* staat, maar waarvoor nog geen melding is. Komt die melding er, dan schuift de set vanzelf naar boven. Heb je
+een set zelf getest zonder te delen, voeg dan onder *Profielen* een profiel toe met *Voor* op FT8 / data of SSTV. De naam van
+een programma komt uit de melding. Alleen bekende namen komen op de pagina; een nieuw programma staat er pas bij als het in
+`SETPROFIELEN_BEKENDE_DOELEN` (`includes/lijst.php`) staat. `status="bevestigd"` mag erbij, `toepassing` en `tips` doen hier
+niets.
 
 **Cache.** De pagina met de shortcode vraagt de browser en de server om hem niet te bewaren (vanaf v0.5.1), en bij elke
 wijziging leegt de plugin de cache van bekende cacheplugins (WP Super Cache, W3 Total Cache, WP Rocket, LiteSpeed,
