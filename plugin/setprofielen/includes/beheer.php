@@ -71,8 +71,13 @@ function setprofielen_beheer_acties(): void
         case 'profiel_opslaan':
             $in = wp_unslash($_POST);
             [$p, $fout] = setprofielen_controleer_profiel($in);
+            $terug = ['tab' => 'profielen', 'bewerk' => $id ?: 'nieuw'] + (empty($in['kopie']) ? [] : ['kopie' => (int) $in['kopie']]);
             if (!$p) {
-                setprofielen_terug(['tab' => 'profielen', 'bewerk' => $id ?: 'nieuw'], 'Niet opgeslagen: ' . $fout);
+                setprofielen_terug($terug, 'Niet opgeslagen: ' . $fout);
+            }
+            if ($p['toepassing'] !== 'packet') {
+                // Modem en TXDELAY zijn van packet. RigReady meldt ze niet: zo past een melding bij dit profiel.
+                $p = array_merge($p, ['modem' => '', 'txdelay_ms' => 0]);
             }
             $set_id = (int) ($in['set_id'] ?? 0);
             $status = in_array($in['status'] ?? '', SETPROFIELEN_STATUS, true) ? $in['status'] : 'goedgekeurd';
@@ -82,8 +87,7 @@ function setprofielen_beheer_acties(): void
             $dubbel = (int) $db->get_var($db->prepare("SELECT id FROM $tp WHERE sleutel = %s AND id <> %d",
                 $rij['sleutel'], $id));
             if ($dubbel) {
-                setprofielen_terug(['tab' => 'profielen', 'bewerk' => $id ?: 'nieuw'],
-                    "Niet opgeslagen: precies dit profiel bestaat al (nummer $dubbel).");
+                setprofielen_terug($terug, "Niet opgeslagen: precies dit profiel bestaat al (nummer $dubbel). Pas eerst iets aan, bijv. Voor.");
             }
             if ($id) {
                 $db->update($tp, $rij, ['id' => $id]);
@@ -306,7 +310,7 @@ function setprofielen_tab_profielen(): void
     $db = setprofielen_db();
     $bewerk = $_GET['bewerk'] ?? '';
     if ($bewerk !== '') {
-        setprofielen_form_profiel($bewerk === 'nieuw' ? 0 : (int) $bewerk);
+        setprofielen_form_profiel($bewerk === 'nieuw' ? 0 : (int) $bewerk, (int) ($_GET['kopie'] ?? 0));
         return;
     }
     $filter = sanitize_key($_GET['status'] ?? '');
@@ -351,6 +355,7 @@ function setprofielen_tab_profielen(): void
             }
         }
         $knoppen[] = sprintf('<a href="%s">Bewerken</a>', esc_url(setprofielen_url(['bewerk' => $r['id']])));
+        $knoppen[] = sprintf('<a href="%s">Kopiëren</a>', esc_url(setprofielen_url(['bewerk' => 'nieuw', 'kopie' => $r['id']])));
         $knoppen[] = sprintf('<a href="%s" onclick="return confirm(\'Profiel %d verwijderen?\')" style="color:#b32d2e">Verwijderen</a>',
             esc_url(setprofielen_actie_url('profiel_weg', ['id' => $r['id']])), (int) $r['id']);
         printf('<tr%s><td>%d</td><td>%s</td><td>%s%s</td><td>%s</td><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td>'
@@ -430,18 +435,31 @@ function setprofielen_select(string $naam, array $keuzes, $huidig): string
     return $h . '</select>';
 }
 
-function setprofielen_form_profiel(int $id): void
+/** Het formulier voor een profiel. Met $kopie: een nieuw profiel, vooraf ingevuld met de gegevens van dat profiel. */
+function setprofielen_form_profiel(int $id, int $kopie = 0): void
 {
     $db = setprofielen_db();
-    $r = $id ? $db->get_row($db->prepare('SELECT * FROM ' . setprofielen_tabel('profielen') . ' WHERE id = %d', $id), ARRAY_A) : null;
+    $kopie = $id ? 0 : $kopie;
+    $r = $id || $kopie ? $db->get_row($db->prepare('SELECT * FROM ' . setprofielen_tabel('profielen') . ' WHERE id = %d',
+        $id ?: $kopie), ARRAY_A) : null;
+    if ($kopie && $r) {
+        // De notitie en de status horen bij de test van het andere profiel.
+        $r = array_merge($r, ['status' => 'goedgekeurd', 'notitie' => '']);
+    }
+    $kopie = $r ? $kopie : 0;
     $r = $r ?: ['set_id' => 0, 'toepassing' => 'packet', 'platform' => 'alle', 'cat_model' => '', 'cat_baud' => 38400, 'cat_handshake' => '',
         'ptt_methode' => 'CAT', 'ptt_letter' => '', 'cat_mode' => '', 'modem' => '', 'txdelay_ms' => 0, 'geluid' => '',
         'hamlib_min' => '', 'status' => 'goedgekeurd', 'notitie' => ''];
     $tw = fn(array $l) => array_combine($l, array_map(fn($x) => $x === '' ? '(automatisch)' : $x, $l));
-    echo '<h2>' . ($id ? "Profiel $id bewerken" : 'Profiel toevoegen') . '</h2>';
+    echo '<h2>' . ($id ? "Profiel $id bewerken" : ($kopie ? "Kopie van profiel $kopie" : 'Profiel toevoegen')) . '</h2>';
+    if ($kopie) {
+        echo '<p class="description">Pas aan wat anders is, bijvoorbeeld <strong>Voor</strong>, en klik op Opslaan. '
+            . "Profiel $kopie zelf verandert niet.</p>";
+    }
     echo '<form method="post" action="' . esc_url(setprofielen_url()) . '">';
     wp_nonce_field('setprofielen_profiel_opslaan');
-    echo '<input type="hidden" name="sp_actie" value="profiel_opslaan"><input type="hidden" name="id" value="' . $id . '">';
+    echo '<input type="hidden" name="sp_actie" value="profiel_opslaan"><input type="hidden" name="id" value="' . $id . '">'
+        . '<input type="hidden" name="kopie" value="' . $kopie . '">';
     echo '<table class="form-table">';
     $regels = [
         ['Set', setprofielen_select('set_id', setprofielen_setnamen(), $r['set_id'])],
@@ -461,7 +479,8 @@ function setprofielen_form_profiel(int $id): void
             . ' poort ' . setprofielen_select('ptt_letter', ['' => '-', 'A' => 'A', 'B' => 'B'], $r['ptt_letter'])
             . ' <span class="description">poort alleen bij RTS/DTR op een set met twee USB-poorten</span>'],
         ['Mode', setprofielen_select('cat_mode', $tw(SETPROFIELEN_MODE), $r['cat_mode'])],
-        ['Modem (baud)', setprofielen_select('modem', $tw(SETPROFIELEN_MODEM), $r['modem'])],
+        ['Modem (baud)', setprofielen_select('modem', $tw(SETPROFIELEN_MODEM), $r['modem'])
+            . ' <span class="description">alleen bij Packet, net als TXDELAY</span>'],
         ['TXDELAY (ms)', '<input name="txdelay_ms" type="number" min="0" max="2000" value="' . esc_attr($r['txdelay_ms']) . '">'
             . ' <span class="description">0 = standaard van het programma</span>'],
         ['Geluidskaart', '<input name="geluid" class="regular-text" value="' . esc_attr($r['geluid']) . '">'
