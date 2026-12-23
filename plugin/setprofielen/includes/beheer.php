@@ -577,23 +577,43 @@ function setprofielen_form_set(int $id): void
 function setprofielen_tab_meldingen(): void
 {
     $db = setprofielen_db();
-    $rijen = $db->get_results('SELECT * FROM ' . setprofielen_tabel('meldingen') . ' ORDER BY datum DESC LIMIT 200', ARRAY_A) ?: [];
+    $rijen = $db->get_results('SELECT m.*, p.set_id, p.toepassing FROM ' . setprofielen_tabel('meldingen') . ' m LEFT JOIN '
+        . setprofielen_tabel('profielen') . ' p ON p.id = m.profiel_id ORDER BY m.datum DESC, m.id DESC LIMIT 200', ARRAY_A) ?: [];
+    $menus = setprofielen_menus_alle();
+    $namen = setprofielen_setnamen();
     echo '<p class="description">De laatste 200 meldingen. Er staat geen roepnaam of IP-adres in; "station" is een '
-        . 'versleuteld nummer van de installatie, zodat te zien is of meldingen van hetzelfde station komen.</p>';
-    echo '<table class="widefat striped"><thead><tr><th>Datum (UTC)</th><th>Profiel</th><th>Uitkomst</th><th>Programma</th>'
+        . 'versleuteld nummer van de installatie, zodat te zien is of meldingen van hetzelfde station komen.</p>'
+        . '<p class="description">Een <strong style="color:#996800">oranje</strong> menu staat anders dan het advies dat nu bij '
+        . 'Menu\'s staat. Eén afwijking zegt weinig. Wijken meerdere stations op dezelfde manier af, kijk dan of het advies wel klopt.</p>';
+    echo '<table class="widefat striped"><thead><tr><th>Datum (UTC)</th><th>Profiel</th><th>Set</th><th>Uitkomst</th><th>Programma</th>'
         . '<th>Platform</th><th>Hamlib</th><th>USB</th><th>Yaesu-ID</th><th>Station</th><th>Menu\'s</th></tr></thead><tbody>';
     if (!$rijen) {
-        echo '<tr><td colspan="10">Nog geen meldingen.</td></tr>';
+        echo '<tr><td colspan="11">Nog geen meldingen.</td></tr>';
     }
     foreach ($rijen as $r) {
-        printf('<tr><td>%s</td><td><a href="%s">%d</a></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>'
+        printf('<tr><td>%s</td><td><a href="%s">%d</a></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td>'
             . '<td>%s</td><td><code>%s</code></td><td>%s</td></tr>',
             esc_html($r['datum']), esc_url(setprofielen_url(['bewerk' => $r['profiel_id']])), (int) $r['profiel_id'],
-            esc_html($r['uitkomst']), esc_html($r['programma'] . ' ' . $r['versie'] . ($r['doel'] !== '' ? ' (' . $r['doel'] . ')' : '')), esc_html($r['platform']),
+            esc_html($namen[(int) $r['set_id']] ?? '?'), esc_html($r['uitkomst']), esc_html($r['programma'] . ' ' . $r['versie'] . ($r['doel'] !== '' ? ' (' . $r['doel'] . ')' : '')), esc_html($r['platform']),
             esc_html($r['hamlib']), esc_html($r['usb']), esc_html($r['yaesu_id']), esc_html(substr($r['installatie'], 0, 8)),
-            esc_html(($r['firmware'] !== '' ? "firmware {$r['firmware']}; " : '') . $r['menus']));
+            ($r['firmware'] !== '' ? esc_html("firmware {$r['firmware']}") . '<br>' : '')
+                . setprofielen_menus_cel((string) $r['menus'], $menus, (int) $r['set_id'], (string) $r['toepassing']));
     }
     echo '</tbody></table>';
+}
+
+/** De menustanden van een melding, één per regel; wat afwijkt van het advies staat bovenaan in oranje. */
+function setprofielen_menus_cel(string $gemeld, array $menus, int $set_id, string $toepassing): string
+{
+    $af = $rest = [];
+    foreach (setprofielen_menus_beoordeel($gemeld, $menus, $set_id, $toepassing) as $b) {
+        if ($b['wijkt_af']) {
+            $af[] = '<strong style="color:#996800">' . esc_html(setprofielen_menu_afwijking($b)) . '</strong>';
+        } else {
+            $rest[] = esc_html("{$b['naam']}: {$b['waarde']}");
+        }
+    }
+    return implode('<br>', array_merge($af, $rest));
 }
 
 function setprofielen_tab_import(): void

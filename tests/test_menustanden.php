@@ -1,0 +1,40 @@
+<?php
+/**
+ * Test van het vergelijken van gemelde menustanden met het advies, in een lokale WordPress met de plugin (vers geactiveerd).
+ *
+ *     php tests/test_menustanden.php /pad/naar/wordpress
+ *
+ * Leest alleen: verandert niets in de database.
+ */
+$_SERVER['HTTP_HOST'] = '127.0.0.1:8099';
+require rtrim($argv[1] ?? '', '/') . '/wp-load.php';
+
+$fouten = 0;
+function gelijk($verwacht, $echt, string $wat): void
+{
+    global $fouten;
+    $goed = $verwacht === $echt;
+    echo ($goed ? 'ok    ' : 'FOUT  ') . $wat . ($goed ? '' : ': ' . var_export($echt, true)) . "\n";
+    $fouten += $goed ? 0 : 1;
+}
+
+$menus = setprofielen_menus_alle();
+$id = fn(int $model): int => (int) setprofielen_db()->get_var(setprofielen_db()->prepare(
+    'SELECT id FROM ' . setprofielen_tabel('sets') . ' WHERE hamlib_model = %d', $model));
+$af = fn(string $gemeld, int $model, string $toepassing): array => array_values(array_map('setprofielen_menu_afwijking',
+    array_filter(setprofielen_menus_beoordeel($gemeld, $menus, $id($model), $toepassing), fn($b) => $b['wijkt_af'])));
+
+gelijk([], $af('EX062=1, EX070=1, EX072=1, EX073=50', 1035, 'ft8'), 'FT-991A volgens het advies');
+gelijk(['070 DATA IN SELECT: MIC, advies REAR (uit de handleiding)', '072 DATA PORT SELECT: DATA, advies USB'],
+    $af('EX062=1, EX070=0, EX072=0, EX073=3', 1035, 'ft8'), 'FT-991A: 070 en 072 wijken af, 073 (niveau) nooit');
+gelijk(['MOD SOURCE: Bluetooth, advies USB of AUTO (uit de handleiding)'], $af('EX010413=2', 1051, 'ft8'), 'twee goede waarden');
+gelijk([], $af('EX010413=3', 1051, 'ft8'), 'de tweede goede waarde is ook goed');
+gelijk([], $af('1A050065=128', 3073, 'ft8'), 'niveau bij Icom binnen het bereik (50%)');
+gelijk(['USB MOD Level: 10%, advies 20-80%'], $af('1A050065=26', 3073, 'ft8'), 'niveau bij Icom buiten het bereik');
+gelijk(['070 DATA IN SELECT: MIC, advies REAR (uit de handleiding)', '077 FM PKT PORT SELECT: DATA, advies USB'],
+    $af('EX070=0, EX077=0', 1035, 'sstv'), 'SSTV bouwt voort op FT8');
+gelijk([], $af('EX999=5', 1035, 'ft8'), 'een menu zonder advies wijkt niet af');
+gelijk([], setprofielen_menus_beoordeel('', $menus, 0, ''), 'geen menustanden');
+gelijk('<strong style="color:#996800">070 DATA IN SELECT: MIC, advies REAR (uit de handleiding)</strong><br>062 DATA MODE: OTHERS',
+    setprofielen_menus_cel('EX062=1, EX070=0', $menus, $id(1035), 'ft8'), 'wat afwijkt staat bovenaan');
+exit($fouten ? 1 : 0);

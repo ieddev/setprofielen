@@ -85,6 +85,8 @@ function setprofielen_mail_nieuw(int $pid): void
     $m = $db->get_row($db->prepare('SELECT programma, versie, hamlib, usb, yaesu_id, doel, firmware, menus FROM ' . setprofielen_tabel('meldingen')
         . ' WHERE profiel_id = %d ORDER BY id LIMIT 1', $pid), ARRAY_A) ?: [];
     $letop = setprofielen_geluid_letop($p);
+    $af = array_filter(setprofielen_menus_beoordeel((string) ($m['menus'] ?? ''), setprofielen_menus_alle(), (int) $p['set_id'],
+        $p['toepassing']), fn($b) => $b['wijkt_af']);
     setprofielen_mail("Nieuw profiel: $set" . ($letop ? ' (let op: geluidskaart)' : ''), implode("\n", [
         "Er is een nieuw profiel binnengekomen (nummer $pid, status nieuw).",
         '',
@@ -101,6 +103,7 @@ function setprofielen_mail_nieuw(int $pid): void
         'USB:        ' . ($m['usb'] ?? '') . (!empty($m['yaesu_id']) ? " (ID{$m['yaesu_id']})" : ''),
         ...(!empty($m['firmware']) ? ["Firmware:   {$m['firmware']}"] : []),
         ...(!empty($m['menus']) ? ["Menu's:     {$m['menus']}"] : []),
+        ...array_map(fn($b) => 'Wijkt af:   ' . setprofielen_menu_afwijking($b), array_values($af)),
         '',
         $letop ? 'Klopt de geluidskaart toch (of maakt het niet uit), keur het profiel dan zelf goed.'
         : 'Je hoeft niets te doen: na ' . (int) get_option('setprofielen_drempel', 2) . ' stations wordt het vanzelf bevestigd. '

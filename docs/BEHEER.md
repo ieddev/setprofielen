@@ -162,6 +162,15 @@ RigReady haalt een wijziging op bij de volgende keer zoeken; er is geen nieuwe v
 platform, Hamlib-versie en de USB-chip van de CAT-poort. Geen roepnaam en geen IP-adres. *Station* is een
 versleuteld nummer, zodat je ziet of twee meldingen van hetzelfde station komen.
 
+- **Menu's** (vanaf v0.17.0 leesbaar): de standen die RigReady bij dat station uitlas, met de naam van het menu. Wat anders
+  staat dan het advies op het tabblad *Menu's*, staat bovenaan in **oranje**, bijvoorbeeld *070 DATA IN SELECT: MIC, advies REAR*.
+  *(uit de handleiding)* betekent dat het advies nog niet op een echte set is nagekeken.
+- Menu's zonder vaste goede waarde, zoals het geluidsniveau 073 van de FT-991A, worden nooit oranje.
+- Een afwijking verandert niets vanzelf: de melding telt gewoon mee en het advies blijft staan. Eén afwijking zegt weinig; het
+  station zond toch met vermogen. Wijken meerdere stations op dezelfde manier af, kijk dan of het advies klopt.
+- Er wordt vergeleken met het advies van nu. Pas je het aan, dan verandert ook wat er bij oude meldingen oranje is.
+- In de mail bij een nieuw profiel staat zo'n menu achter *Wijkt af*.
+
 **Setprofielen → Gebruik.** Hoe vaak de lijst wordt opgehaald, anoniem geteld:
 
 - Bovenaan het aantal installaties in totaal, actief in de laatste 30 dagen en nieuw in de laatste 30 dagen.
@@ -224,9 +233,10 @@ nieuwe set controles in, dan krijgt hij het label meteen. **Niet** in de lijst: 
 installaties. Op een telefoon worden de rijen onder elkaar gezet.
 
 **De lijst voor RigReady** (`programma="rigready"`, vanaf v0.15.0) toont per set waarvoor hij getest is (FT8 / data, SSTV of
-Packet), met welke programma's, op welke computer en met welke aansluiting. Packet staat er alleen bij als de melding van
-RigReady kwam; wat met AX25Chat getest is, blijft in de gewone lijst. Eronder staat **Tester gezocht** bij elke set die op het
-tabblad *Menu's* staat, maar waarvoor nog geen melding is. Komt die melding er, dan schuift de set vanzelf naar boven. Heb je
+Packet), met welke programma's, op welke computer en met welke aansluiting. Packet meldt AX25Chat
+zelf; dat staat erbij als *Packet met AX25Chat* bij sets waarvan RigReady de menu's voor packet kent (vanaf v0.17.0). Eronder staat **Tester gezocht** bij elke set die op het
+tabblad *Menu's* staat, maar waarvoor nog geen melding is. Komt die melding er, dan schuift de set vanzelf naar boven.
+Is alleen Packet getest, dan blijven FT8 / data en SSTV op *Tester gezocht* staan. Heb je
 een set zelf getest zonder te delen, voeg dan onder *Profielen* een profiel toe met *Voor* op FT8 / data of SSTV. De naam van
 een programma komt uit de melding. Alleen bekende namen komen op de pagina; een nieuw programma staat er pas bij als het in
 `SETPROFIELEN_BEKENDE_DOELEN` (`includes/lijst.php`) staat. `status="bevestigd"` mag erbij, `toepassing` en `tips` doen hier

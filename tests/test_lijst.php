@@ -63,7 +63,7 @@ profiel(1043, 'ft8', 'linux', 'goedgekeurd', [], 0);
 $rr = rijen(do_shortcode('[setprofielen programma="RigReady"]'));
 klopt($rr['Icom IC-7300'] === ['FT8 / data met JTDX, KOGGE Chat, WSJT-X|Windows|CAT 38.400 baud · PTT via CAT|Goedgekeurd',
     'SSTV|Linux|CAT 38.400 baud · PTT via CAT|Getest'], "IC-7300 met bekende programma's, onbekende namen niet");
-klopt(str_ends_with($rr['Yaesu FT-991 / FT-991A'][0], 'Tester gezocht'), 'afgekeurd telt niet als getest');
+klopt(end($rr['Yaesu FT-991 / FT-991A']) === 'FT8 / data, SSTV|||Tester gezocht', 'afgekeurd telt niet als getest');
 klopt(str_ends_with($rr['Yaesu FTDX3000'][0], 'Tester gezocht'), 'alleen mislukt telt niet als getest');
 klopt($rr['Yaesu FT-897D'] === ['FT8 / data|Linux|CAT 38.400 baud · PTT via CAT|Goedgekeurd'], 'door de beheerder toegevoegd telt mee');
 klopt(!isset(rijen(do_shortcode('[setprofielen programma="rigready" status="bevestigd"]'))['Icom IC-7300'][1]), 'status="bevestigd" laat nieuw weg');
@@ -71,11 +71,11 @@ klopt(do_shortcode('[setprofielen]') === $gewoon, 'de gewone lijst (AX25Chat) bl
 
 profiel(1051, 'packet', 'windows', 'nieuw', [['AX25Chat', '']]);
 $rr = rijen(do_shortcode('[setprofielen programma="rigready"]'));
-klopt(str_ends_with($rr['Yaesu FTX-1'][0], 'Tester gezocht'), 'packet van AX25Chat telt niet voor RigReady');
-$db->insert($tm, ['profiel_id' => end($ids), 'installatie' => 'rr', 'programma' => 'RigReady', 'uitkomst' => 'werkt',
-    'doel' => 'AX25Chat', 'datum' => setprofielen_nu()]);
-$rr = rijen(do_shortcode('[setprofielen programma="rigready"]'));
-klopt(str_starts_with($rr['Yaesu FTX-1'][0], 'Packet met AX25Chat|Windows'), 'packet van RigReady wel');
+klopt(str_starts_with($rr['Yaesu FTX-1'][0], 'Packet met AX25Chat|Windows'), 'packet van AX25Chat telt mee');
+klopt($rr['Yaesu FTX-1'][1] === 'FT8 / data, SSTV|||Tester gezocht', 'FT8 en SSTV blijven dan gezocht');
+klopt($rr['Yaesu FTM-200D'][0] === 'Packet met AX25Chat|Alle|DigiRig · PTT via RTS · 1200 baud packet|Goedgekeurd', 'FTM-200D staat bij packet');
+profiel(3085, 'packet', 'windows', 'goedgekeurd', [['AX25Chat', '']]);
+klopt(!isset(rijen(do_shortcode('[setprofielen programma="rigready"]'))['Icom IC-705']), "packet zonder menu's in RigReady niet");
 
 foreach ($ids as $id) {
     $db->delete($tp, ['id' => $id]);
