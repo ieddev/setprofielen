@@ -7,6 +7,7 @@
  *   [setprofielen tips="ja"]          met de menu-instellingen per set
  *   [setprofielen toepassing="ft8"]   de sets die met FT8 getest zijn (RigReady); zonder toepassing: packet
  *   [setprofielen programma="rigready"] alles wat met RigReady getest is, en de sets waar nog een tester voor nodig is
+ *   [setprofielen programma="rigready" taal="en"]  die lijst in het Engels, of in het Duits met taal="de"
  *
  * Laat geen persoonsgegevens zien: geen notitie (daar kan een roepnaam in staan), geen USB-kenmerk, geen
  * installaties. Sets zonder merk (door een gebruiker ingetypt, nog niet nagekeken) komen er niet in.
@@ -24,6 +25,48 @@ const SETPROFIELEN_PLATFORM_NAAM = ['alle' => 'Alle', 'windows' => 'Windows', 'l
 const SETPROFIELEN_BEKENDE_DOELEN = ['WSJT-X', 'JTDX', 'MSHV', 'WS', 'WSJT-Z', 'JS8Call', 'Fldigi', 'KOGGE Chat', 'MMSSTV',
     'YONIQ', 'QSSTV', 'AX25Chat'];
 const SETPROFIELEN_AANSLUITING_NAAM = ['digirig' => 'DigiRig', 'geluidskaart' => 'USB-geluidskaart', 'anders' => 'PTT-kabel'];
+
+/** Teksten van de RigReady-lijst in het Engels en Duits, met de Nederlandse tekst als sleutel. */
+const SETPROFIELEN_LIJST_VERTALING = [
+    'en' => [
+        'Alle' => 'All', 'USB-geluidskaart' => 'USB sound card', 'PTT-kabel' => 'PTT cable', 'Zonder CAT' => 'Without CAT',
+        '(zonder handshake)' => '(no handshake)', 'PTT via' => 'PTT via', 'op poort' => 'on port', 'met' => 'with',
+        'Goedgekeurd' => 'Approved', 'Bevestigd' => 'Confirmed', 'Getest' => 'Tested', 'Tester gezocht' => 'Tester wanted',
+        'Nagekeken door de beheerder; RigReady gebruikt dit' => 'Checked by the maintainer; RigReady uses this',
+        'Door minstens twee stations gemeld; RigReady gebruikt dit' => 'Reported by at least two stations; RigReady uses this',
+        'Door één station gemeld; wacht op een tweede melding of goedkeuring' => 'Reported by one station; waiting for a second report or approval',
+        'Set' => 'Transceiver', 'Voor' => 'For', 'Computer' => 'Computer', 'Aansluiting' => 'Connection', 'Status' => 'Status',
+        'De lijst met sets is nu niet beschikbaar.' => 'The list of transceivers is not available right now.',
+        'Nog geen geteste sets.' => 'No tested transceivers yet.',
+        'nagekeken door de beheerder.' => 'checked by the maintainer.',
+        'door minstens twee stations gemeld.' => 'reported by at least two stations.',
+        'door één station gemeld.' => 'reported by one station.',
+        "RigReady kent de menu's van deze set, maar er is nog geen melding dat het werkt." =>
+            'RigReady knows the menus of this transceiver, but nobody has reported yet that it works.',
+    ],
+    'de' => [
+        'Alle' => 'Alle', 'USB-geluidskaart' => 'USB-Soundkarte', 'PTT-kabel' => 'PTT-Kabel', 'Zonder CAT' => 'Ohne CAT',
+        '(zonder handshake)' => '(ohne Handshake)', 'PTT via' => 'PTT über', 'op poort' => 'an Port', 'met' => 'mit',
+        'Goedgekeurd' => 'Freigegeben', 'Bevestigd' => 'Bestätigt', 'Getest' => 'Getestet', 'Tester gezocht' => 'Tester gesucht',
+        'Nagekeken door de beheerder; RigReady gebruikt dit' => 'Vom Betreuer geprüft; RigReady benutzt das',
+        'Door minstens twee stations gemeld; RigReady gebruikt dit' => 'Von mindestens zwei Stationen gemeldet; RigReady benutzt das',
+        'Door één station gemeld; wacht op een tweede melding of goedkeuring' => 'Von einer Station gemeldet; wartet auf eine zweite Meldung oder Freigabe',
+        'Set' => 'Funkgerät', 'Voor' => 'Für', 'Computer' => 'Computer', 'Aansluiting' => 'Anschluss', 'Status' => 'Status',
+        'De lijst met sets is nu niet beschikbaar.' => 'Die Liste der Funkgeräte ist gerade nicht verfügbar.',
+        'Nog geen geteste sets.' => 'Noch keine getesteten Funkgeräte.',
+        'nagekeken door de beheerder.' => 'vom Betreuer geprüft.',
+        'door minstens twee stations gemeld.' => 'von mindestens zwei Stationen gemeldet.',
+        'door één station gemeld.' => 'von einer Station gemeldet.',
+        "RigReady kent de menu's van deze set, maar er is nog geen melding dat het werkt." =>
+            'RigReady kennt die Menüs dieses Funkgeräts, aber es hat noch niemand gemeldet, dass es funktioniert.',
+    ],
+];
+
+/** De tekst in de gevraagde taal; Nederlands, of als er geen vertaling is, blijft hij zoals hij is. */
+function setprofielen_lijst_t(string $tekst, string $taal): string
+{
+    return SETPROFIELEN_LIJST_VERTALING[$taal][$tekst] ?? $tekst;
+}
 
 add_action('init', function () {
     add_shortcode('setprofielen', 'setprofielen_shortcode');
@@ -68,30 +111,31 @@ function setprofielen_lijst_gegevens(array $statussen, string $toepassing = 'pac
 }
 
 /** 'CAT 115200 baud · PTT via CAT' of 'DigiRig · PTT via RTS'. */
-function setprofielen_lijst_aansluiting(array $p): string
+function setprofielen_lijst_aansluiting(array $p, string $taal = 'nl'): string
 {
     $modem = $p['modem'] && $p['modem'] !== 'auto' ? ' · ' . $p['modem'] . ' baud packet' : '';
+    $via = setprofielen_lijst_t('PTT via', $taal) . ' ';
     if ((int) $p['cat_model'] === 0) {
-        $wat = SETPROFIELEN_AANSLUITING_NAAM[$p['aansluiting']] ?? 'Zonder CAT';
-        $ptt = $p['ptt_methode'] === 'VOX' ? 'VOX' : 'PTT via ' . $p['ptt_methode'];
+        $wat = setprofielen_lijst_t(SETPROFIELEN_AANSLUITING_NAAM[$p['aansluiting']] ?? 'Zonder CAT', $taal);
+        $ptt = $p['ptt_methode'] === 'VOX' ? 'VOX' : $via . $p['ptt_methode'];
         return "$wat · $ptt$modem";
     }
-    $cat = 'CAT ' . number_format((int) $p['cat_baud'], 0, ',', '.') . ' baud' .
-        ($p['cat_handshake'] === 'geen' ? ' (zonder handshake)' : '');
-    $ptt = $p['ptt_methode'] === 'CAT' ? 'PTT via CAT' :
-        'PTT via ' . $p['ptt_methode'] . ($p['ptt_letter'] ? ' op poort ' . $p['ptt_letter'] : '');
+    $cat = 'CAT ' . number_format((int) $p['cat_baud'], 0, '', $taal === 'en' ? ',' : '.') . ' baud' .
+        ($p['cat_handshake'] === 'geen' ? ' ' . setprofielen_lijst_t('(zonder handshake)', $taal) : '');
+    $ptt = $p['ptt_methode'] === 'CAT' ? $via . 'CAT' :
+        $via . $p['ptt_methode'] . ($p['ptt_letter'] ? ' ' . setprofielen_lijst_t('op poort', $taal) . ' ' . $p['ptt_letter'] : '');
     return "$cat · $ptt$modem";
 }
 
-function setprofielen_lijst_status(string $status, string $gebruiker = 'Zoek mijn set'): string
+function setprofielen_lijst_status(string $status, string $gebruiker = 'Zoek mijn set', string $taal = 'nl'): string
 {
     $uitleg = [
         'goedgekeurd' => ['Goedgekeurd', "Nagekeken door de beheerder; $gebruiker gebruikt dit"],
         'bevestigd' => ['Bevestigd', "Door minstens twee stations gemeld; $gebruiker gebruikt dit"],
         'nieuw' => ['Getest', 'Door één station gemeld; wacht op een tweede melding of goedkeuring'],
     ][$status] ?? [$status, ''];
-    return '<span class="sp-status sp-' . esc_attr($status) . '" title="' . esc_attr($uitleg[1]) . '">' .
-        esc_html($uitleg[0]) . '</span>';
+    return '<span class="sp-status sp-' . esc_attr($status) . '" title="' . esc_attr(setprofielen_lijst_t($uitleg[1], $taal)) . '">' .
+        esc_html(setprofielen_lijst_t($uitleg[0], $taal)) . '</span>';
 }
 
 const SETPROFIELEN_LIJST_STIJL = '<style>
@@ -148,54 +192,61 @@ function setprofielen_rigready_gegevens(array $statussen): array
 }
 
 /** 'FT8 / data met JTDX, WSJT-X'; alleen bekende programmanamen. */
-function setprofielen_lijst_doel(array $p, array $doelen): string
+function setprofielen_lijst_doel(array $p, array $doelen, string $taal = 'nl'): string
 {
+    $met = ' ' . setprofielen_lijst_t('met', $taal) . ' ';
     if ($p['toepassing'] === 'packet') {
-        return SETPROFIELEN_TOEPASSINGEN['packet'] . ' met AX25Chat';
+        return SETPROFIELEN_TOEPASSINGEN['packet'] . $met . 'AX25Chat';
     }
     $namen = array_intersect(explode(', ', $doelen[(int) $p['id']] ?? ''), SETPROFIELEN_BEKENDE_DOELEN);
-    return SETPROFIELEN_TOEPASSINGEN[$p['toepassing']] . ($namen ? ' met ' . implode(', ', $namen) : '');
+    return SETPROFIELEN_TOEPASSINGEN[$p['toepassing']] . ($namen ? $met . implode(', ', $namen) : '');
 }
 
-/** De lijst voor de RigReady-pagina. */
-function setprofielen_lijst_rigready(array $statussen): string
+/** De lijst voor de RigReady-pagina, in het Nederlands, Engels (en) of Duits (de). */
+function setprofielen_lijst_rigready(array $statussen, string $taal = 'nl'): string
 {
+    $t = fn(string $tekst): string => esc_html(setprofielen_lijst_t($tekst, $taal));
     try {
         ['getest' => $getest, 'gezocht' => $gezocht] = setprofielen_rigready_gegevens($statussen);
         $doelen = setprofielen_doelen();
     } catch (Throwable $e) {
-        return '<p>De lijst met sets is nu niet beschikbaar.</p>';
+        return '<p>' . $t('De lijst met sets is nu niet beschikbaar.') . '</p>';
     }
     if (!$getest && !$gezocht) {
-        return '<p>Nog geen geteste sets.</p>';
+        return '<p>' . $t('Nog geen geteste sets.') . '</p>';
     }
+    $koppen = array_map(fn($k) => '<th>' . $t($k) . '</th>', ['Set', 'Voor', 'Computer', 'Aansluiting', 'Status']);
     $uit = '<div class="setprofielen-lijst">' . SETPROFIELEN_LIJST_STIJL .
-        '<table><thead><tr><th>Set</th><th>Voor</th><th>Computer</th><th>Aansluiting</th><th>Status</th></tr></thead><tbody>';
+        '<table><thead><tr>' . implode('', $koppen) . '</tr></thead><tbody>';
     foreach ($getest as $naam => $profielen) {
         foreach ($profielen as $i => $p) {
             $uit .= '<tr><td>' . ($i ? '' : '<b>' . esc_html($naam) . '</b>') . '</td><td>' .
-                esc_html(setprofielen_lijst_doel($p, $doelen)) . '</td><td>' .
-                esc_html(SETPROFIELEN_PLATFORM_NAAM[$p['platform']] ?? $p['platform']) . '</td><td>' .
-                esc_html(setprofielen_lijst_aansluiting($p)) . '</td><td>' . setprofielen_lijst_status($p['status'], 'RigReady') .
-                '</td></tr>';
+                esc_html(setprofielen_lijst_doel($p, $doelen, $taal)) . '</td><td>' .
+                $t(SETPROFIELEN_PLATFORM_NAAM[$p['platform']] ?? $p['platform']) . '</td><td>' .
+                esc_html(setprofielen_lijst_aansluiting($p, $taal)) . '</td><td>' .
+                setprofielen_lijst_status($p['status'], 'RigReady', $taal) . '</td></tr>';
         }
     }
     foreach ($gezocht as $naam => $voor) {
         $uit .= '<tr><td><b>' . esc_html($naam) . '</b></td><td>' .
-            esc_html(implode(', ', array_map(fn($t) => SETPROFIELEN_TOEPASSINGEN[$t], $voor))) .
-            '</td><td></td><td></td><td><span class="sp-status sp-gezocht">Tester gezocht</span></td></tr>';
+            esc_html(implode(', ', array_map(fn($v) => SETPROFIELEN_TOEPASSINGEN[$v], $voor))) .
+            '</td><td></td><td></td><td><span class="sp-status sp-gezocht">' . $t('Tester gezocht') . '</span></td></tr>';
     }
-    return $uit . '</tbody></table><p class="sp-klein"><b>Goedgekeurd</b>: nagekeken door de beheerder. <b>Bevestigd</b>: door
-minstens twee stations gemeld. <b>Getest</b>: door één station gemeld. <b>Tester gezocht</b>: RigReady kent de menu\'s van
-deze set, maar er is nog geen melding dat het werkt.</p></div>';
+    $uitleg = [];
+    foreach (['Goedgekeurd' => 'nagekeken door de beheerder.', 'Bevestigd' => 'door minstens twee stations gemeld.',
+        'Getest' => 'door één station gemeld.',
+        'Tester gezocht' => "RigReady kent de menu's van deze set, maar er is nog geen melding dat het werkt."] as $status => $wat) {
+        $uitleg[] = '<b>' . $t($status) . '</b>: ' . $t($wat);
+    }
+    return $uit . '</tbody></table><p class="sp-klein">' . implode(' ', $uitleg) . '</p></div>';
 }
 
 function setprofielen_shortcode($atts): string
 {
-    $atts = shortcode_atts(['status' => 'getest', 'tips' => 'nee', 'toepassing' => 'packet', 'programma' => ''], $atts, 'setprofielen');
+    $atts = shortcode_atts(['status' => 'getest', 'tips' => 'nee', 'toepassing' => 'packet', 'programma' => '', 'taal' => 'nl'], $atts, 'setprofielen');
     $statussen = $atts['status'] === 'bevestigd' ? SETPROFIELEN_ZICHTBAAR : ['nieuw', 'bevestigd', 'goedgekeurd'];
     if (strtolower(trim((string) $atts['programma'])) === 'rigready') {
-        return setprofielen_lijst_rigready($statussen);
+        return setprofielen_lijst_rigready($statussen, strtolower(trim((string) $atts['taal'])));
     }
     $tips = in_array(strtolower((string) $atts['tips']), ['ja', '1', 'true'], true);
     // De controles en de tips bij een set gaan over packet: bij een andere toepassing niet laten zien.
