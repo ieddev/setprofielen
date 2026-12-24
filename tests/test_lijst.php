@@ -69,6 +69,18 @@ klopt($rr['Yaesu FT-897D'] === ['FT8 / data|Linux|CAT 38.400 baud · PTT via CAT
 klopt(!isset(rijen(do_shortcode('[setprofielen programma="rigready" status="bevestigd"]'))['Icom IC-7300'][1]), 'status="bevestigd" laat nieuw weg');
 klopt(do_shortcode('[setprofielen]') === $gewoon, 'de gewone lijst (AX25Chat) blijft precies gelijk');
 
+foreach (['en' => ['FT8 / data with JTDX, KOGGE Chat, WSJT-X|Windows|CAT 38,400 baud · PTT via CAT|Approved', 'Tester wanted'],
+    'de' => ['FT8 / data mit JTDX, KOGGE Chat, WSJT-X|Windows|CAT 38.400 baud · PTT über CAT|Freigegeben', 'Tester gesucht']] as $taal => [$rij, $gezocht]) {
+    $html = do_shortcode("[setprofielen programma=\"rigready\" taal=\"$taal\"]");
+    klopt(rijen($html)['Icom IC-7300'][0] === $rij, "taal=\"$taal\": geteste set");
+    klopt(str_ends_with(rijen($html)['Yaesu FTX-1'][0], $gezocht), "taal=\"$taal\": tester gezocht");
+    $over = array_filter(array_keys(SETPROFIELEN_LIJST_VERTALING[$taal]),
+        fn($nl) => SETPROFIELEN_LIJST_VERTALING[$taal][$nl] !== $nl && str_contains($html, '>' . esc_html($nl) . '<'));
+    klopt(!$over && !str_contains($html, 'door '), "taal=\"$taal\": geen Nederlands over");
+}
+klopt(array_keys(SETPROFIELEN_LIJST_VERTALING['en']) === array_keys(SETPROFIELEN_LIJST_VERTALING['de']), 'Engels en Duits even compleet');
+klopt(do_shortcode('[setprofielen programma="rigready" taal="xx"]') === do_shortcode('[setprofielen programma="rigready"]'), 'onbekende taal is Nederlands');
+
 profiel(1051, 'packet', 'windows', 'nieuw', [['AX25Chat', '']]);
 $rr = rijen(do_shortcode('[setprofielen programma="rigready"]'));
 klopt(str_starts_with($rr['Yaesu FTX-1'][0], 'Packet met AX25Chat|Windows'), 'packet van AX25Chat telt mee');

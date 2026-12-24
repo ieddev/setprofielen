@@ -167,7 +167,7 @@ versleuteld nummer, zodat je ziet of twee meldingen van hetzelfde station komen.
   *(uit de handleiding)* betekent dat het advies nog niet op een echte set is nagekeken.
 - Menu's zonder vaste goede waarde, zoals het geluidsniveau 073 van de FT-991A, worden nooit oranje.
 - Menu's met *Alleen vanaf MHz* tellen alleen bij FM. Zond de set niet in FM, dan staat er *telt alleen bij FM* achter en
-  wordt het menu niet oranje (vanaf v0.17.1). Bijvoorbeeld 074 FM MIC SELECT op MIC bij SSTV in USB-data. In de mail heet
+  wordt het menu niet oranje (vanaf v0.18.1). Bijvoorbeeld 074 FM MIC SELECT op MIC bij SSTV in USB-data. In de mail heet
   dat *Telt niet*. Is de mode niet gemeld, dan wordt het wel oranje.
 - Een afwijking verandert niets vanzelf: de melding telt gewoon mee en het advies blijft staan. Eén afwijking zegt weinig; het
   station zond toch met vermogen. Wijken meerdere stations op dezelfde manier af, kijk dan of het advies klopt.
@@ -226,6 +226,7 @@ uit de database; je hoeft hem nooit bij te werken.
 | `[setprofielen status="bevestigd"]` | Alleen wat Zoek mijn set ook gebruikt (goedgekeurd en bevestigd) |
 | `[setprofielen toepassing="ft8"]` | De sets die via RigReady met FT8 getest zijn (`sstv` kan ook). Zonder toepassing: Packet |
 | `[setprofielen programma="rigready"]` | Voor de RigReady-pagina (vanaf v0.15.0): alles wat met RigReady getest is, en de sets die nog een tester zoeken |
+| `[setprofielen programma="rigready" taal="en"]` | Dezelfde lijst in het Engels, of met `taal="de"` in het Duits (vanaf v0.18.0) |
 | `[setprofielen tips="ja"]` | Met de menu-instellingen per set eronder (langere pagina) |
 
 Per profiel: de set, de aansluiting (CAT-snelheid en PTT, of DigiRig/geluidskaart), de computer (Windows, Linux,
@@ -243,7 +244,7 @@ Is alleen Packet getest, dan blijven FT8 / data en SSTV op *Tester gezocht* staa
 een set zelf getest zonder te delen, voeg dan onder *Profielen* een profiel toe met *Voor* op FT8 / data of SSTV. De naam van
 een programma komt uit de melding. Alleen bekende namen komen op de pagina; een nieuw programma staat er pas bij als het in
 `SETPROFIELEN_BEKENDE_DOELEN` (`includes/lijst.php`) staat. `status="bevestigd"` mag erbij, `toepassing` en `tips` doen hier
-niets.
+niets. `taal` werkt alleen bij deze lijst; de vertalingen staan in `SETPROFIELEN_LIJST_VERTALING` (`includes/lijst.php`).
 
 **Cache.** De pagina met de shortcode vraagt de browser en de server om hem niet te bewaren (vanaf v0.5.1), en bij elke
 wijziging leegt de plugin de cache van bekende cacheplugins (WP Super Cache, W3 Total Cache, WP Rocket, LiteSpeed,
