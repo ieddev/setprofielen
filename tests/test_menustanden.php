@@ -38,6 +38,8 @@ gelijk(['074 FM MIC SELECT: MIC, advies REAR (uit de handleiding)'], $af('EX070=
 gelijk(['070 DATA IN SELECT: MIC, advies REAR (uit de handleiding)'], $af('EX070=0, EX074=0', 1035, 'sstv', 'PKTUSB'), '070 telt in elke mode');
 gelijk('074 FM MIC SELECT: MIC, advies REAR, telt alleen bij FM (uit de handleiding)<br>077 FM PKT PORT SELECT: USB',
     setprofielen_menus_cel('EX074=0, EX077=1', $menus, $id(1035), 'sstv', 'PKTUSB'), 'dat staat er dan bij, niet oranje');
+gelijk([], $af('EX010414=1, EX010417=0, EX010415=50, EX010411=50', 1049, 'ft8', 'PKTUSB'), 'FT-710 volgens het advies');
+gelijk('RPTT SELECT: DAKY, advies OFF (uit de handleiding)', $af('EX010414=3, EX010417=3', 1049, 'ft8', 'PKTUSB')[0] ?? '', 'FT-710: RPTT SELECT wijkt af');
 gelijk([], $af('EX999=5', 1035, 'ft8'), 'een menu zonder advies wijkt niet af');
 gelijk([], setprofielen_menus_beoordeel('', $menus, 0, ''), 'geen menustanden');
 gelijk('<strong style="color:#996800">070 DATA IN SELECT: MIC, advies REAR (uit de handleiding)</strong><br>062 DATA MODE: OTHERS',
