@@ -51,6 +51,8 @@ function setprofielen_start_sets(): array
             "Hamlib 4.7 of nieuwer kent hem; een oudere Hamlib stuurt hem als FT-991 aan.\n" .
             "Zet het eigen APRS-baken van de set uit als AX25Chat het baken doet."],
         ['Yaesu', 'FT-710', 1049, '0800', 1, 0, [], ''],
+        ['Yaesu', 'FTDX101D', 1040, '0681', 1, 0, [], ''],
+        ['Yaesu', 'FTDX101MP', 1044, '0682', 1, 0, [], ''],
         ['Yaesu', 'FT-818', 1041, '', 0, 0, [], ''],
         ['Yaesu', 'FT-817', 1020, '', 0, 0, [], ''],
         ['Yaesu', 'FT-857', 1022, '', 0, 0, [], ''],
