@@ -202,10 +202,11 @@ function setprofielen_menu_waarde(array $check, int $waarde): string
 /**
  * De menustanden uit een melding ('EX062=1, EX070=0') naast het advies van nu, met dezelfde regels als RigReady (judge() in
  * common/rig_menus.py). $menus: van setprofielen_menus_alle(). SSTV bouwt net als in RigReady voort op FT8.
- * Geeft per menu [opdracht, naam, waarde, advies, wijkt_af, nagekeken]. Zonder vaste goede waarde (een geluidsniveau) of
- * zonder advies wijkt een menu nooit af.
+ * Geeft per menu [opdracht, naam, waarde, advies, wijkt_af, telt_niet, nagekeken]. Zonder vaste goede waarde (een
+ * geluidsniveau) of zonder advies wijkt een menu nooit af. Een menu met from_hz telt alleen bij FM: was de set volgens
+ * $mode (Hamlib-naam) niet in FM, dan staat een andere waarde bij telt_niet in plaats van bij wijkt_af.
  */
-function setprofielen_menus_beoordeel(string $gemeld, array $menus, int $set_id, string $toepassing): array
+function setprofielen_menus_beoordeel(string $gemeld, array $menus, int $set_id, string $toepassing, string $mode = ''): array
 {
     $checks = [];
     foreach ($toepassing === 'sstv' ? ['ft8', 'sstv'] : [$toepassing] as $t) {
@@ -231,17 +232,18 @@ function setprofielen_menus_beoordeel(string $gemeld, array $menus, int $set_id,
             $advies = implode(' of ', array_map(fn($g) => setprofielen_menu_waarde($c, (int) $g), $c['good']));
             $af = !in_array($waarde, $c['good'], true);
         }
+        $telt_niet = $af && !empty($c['from_hz']) && $mode !== '' && !str_contains($mode, 'FM');
         $uit[] = ['opdracht' => $opdracht, 'naam' => $c['name'] ?? $opdracht,
             'waarde' => $c ? setprofielen_menu_waarde($c, $waarde) : (string) $waarde,
-            'advies' => $advies, 'wijkt_af' => $af, 'nagekeken' => !empty($c['verified'])];
+            'advies' => $advies, 'wijkt_af' => $af && !$telt_niet, 'telt_niet' => $telt_niet, 'nagekeken' => !empty($c['verified'])];
     }
     return $uit;
 }
 
-/** '070 DATA IN SELECT: MIC, advies REAR (uit de handleiding)' voor een menu dat afwijkt. */
+/** '070 DATA IN SELECT: MIC, advies REAR (uit de handleiding)' voor een menu dat afwijkt, of '... REAR, telt alleen bij FM'. */
 function setprofielen_menu_afwijking(array $b): string
 {
-    return "{$b['naam']}: {$b['waarde']}, advies {$b['advies']}" . ($b['nagekeken'] ? '' : ' (uit de handleiding)');
+    return "{$b['naam']}: {$b['waarde']}, advies {$b['advies']}" . ($b['telt_niet'] ? ', telt alleen bij FM' : '') . ($b['nagekeken'] ? '' : ' (uit de handleiding)');
 }
 
 /**

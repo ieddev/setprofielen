@@ -1,6 +1,6 @@
 {
  "format": 1,
- "about": "First filling of the menus per application. Same shape as common/data in ieddev/rigready. FTX-1, FTDX3000 and FT-897(D) come from the manuals and were not checked with a real transceiver yet.",
+ "about": "First filling of the menus per application. Same shape as common/data in ieddev/rigready. FTX-1, FT-710, FTDX3000 and FT-897(D) come from the manuals and were not checked with a real transceiver yet.",
  "applications": {
   "ft8": [
    {
@@ -479,6 +479,79 @@
       }
      }
     ]
+   },
+   {
+    "hamlib_model": 1049,
+    "checks": [
+     {
+      "command": "EX010414",
+      "name": "MOD SOURCE",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "values": {
+       "0": "MIC",
+       "1": "USB",
+       "2": "REAR",
+       "3": "AUTO"
+      },
+      "good": [
+       1,
+       3
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Anders komt het geluid van de computer niet bij de set. AUTO is de standaard en mag ook.",
+       "en": "Otherwise the sound from the computer does not reach the transceiver. AUTO is the default and is fine too.",
+       "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an. AUTO ist der Standard und geht auch."
+      }
+     },
+     {
+      "command": "EX010417",
+      "name": "RPTT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "values": {
+       "0": "OFF",
+       "1": "RTS",
+       "2": "DTR",
+       "3": "DAKY"
+      },
+      "good": [
+       0
+      ],
+      "verified": false,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met RTS of DTR kan de set gaan zenden zodra een programma een COM-poort opent.",
+       "en": "{program} makes the transceiver transmit via CAT. With RTS or DTR it may start transmitting as soon as a program opens a COM port.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit RTS oder DTR kann es senden, sobald ein Programm einen COM-Port öffnet."
+      }
+     },
+     {
+      "command": "EX010415",
+      "name": "USB MOD GAIN",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "EX010411",
+      "name": "USB OUT LEVEL",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     }
+    ],
+    "note": {
+     "nl": "Gebruik je PRESET (de blauwe knop bij de modes, bedoeld voor FT8)? Die heeft eigen standen voor onder meer MOD SOURCE en RPTT SELECT. Houd PRESET even ingedrukt en kijk ze daar ook na: RPTT SELECT staat er af fabriek op RTS, en hoort op OFF als je programma via CAT zendt. Of RigReady de standen van PRESET ziet, is nog niet getest.",
+     "en": "Do you use PRESET (the blue button with the modes, meant for FT8)? It has its own settings for MOD SOURCE, RPTT SELECT and more. Touch and hold PRESET and check them there too: RPTT SELECT is on RTS from the factory, and should be OFF if your program transmits via CAT. Whether RigReady sees the settings of PRESET has not been tested yet.",
+     "de": "Benutzt du PRESET (die blaue Taste bei den Betriebsarten, gedacht für FT8)? Es hat eigene Einstellungen, unter anderem für MOD SOURCE und RPTT SELECT. Halte PRESET kurz gedrückt und prüfe sie auch dort: RPTT SELECT steht ab Werk auf RTS und gehört auf OFF, wenn dein Programm über CAT sendet. Ob RigReady die Einstellungen von PRESET sieht, ist noch nicht getestet."
+    }
    }
   ],
   "sstv": [
@@ -652,6 +725,78 @@
        "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
       },
       "from_hz": 28000000
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1049,
+    "checks": [
+     {
+      "command": "EX010313",
+      "name": "MOD SOURCE",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "MIC",
+       "1": "USB",
+       "2": "REAR",
+       "3": "AUTO"
+      },
+      "good": [
+       1,
+       3
+      ],
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "Anders komt het geluid van de computer niet bij de set. AUTO is de standaard en mag ook.",
+       "en": "Otherwise the sound from the computer does not reach the transceiver. AUTO is the default and is fine too.",
+       "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an. AUTO ist der Standard und geht auch."
+      }
+     },
+     {
+      "command": "EX010316",
+      "name": "RPTT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "OFF",
+       "1": "RTS",
+       "2": "DTR",
+       "3": "DAKY"
+      },
+      "good": [
+       0
+      ],
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met RTS of DTR kan de set gaan zenden zodra een programma een COM-poort opent.",
+       "en": "{program} makes the transceiver transmit via CAT. With RTS or DTR it may start transmitting as soon as a program opens a COM port.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit RTS oder DTR kann es senden, sobald ein Programm einen COM-Port öffnet."
+      }
+     },
+     {
+      "command": "EX010314",
+      "name": "USB MOD GAIN",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "EX010311",
+      "name": "USB OUT LEVEL",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
      }
     ]
    }

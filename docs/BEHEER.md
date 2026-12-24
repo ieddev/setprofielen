@@ -98,7 +98,8 @@ Aanleiding: een IC-705-profiel met *2- DisplayLink Audio* (10-12-2026).
   geef hem een merk en model, dan staat hij voortaan in de keuzelijst van de programma's.
 - Bij het bijwerken van de plugin komen nieuwe sets uit de startvulling erbij (v0.4.0: Baofeng UV-5R en Motorola
   GM-340, met hun DigiRig-profiel; v0.11.0: Yaesu FTM-200D met DigiRig-profiel, en FTM-300D, FTM-400D en FTM-500D
-  zonder profiel, nog niet getest). Wat je zelf hebt aangepast of verwijderd, blijft zoals het is. Staat er al een
+  zonder profiel, nog niet getest; v0.19.0: Yaesu FT-710, met de menu's voor FT8 / data en SSTV). Wat je zelf hebt aangepast of verwijderd, blijft zoals het is.
+  Heb je een set al zelf gemaakt uit een melding, zoals de FT-710, dan krijgt die set de menu's; er komt geen tweede bij. Staat er al een
   ingetypte set zonder merk met dezelfde naam (bijv. *— FTM-200D*), dan staat hij er daarna twee keer: gooi de
   ingetypte weg (meldingen bij die set tellen dan niet meer mee).
 
@@ -166,6 +167,9 @@ versleuteld nummer, zodat je ziet of twee meldingen van hetzelfde station komen.
   staat dan het advies op het tabblad *Menu's*, staat bovenaan in **oranje**, bijvoorbeeld *070 DATA IN SELECT: MIC, advies REAR*.
   *(uit de handleiding)* betekent dat het advies nog niet op een echte set is nagekeken.
 - Menu's zonder vaste goede waarde, zoals het geluidsniveau 073 van de FT-991A, worden nooit oranje.
+- Menu's met *Alleen vanaf MHz* tellen alleen bij FM. Zond de set niet in FM, dan staat er *telt alleen bij FM* achter en
+  wordt het menu niet oranje (vanaf v0.19.0). Bijvoorbeeld 074 FM MIC SELECT op MIC bij SSTV in USB-data. In de mail heet
+  dat *Telt niet*. Is de mode niet gemeld, dan wordt het wel oranje.
 - Een afwijking verandert niets vanzelf: de melding telt gewoon mee en het advies blijft staan. Eén afwijking zegt weinig; het
   station zond toch met vermogen. Wijken meerdere stations op dezelfde manier af, kijk dan of het advies klopt.
 - Er wordt vergeleken met het advies van nu. Pas je het aan, dan verandert ook wat er bij oude meldingen oranje is.

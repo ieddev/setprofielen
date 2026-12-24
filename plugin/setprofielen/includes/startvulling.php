@@ -50,6 +50,7 @@ function setprofielen_start_sets(): array
             "MODE DATA > MOD SOURCE: USB. USB MOD GAIN en USB OUT LEVEL: 50 als begin.\n" .
             "Hamlib 4.7 of nieuwer kent hem; een oudere Hamlib stuurt hem als FT-991 aan.\n" .
             "Zet het eigen APRS-baken van de set uit als AX25Chat het baken doet."],
+        ['Yaesu', 'FT-710', 1049, '0800', 1, 0, [], ''],
         ['Yaesu', 'FT-818', 1041, '', 0, 0, [], ''],
         ['Yaesu', 'FT-817', 1020, '', 0, 0, [], ''],
         ['Yaesu', 'FT-857', 1022, '', 0, 0, [], ''],
@@ -216,16 +217,22 @@ function setprofielen_startvulling(): void
     setprofielen_vul(setprofielen_start_sets());
 }
 
-/** Sets uit de startvulling die er nog niet zijn (zelfde merk en model) erbij zetten, met hun profielen. */
+/**
+ * Sets uit de startvulling die er nog niet zijn erbij zetten, met hun profielen. Een set is er al bij hetzelfde merk en model,
+ * of als een set met een merk hetzelfde Hamlib-model heeft (bijv. door de beheerder gemaakt uit een melding).
+ */
 function setprofielen_startvulling_aanvullen(): void
 {
     $db = setprofielen_db();
     $bestaand = [];
-    foreach ($db->get_results('SELECT merk, model FROM ' . setprofielen_tabel('sets'), ARRAY_A) ?: [] as $r) {
+    foreach ($db->get_results('SELECT merk, model, hamlib_model FROM ' . setprofielen_tabel('sets'), ARRAY_A) ?: [] as $r) {
         $bestaand[strtolower($r['merk'] . '|' . $r['model'])] = 1;
+        if ($r['merk'] !== '' && (int) $r['hamlib_model']) {
+            $bestaand['hamlib|' . (int) $r['hamlib_model']] = 1;
+        }
     }
     $nieuw = array_values(array_filter(setprofielen_start_sets(),
-        fn($x) => !isset($bestaand[strtolower($x[0] . '|' . $x[1])])));
+        fn($x) => !isset($bestaand[strtolower($x[0] . '|' . $x[1])]) && !isset($bestaand['hamlib|' . $x[2]])));
     if ($nieuw) {
         setprofielen_vul($nieuw);
     }

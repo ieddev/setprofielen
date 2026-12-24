@@ -577,7 +577,7 @@ function setprofielen_form_set(int $id): void
 function setprofielen_tab_meldingen(): void
 {
     $db = setprofielen_db();
-    $rijen = $db->get_results('SELECT m.*, p.set_id, p.toepassing FROM ' . setprofielen_tabel('meldingen') . ' m LEFT JOIN '
+    $rijen = $db->get_results('SELECT m.*, p.set_id, p.toepassing, p.cat_mode FROM ' . setprofielen_tabel('meldingen') . ' m LEFT JOIN '
         . setprofielen_tabel('profielen') . ' p ON p.id = m.profiel_id ORDER BY m.datum DESC, m.id DESC LIMIT 200', ARRAY_A) ?: [];
     $menus = setprofielen_menus_alle();
     $namen = setprofielen_setnamen();
@@ -597,20 +597,21 @@ function setprofielen_tab_meldingen(): void
             esc_html($namen[(int) $r['set_id']] ?? '?'), esc_html($r['uitkomst']), esc_html($r['programma'] . ' ' . $r['versie'] . ($r['doel'] !== '' ? ' (' . $r['doel'] . ')' : '')), esc_html($r['platform']),
             esc_html($r['hamlib']), esc_html($r['usb']), esc_html($r['yaesu_id']), esc_html(substr($r['installatie'], 0, 8)),
             ($r['firmware'] !== '' ? esc_html("firmware {$r['firmware']}") . '<br>' : '')
-                . setprofielen_menus_cel((string) $r['menus'], $menus, (int) $r['set_id'], (string) $r['toepassing']));
+                . setprofielen_menus_cel((string) $r['menus'], $menus, (int) $r['set_id'], (string) $r['toepassing'],
+                    (string) $r['cat_mode']));
     }
     echo '</tbody></table>';
 }
 
 /** De menustanden van een melding, één per regel; wat afwijkt van het advies staat bovenaan in oranje. */
-function setprofielen_menus_cel(string $gemeld, array $menus, int $set_id, string $toepassing): string
+function setprofielen_menus_cel(string $gemeld, array $menus, int $set_id, string $toepassing, string $mode = ''): string
 {
     $af = $rest = [];
-    foreach (setprofielen_menus_beoordeel($gemeld, $menus, $set_id, $toepassing) as $b) {
+    foreach (setprofielen_menus_beoordeel($gemeld, $menus, $set_id, $toepassing, $mode) as $b) {
         if ($b['wijkt_af']) {
             $af[] = '<strong style="color:#996800">' . esc_html(setprofielen_menu_afwijking($b)) . '</strong>';
         } else {
-            $rest[] = esc_html("{$b['naam']}: {$b['waarde']}");
+            $rest[] = esc_html($b['telt_niet'] ? setprofielen_menu_afwijking($b) : "{$b['naam']}: {$b['waarde']}");
         }
     }
     return implode('<br>', array_merge($af, $rest));
