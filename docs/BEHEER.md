@@ -98,8 +98,8 @@ Aanleiding: een IC-705-profiel met *2- DisplayLink Audio* (10-12-2026).
   geef hem een merk en model, dan staat hij voortaan in de keuzelijst van de programma's.
 - Bij het bijwerken van de plugin komen nieuwe sets uit de startvulling erbij (v0.4.0: Baofeng UV-5R en Motorola
   GM-340, met hun DigiRig-profiel; v0.11.0: Yaesu FTM-200D met DigiRig-profiel, en FTM-300D, FTM-400D en FTM-500D
-  zonder profiel, nog niet getest; v0.19.0: Yaesu FT-710, met de menu's voor FT8 / data en SSTV). Wat je zelf hebt aangepast of verwijderd, blijft zoals het is.
-  Heb je een set al zelf gemaakt uit een melding, zoals de FT-710, dan krijgt die set de menu's; er komt geen tweede bij. Staat er al een
+  zonder profiel, nog niet getest; v0.19.0: Yaesu FT-710, en v0.20.0: Yaesu FTDX101D en FTDX101MP, met de menu's voor FT8 / data en SSTV). Wat je zelf hebt aangepast of verwijderd, blijft zoals het is.
+  Heb je een set al zelf gemaakt uit een melding, zoals de FT-710 of de FTDX101MP (Hamlib-model 1044), en hem een merk gegeven, dan krijgt die set de menu's; er komt geen tweede bij. Staat er al een
   ingetypte set zonder merk met dezelfde naam (bijv. *— FTM-200D*), dan staat hij er daarna twee keer: gooi de
   ingetypte weg (meldingen bij die set tellen dan niet meer mee).
 

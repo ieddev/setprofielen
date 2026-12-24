@@ -1,6 +1,6 @@
 {
  "format": 1,
- "about": "First filling of the menus per application. Same shape as common/data in ieddev/rigready. FTX-1, FT-710, FTDX3000 and FT-897(D) come from the manuals and were not checked with a real transceiver yet.",
+ "about": "First filling of the menus per application. Same shape as common/data in ieddev/rigready. FTX-1, FT-710, FTDX101D/MP, FTDX3000 and FT-897(D) come from the manuals and were not checked with a real transceiver yet.",
  "applications": {
   "ft8": [
    {
@@ -552,6 +552,216 @@
      "en": "Do you use PRESET (the blue button with the modes, meant for FT8)? It has its own settings for MOD SOURCE, RPTT SELECT and more. Touch and hold PRESET and check them there too: RPTT SELECT is on RTS from the factory, and should be OFF if your program transmits via CAT. Whether RigReady sees the settings of PRESET has not been tested yet.",
      "de": "Benutzt du PRESET (die blaue Taste bei den Betriebsarten, gedacht für FT8)? Es hat eigene Einstellungen, unter anderem für MOD SOURCE und RPTT SELECT. Halte PRESET kurz gedrückt und prüfe sie auch dort: RPTT SELECT steht ab Werk auf RTS und gehört auf OFF, wenn dein Programm über CAT sendet. Ob RigReady die Einstellungen von PRESET sieht, ist noch nicht getestet."
     }
+   },
+   {
+    "hamlib_model": 1040,
+    "checks": [
+     {
+      "command": "EX010413",
+      "name": "DATA MOD SOURCE",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "values": {
+       "0": "MIC",
+       "1": "REAR"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "De computer zit op de achterkant van de set (REAR). Met MIC gaat het geluid van de computer niet de lucht in.",
+       "en": "The computer is connected at the rear of the transceiver (REAR). With MIC the sound from the computer is not transmitted.",
+       "de": "Der Computer hängt an der Rückseite des Funkgeräts (REAR). Mit MIC wird der Ton vom Computer nicht gesendet."
+      }
+     },
+     {
+      "command": "EX010414",
+      "name": "REAR SELECT",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "values": {
+       "0": "DATA",
+       "1": "USB"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Af fabriek staat dit op DATA: de ronde RTTY/DATA-aansluiting. Het geluid van de computer komt over de USB-kabel.",
+       "en": "From the factory this is DATA: the round RTTY/DATA connector. The sound from the computer comes over the USB cable.",
+       "de": "Ab Werk steht das auf DATA: die runde Buchse RTTY/DATA. Der Ton vom Computer kommt über das USB-Kabel."
+      }
+     },
+     {
+      "command": "EX010416",
+      "name": "RPTT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "values": {
+       "0": "DAKY",
+       "1": "RTS",
+       "2": "DTR"
+      },
+      "good": [
+       0
+      ],
+      "verified": false,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met RTS of DTR kan de set gaan zenden zodra een programma een COM-poort opent. Een stand OFF is er niet; DAKY is de fabrieksstand.",
+       "en": "{program} makes the transceiver transmit via CAT. With RTS or DTR it may start transmitting as soon as a program opens a COM port. There is no OFF; DAKY is the factory setting.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit RTS oder DTR kann es senden, sobald ein Programm einen COM-Port öffnet. OFF gibt es nicht; DAKY ist die Werkseinstellung."
+      }
+     },
+     {
+      "command": "EX010410",
+      "name": "DATA OUT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "values": {
+       "0": "MAIN",
+       "1": "SUB"
+      },
+      "good": [
+       0
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Deze set heeft twee ontvangers. {program} werkt met de hoofdontvanger; met SUB hoort de computer de andere.",
+       "en": "This transceiver has two receivers. {program} works with the main one; with SUB the computer hears the other.",
+       "de": "Dieses Funkgerät hat zwei Empfänger. {program} arbeitet mit dem Hauptempfänger; mit SUB hört der Computer den anderen."
+      }
+     },
+     {
+      "command": "EX010415",
+      "name": "RPORT GAIN",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "EX010411",
+      "name": "DATA OUT LEVEL",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     }
+    ],
+    "note": {
+     "nl": "PRESET, bij de modes, is bedoeld voor FT8, maar zet de set volgens andere amateurs op USB in plaats van DATA-U. RigReady gaat uit van DATA-U: gebruik PRESET dan niet.",
+     "en": "PRESET, with the modes, is meant for FT8, but according to other amateurs it puts the transceiver in USB instead of DATA-U. RigReady assumes DATA-U: then do not use PRESET.",
+     "de": "PRESET, bei den Betriebsarten, ist für FT8 gedacht, stellt das Funkgerät laut anderen Funkamateuren aber auf USB statt DATA-U. RigReady geht von DATA-U aus: Benutze PRESET dann nicht."
+    }
+   },
+   {
+    "hamlib_model": 1044,
+    "checks": [
+     {
+      "command": "EX010413",
+      "name": "DATA MOD SOURCE",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "values": {
+       "0": "MIC",
+       "1": "REAR"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "De computer zit op de achterkant van de set (REAR). Met MIC gaat het geluid van de computer niet de lucht in.",
+       "en": "The computer is connected at the rear of the transceiver (REAR). With MIC the sound from the computer is not transmitted.",
+       "de": "Der Computer hängt an der Rückseite des Funkgeräts (REAR). Mit MIC wird der Ton vom Computer nicht gesendet."
+      }
+     },
+     {
+      "command": "EX010414",
+      "name": "REAR SELECT",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "values": {
+       "0": "DATA",
+       "1": "USB"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Af fabriek staat dit op DATA: de ronde RTTY/DATA-aansluiting. Het geluid van de computer komt over de USB-kabel.",
+       "en": "From the factory this is DATA: the round RTTY/DATA connector. The sound from the computer comes over the USB cable.",
+       "de": "Ab Werk steht das auf DATA: die runde Buchse RTTY/DATA. Der Ton vom Computer kommt über das USB-Kabel."
+      }
+     },
+     {
+      "command": "EX010416",
+      "name": "RPTT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "values": {
+       "0": "DAKY",
+       "1": "RTS",
+       "2": "DTR"
+      },
+      "good": [
+       0
+      ],
+      "verified": false,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met RTS of DTR kan de set gaan zenden zodra een programma een COM-poort opent. Een stand OFF is er niet; DAKY is de fabrieksstand.",
+       "en": "{program} makes the transceiver transmit via CAT. With RTS or DTR it may start transmitting as soon as a program opens a COM port. There is no OFF; DAKY is the factory setting.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit RTS oder DTR kann es senden, sobald ein Programm einen COM-Port öffnet. OFF gibt es nicht; DAKY ist die Werkseinstellung."
+      }
+     },
+     {
+      "command": "EX010410",
+      "name": "DATA OUT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "values": {
+       "0": "MAIN",
+       "1": "SUB"
+      },
+      "good": [
+       0
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Deze set heeft twee ontvangers. {program} werkt met de hoofdontvanger; met SUB hoort de computer de andere.",
+       "en": "This transceiver has two receivers. {program} works with the main one; with SUB the computer hears the other.",
+       "de": "Dieses Funkgerät hat zwei Empfänger. {program} arbeitet mit dem Hauptempfänger; mit SUB hört der Computer den anderen."
+      }
+     },
+     {
+      "command": "EX010415",
+      "name": "RPORT GAIN",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "EX010411",
+      "name": "DATA OUT LEVEL",
+      "path": "FUNC > RADIO SETTING > MODE PSK/DATA",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     }
+    ],
+    "note": {
+     "nl": "PRESET, bij de modes, is bedoeld voor FT8, maar zet de set volgens andere amateurs op USB in plaats van DATA-U. RigReady gaat uit van DATA-U: gebruik PRESET dan niet.",
+     "en": "PRESET, with the modes, is meant for FT8, but according to other amateurs it puts the transceiver in USB instead of DATA-U. RigReady assumes DATA-U: then do not use PRESET.",
+     "de": "PRESET, bei den Betriebsarten, ist für FT8 gedacht, stellt das Funkgerät laut anderen Funkamateuren aber auf USB statt DATA-U. RigReady geht von DATA-U aus: Benutze PRESET dann nicht."
+    }
    }
   ],
   "sstv": [
@@ -789,6 +999,218 @@
      {
       "command": "EX010311",
       "name": "USB OUT LEVEL",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1040,
+    "checks": [
+     {
+      "command": "EX010310",
+      "name": "FM MOD SOURCE",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "MIC",
+       "1": "REAR"
+      },
+      "good": [
+       1
+      ],
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "De computer zit op de achterkant van de set (REAR). Met MIC gaat het geluid van de computer niet de lucht in.",
+       "en": "The computer is connected at the rear of the transceiver (REAR). With MIC the sound from the computer is not transmitted.",
+       "de": "Der Computer hängt an der Rückseite des Funkgeräts (REAR). Mit MIC wird der Ton vom Computer nicht gesendet."
+      }
+     },
+     {
+      "command": "EX010312",
+      "name": "REAR SELECT",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "DATA",
+       "1": "USB"
+      },
+      "good": [
+       1
+      ],
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "Af fabriek staat dit op DATA: de ronde RTTY/DATA-aansluiting. Het geluid van de computer komt over de USB-kabel.",
+       "en": "From the factory this is DATA: the round RTTY/DATA connector. The sound from the computer comes over the USB cable.",
+       "de": "Ab Werk steht das auf DATA: die runde Buchse RTTY/DATA. Der Ton vom Computer kommt über das USB-Kabel."
+      }
+     },
+     {
+      "command": "EX010314",
+      "name": "RPTT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "DAKY",
+       "1": "RTS",
+       "2": "DTR"
+      },
+      "good": [
+       0
+      ],
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met RTS of DTR kan de set gaan zenden zodra een programma een COM-poort opent. Een stand OFF is er niet; DAKY is de fabrieksstand.",
+       "en": "{program} makes the transceiver transmit via CAT. With RTS or DTR it may start transmitting as soon as a program opens a COM port. There is no OFF; DAKY is the factory setting.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit RTS oder DTR kann es senden, sobald ein Programm einen COM-Port öffnet. OFF gibt es nicht; DAKY ist die Werkseinstellung."
+      }
+     },
+     {
+      "command": "EX010308",
+      "name": "FM OUT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "MAIN",
+       "1": "SUB"
+      },
+      "good": [
+       0
+      ],
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "Deze set heeft twee ontvangers. {program} werkt met de hoofdontvanger; met SUB hoort de computer de andere.",
+       "en": "This transceiver has two receivers. {program} works with the main one; with SUB the computer hears the other.",
+       "de": "Dieses Funkgerät hat zwei Empfänger. {program} arbeitet mit dem Hauptempfänger; mit SUB hört der Computer den anderen."
+      }
+     },
+     {
+      "command": "EX010313",
+      "name": "RPORT GAIN",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "EX010309",
+      "name": "FM OUT LEVEL",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1044,
+    "checks": [
+     {
+      "command": "EX010310",
+      "name": "FM MOD SOURCE",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "MIC",
+       "1": "REAR"
+      },
+      "good": [
+       1
+      ],
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "De computer zit op de achterkant van de set (REAR). Met MIC gaat het geluid van de computer niet de lucht in.",
+       "en": "The computer is connected at the rear of the transceiver (REAR). With MIC the sound from the computer is not transmitted.",
+       "de": "Der Computer hängt an der Rückseite des Funkgeräts (REAR). Mit MIC wird der Ton vom Computer nicht gesendet."
+      }
+     },
+     {
+      "command": "EX010312",
+      "name": "REAR SELECT",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "DATA",
+       "1": "USB"
+      },
+      "good": [
+       1
+      ],
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "Af fabriek staat dit op DATA: de ronde RTTY/DATA-aansluiting. Het geluid van de computer komt over de USB-kabel.",
+       "en": "From the factory this is DATA: the round RTTY/DATA connector. The sound from the computer comes over the USB cable.",
+       "de": "Ab Werk steht das auf DATA: die runde Buchse RTTY/DATA. Der Ton vom Computer kommt über das USB-Kabel."
+      }
+     },
+     {
+      "command": "EX010314",
+      "name": "RPTT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "DAKY",
+       "1": "RTS",
+       "2": "DTR"
+      },
+      "good": [
+       0
+      ],
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met RTS of DTR kan de set gaan zenden zodra een programma een COM-poort opent. Een stand OFF is er niet; DAKY is de fabrieksstand.",
+       "en": "{program} makes the transceiver transmit via CAT. With RTS or DTR it may start transmitting as soon as a program opens a COM port. There is no OFF; DAKY is the factory setting.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit RTS oder DTR kann es senden, sobald ein Programm einen COM-Port öffnet. OFF gibt es nicht; DAKY ist die Werkseinstellung."
+      }
+     },
+     {
+      "command": "EX010308",
+      "name": "FM OUT SELECT",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "values": {
+       "0": "MAIN",
+       "1": "SUB"
+      },
+      "good": [
+       0
+      ],
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "Deze set heeft twee ontvangers. {program} werkt met de hoofdontvanger; met SUB hoort de computer de andere.",
+       "en": "This transceiver has two receivers. {program} works with the main one; with SUB the computer hears the other.",
+       "de": "Dieses Funkgerät hat zwei Empfänger. {program} arbeitet mit dem Hauptempfänger; mit SUB hört der Computer den anderen."
+      }
+     },
+     {
+      "command": "EX010313",
+      "name": "RPORT GAIN",
+      "path": "FUNC > RADIO SETTING > MODE FM",
+      "from_hz": 28000000,
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "EX010309",
+      "name": "FM OUT LEVEL",
       "path": "FUNC > RADIO SETTING > MODE FM",
       "from_hz": 28000000,
       "verified": false,
