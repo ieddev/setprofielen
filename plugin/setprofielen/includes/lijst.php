@@ -43,6 +43,11 @@ const SETPROFIELEN_LIJST_VERTALING = [
         'door één station gemeld.' => 'reported by one station.',
         "RigReady kent de menu's van deze set, maar er is nog geen melding dat het werkt." =>
             'RigReady knows the menus of this transceiver, but nobody has reported yet that it works.',
+        'Bedankt voor de test!' => 'Thank you for testing!',
+        'Heb jij deze set? Test nog eens met de nieuwste versie' => 'Do you have this transceiver? Test again with the latest version',
+        'Test nog eens' => 'Test again',
+        'het werkt, maar de menustanden zijn nog niet gemeld. De nieuwste RigReady leest ze uit. Klik na de test op Delen, dan weten we of ze kloppen.' =>
+            'it works, but the menu settings have not been reported yet. The latest RigReady reads them. Click Share after the test, so we know whether they are right.',
     ],
     'de' => [
         'Alle' => 'Alle', 'USB-geluidskaart' => 'USB-Soundkarte', 'PTT-kabel' => 'PTT-Kabel', 'Zonder CAT' => 'Ohne CAT',
@@ -59,8 +64,16 @@ const SETPROFIELEN_LIJST_VERTALING = [
         'door één station gemeld.' => 'von einer Station gemeldet.',
         "RigReady kent de menu's van deze set, maar er is nog geen melding dat het werkt." =>
             'RigReady kennt die Menüs dieses Funkgeräts, aber es hat noch niemand gemeldet, dass es funktioniert.',
+        'Bedankt voor de test!' => 'Danke für den Test!',
+        'Heb jij deze set? Test nog eens met de nieuwste versie' => 'Hast du dieses Funkgerät? Teste noch einmal mit der neuesten Version',
+        'Test nog eens' => 'Noch einmal testen',
+        'het werkt, maar de menustanden zijn nog niet gemeld. De nieuwste RigReady leest ze uit. Klik na de test op Delen, dan weten we of ze kloppen.' =>
+            'es funktioniert, aber die Menüeinstellungen wurden noch nicht gemeldet. Das neueste RigReady liest sie aus. Klicke nach dem Test auf Teilen, dann wissen wir, ob sie stimmen.',
     ],
 ];
+
+/** Het kopje Downloaden op de RigReady-pagina, per taal: daar gaat de link 'Test nog eens' heen. */
+const SETPROFIELEN_LIJST_DOWNLOAD = ['nl' => '#downloaden', 'en' => '#download', 'de' => '#herunterladen'];
 
 /** De tekst in de gevraagde taal; Nederlands, of als er geen vertaling is, blijft hij zoals hij is. */
 function setprofielen_lijst_t(string $tekst, string $taal): string
@@ -148,6 +161,7 @@ const SETPROFIELEN_LIJST_STIJL = '<style>
 .setprofielen-lijst .sp-nieuw{background:#eef0f2;color:#4a5560}
 .setprofielen-lijst .sp-gezocht{background:#fff1dc;color:#8a5300}
 .setprofielen-lijst .sp-tips{font-size:13px;color:#4a5560;margin:4px 0 0;padding-left:18px}
+.setprofielen-lijst .sp-nogeens{display:block;margin-top:4px;font-size:13px;color:#4a5560}
 .setprofielen-lijst .sp-klein{font-size:13px;color:#4a5560}
 .setprofielen-lijst .sp-controle{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:10px;font-size:13px;background:#fff1dc;color:#8a5300;white-space:nowrap}
 @media (max-width:640px){.setprofielen-lijst thead{display:none}.setprofielen-lijst td{display:block;border:0;padding:2px 10px}
@@ -155,7 +169,38 @@ const SETPROFIELEN_LIJST_STIJL = '<style>
 </style>';
 
 /**
- * De gegevens voor programma="rigready": ['getest' => [set => profielen], 'gezocht' => [set => toepassingen]].
+ * Van welke profielen de menustanden nog niet door een echte set bevestigd zijn: [profiel-id, ...]. Dat zijn profielen waarvan een
+ * station meldde dat ze werken, van een set waarvan RigReady menu's kan uitlezen, terwijl geen enkele melding voor die set en
+ * toepassing zo'n menustand bevat. Zijn alle menu's al nagekeken (verified), dan hoeft het niet.
+ */
+function setprofielen_menus_onbevestigd(array $profielen, array $menus): array
+{
+    $db = setprofielen_db();
+    $gemeld = [];
+    foreach ($db->get_results('SELECT p.set_id, p.toepassing, m.menus FROM ' . setprofielen_tabel('meldingen') . ' m JOIN ' .
+        setprofielen_tabel('profielen') . " p ON p.id = m.profiel_id WHERE m.uitkomst = 'werkt' AND m.menus <> ''", ARRAY_A) ?: [] as $m) {
+        $gemeld[$m['set_id'] . $m['toepassing']][] = $m['menus'];
+    }
+    $uit = [];
+    foreach ($profielen as $p) {
+        $t = $p['toepassing'];
+        $van_set = $menus[(int) $p['set_id']] ?? [];
+        $checks = array_filter(array_merge($van_set[$t]['checks'] ?? [], $t === 'sstv' ? $van_set['ft8']['checks'] ?? [] : []),
+            fn($c) => !empty($c['command']));
+        if ($t === 'packet' || !(int) $p['werkt'] || !array_filter($checks, fn($c) => empty($c['verified']))) {
+            continue;
+        }
+        preg_match_all('/([0-9A-Z]+)=/', implode(', ', $gemeld[$p['set_id'] . $t] ?? []), $m);
+        if (!array_intersect($m[1], array_column($checks, 'command'))) {
+            $uit[] = (int) $p['id'];
+        }
+    }
+    return $uit;
+}
+
+/**
+ * De gegevens voor programma="rigready": ['getest' => [set => profielen], 'gezocht' => [set => toepassingen],
+ * 'nog_eens' => [profiel-id, ...]] (hoogstens één profiel per set, zie setprofielen_menus_onbevestigd).
  * FT8 / data en SSTV komen altijd van RigReady. Packet meldt AX25Chat zelf (de API weigert dat van RigReady): dat telt mee
  * bij sets waarvan RigReady de menu's voor packet kent.
  * Een vooraf ingevuld profiel zonder melding telt pas mee als het goedgekeurd is.
@@ -188,7 +233,8 @@ function setprofielen_rigready_gegevens(array $statussen): array
             $gezocht[$naam] = $voor;
         }
     }
-    return ['getest' => $getest, 'gezocht' => $gezocht];
+    $nog_eens = array_filter(array_map(fn($profielen) => setprofielen_menus_onbevestigd($profielen, $menus)[0] ?? 0, $getest));
+    return ['getest' => $getest, 'gezocht' => $gezocht, 'nog_eens' => array_values($nog_eens)];
 }
 
 /** 'FT8 / data met JTDX, WSJT-X'; alleen bekende programmanamen. */
@@ -207,7 +253,7 @@ function setprofielen_lijst_rigready(array $statussen, string $taal = 'nl'): str
 {
     $t = fn(string $tekst): string => esc_html(setprofielen_lijst_t($tekst, $taal));
     try {
-        ['getest' => $getest, 'gezocht' => $gezocht] = setprofielen_rigready_gegevens($statussen);
+        ['getest' => $getest, 'gezocht' => $gezocht, 'nog_eens' => $nog_eens] = setprofielen_rigready_gegevens($statussen);
         $doelen = setprofielen_doelen();
     } catch (Throwable $e) {
         return '<p>' . $t('De lijst met sets is nu niet beschikbaar.') . '</p>';
@@ -218,13 +264,17 @@ function setprofielen_lijst_rigready(array $statussen, string $taal = 'nl'): str
     $koppen = array_map(fn($k) => '<th>' . $t($k) . '</th>', ['Set', 'Voor', 'Computer', 'Aansluiting', 'Status']);
     $uit = '<div class="setprofielen-lijst">' . SETPROFIELEN_LIJST_STIJL .
         '<table><thead><tr>' . implode('', $koppen) . '</tr></thead><tbody>';
+    $vraag = '<span class="sp-nogeens">' . $t('Bedankt voor de test!') . ' <a href="' .
+        esc_attr(SETPROFIELEN_LIJST_DOWNLOAD[$taal] ?? SETPROFIELEN_LIJST_DOWNLOAD['nl']) . '">' .
+        $t('Heb jij deze set? Test nog eens met de nieuwste versie') . '</a></span>';
     foreach ($getest as $naam => $profielen) {
         foreach ($profielen as $i => $p) {
             $uit .= '<tr><td>' . ($i ? '' : '<b>' . esc_html($naam) . '</b>') . '</td><td>' .
                 esc_html(setprofielen_lijst_doel($p, $doelen, $taal)) . '</td><td>' .
                 $t(SETPROFIELEN_PLATFORM_NAAM[$p['platform']] ?? $p['platform']) . '</td><td>' .
                 esc_html(setprofielen_lijst_aansluiting($p, $taal)) . '</td><td>' .
-                setprofielen_lijst_status($p['status'], 'RigReady', $taal) . '</td></tr>';
+                setprofielen_lijst_status($p['status'], 'RigReady', $taal) .
+                (in_array((int) $p['id'], $nog_eens, true) ? $vraag : '') . '</td></tr>';
         }
     }
     foreach ($gezocht as $naam => $voor) {
@@ -234,8 +284,9 @@ function setprofielen_lijst_rigready(array $statussen, string $taal = 'nl'): str
     }
     $uitleg = [];
     foreach (['Goedgekeurd' => 'nagekeken door de beheerder.', 'Bevestigd' => 'door minstens twee stations gemeld.',
-        'Getest' => 'door één station gemeld.',
-        'Tester gezocht' => "RigReady kent de menu's van deze set, maar er is nog geen melding dat het werkt."] as $status => $wat) {
+        'Getest' => 'door één station gemeld.']
+        + ($nog_eens ? ['Test nog eens' => 'het werkt, maar de menustanden zijn nog niet gemeld. De nieuwste RigReady leest ze uit. Klik na de test op Delen, dan weten we of ze kloppen.'] : [])
+        + ['Tester gezocht' => "RigReady kent de menu's van deze set, maar er is nog geen melding dat het werkt."] as $status => $wat) {
         $uitleg[] = '<b>' . $t($status) . '</b>: ' . $t($wat);
     }
     return $uit . '</tbody></table><p class="sp-klein">' . implode(' ', $uitleg) . '</p></div>';
