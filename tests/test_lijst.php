@@ -89,6 +89,26 @@ klopt($rr['Yaesu FTM-200D'][0] === 'Packet met AX25Chat|Alle|DigiRig · PTT via 
 profiel(3085, 'packet', 'windows', 'goedgekeurd', [['AX25Chat', '']]);
 klopt(!isset(rijen(do_shortcode('[setprofielen programma="rigready"]'))['Icom IC-705']), "packet zonder menu's in RigReady niet");
 
+// Test nog eens: zolang geen melding menustanden heeft
+$vraag = 'Test nog eens met de nieuwste versie';
+$cel = fn(string $set, int $rij = 0): string => rijen(do_shortcode('[setprofielen programma="rigready"]'))[$set][$rij] ?? '';
+klopt(!str_contains($cel('Yaesu FT-710'), $vraag), 'alleen gezocht: geen test nog eens');
+profiel(1049, 'ft8', 'windows', 'nieuw', [['RigReady', 'JTDX']]);
+$ft710 = end($ids);
+profiel(1049, 'ft8', 'linux', 'nieuw', [['RigReady', 'WSJT-X']]);
+klopt(str_contains($cel('Yaesu FT-710'), $vraag) && !str_contains($cel('Yaesu FT-710', 1), $vraag), 'FT-710 zonder menustanden: één keer test nog eens');
+klopt(!str_contains($cel('Yaesu FTX-1'), $vraag), 'packet van AX25Chat vraagt niets');
+klopt(!str_contains(implode($rr['Yaesu FT-897D']), $vraag), "niet uit te lezen menu's: geen vraag");
+foreach (['nl' => '#downloaden', 'en' => '#download', 'de' => '#herunterladen'] as $taal => $anker) {
+    $html = do_shortcode("[setprofielen programma=\"rigready\" taal=\"$taal\"]");
+    klopt(str_contains($html, "<a href=\"$anker\">") && ($taal === 'nl' || !str_contains($html, 'nog eens')), "taal=\"$taal\": link naar downloaden");
+}
+$db->update($tm, ['menus' => 'EX999999=1'], ['profiel_id' => $ft710]);
+klopt(str_contains($cel('Yaesu FT-710'), $vraag), 'een onbekend menu telt niet');
+$db->update($tm, ['menus' => 'EX010414=1, EX010417=0'], ['profiel_id' => $ft710]);
+$html = do_shortcode('[setprofielen programma="rigready"]');
+klopt(!str_contains(implode(rijen($html)['Yaesu FT-710']), $vraag), 'melding met menustanden: de vraag is weg, ook bij Linux');
+
 foreach ($ids as $id) {
     $db->delete($tp, ['id' => $id]);
     $db->delete($tm, ['profiel_id' => $id]);

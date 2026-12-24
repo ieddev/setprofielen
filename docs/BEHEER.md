@@ -247,6 +247,13 @@ een programma komt uit de melding. Alleen bekende namen komen op de pagina; een 
 `SETPROFIELEN_BEKENDE_DOELEN` (`includes/lijst.php`) staat. `status="bevestigd"` mag erbij, `toepassing` en `tips` doen hier
 niets. `taal` werkt alleen bij deze lijst; de vertalingen staan in `SETPROFIELEN_LIJST_VERTALING` (`includes/lijst.php`).
 
+**Test nog eens** (vanaf v0.21.0). Is een set met FT8 / data of SSTV getest, maar bevat geen enkele melding menustanden, dan staat
+onder de status *Bedankt voor de test! Heb jij deze set? Test nog eens met de nieuwste versie*. Dat gebeurt als de tester een versie
+had die de menu's van die set nog niet uitlas, of als die stap 4 oversloeg. De regel staat hoogstens één keer per set en verdwijnt vanzelf zodra er
+een melding met menustanden is. Hij komt niet bij sets waarvan de computer de menu's niet kan uitlezen (zoals de FT-897), en ook
+niet als op het tabblad *Menu's* alles al op nagekeken staat. De link gaat naar het kopje Downloaden op dezelfde pagina
+(`#downloaden`, `#download` of `#herunterladen`). Heet dat kopje anders, pas dan `SETPROFIELEN_LIJST_DOWNLOAD` in `includes/lijst.php` aan.
+
 **Cache.** De pagina met de shortcode vraagt de browser en de server om hem niet te bewaren (vanaf v0.5.1), en bij elke
 wijziging leegt de plugin de cache van bekende cacheplugins (WP Super Cache, W3 Total Cache, WP Rocket, LiteSpeed,
 Breeze). Zie je toch een oude stand, kijk dan of er in Plesk *nginx caching* aan staat (Websites & Domains →
