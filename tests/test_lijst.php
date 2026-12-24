@@ -99,6 +99,8 @@ profiel(1049, 'ft8', 'linux', 'nieuw', [['RigReady', 'WSJT-X']]);
 klopt(str_contains($cel('Yaesu FT-710'), $vraag) && !str_contains($cel('Yaesu FT-710', 1), $vraag), 'FT-710 zonder menustanden: één keer test nog eens');
 klopt(!str_contains($cel('Yaesu FTX-1'), $vraag), 'packet van AX25Chat vraagt niets');
 klopt(!str_contains(implode($rr['Yaesu FT-897D']), $vraag), "niet uit te lezen menu's: geen vraag");
+profiel(1041, 'ft8', 'windows', 'nieuw', [['RigReady', 'WSJT-X']]);
+klopt($cel('Yaesu FT-818') !== '' && !str_contains($cel('Yaesu FT-818'), $vraag), 'FT-818 getest: geen vraag');
 foreach (['nl' => '#downloaden', 'en' => '#download', 'de' => '#herunterladen'] as $taal => $anker) {
     $html = do_shortcode("[setprofielen programma=\"rigready\" taal=\"$taal\"]");
     klopt(str_contains($html, "<a href=\"$anker\">") && ($taal === 'nl' || !str_contains($html, 'nog eens')), "taal=\"$taal\": link naar downloaden");

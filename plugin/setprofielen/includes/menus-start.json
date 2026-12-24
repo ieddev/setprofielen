@@ -1,6 +1,6 @@
 {
  "format": 1,
- "about": "First filling of the menus per application. Same shape as common/data in ieddev/rigready. FTX-1, FT-710, FTDX101D/MP, FTDX3000 and FT-897(D) come from the manuals and were not checked with a real transceiver yet.",
+ "about": "First filling of the menus per application. Same shape as common/data in ieddev/rigready. FTX-1, FT-710, FTDX101D/MP, FTDX3000, FT-817 and FT-897(D) come from the manuals and were not checked with a real transceiver yet.",
  "applications": {
   "ft8": [
    {
@@ -762,6 +762,96 @@
      "en": "PRESET, with the modes, is meant for FT8, but according to other amateurs it puts the transceiver in USB instead of DATA-U. RigReady assumes DATA-U: then do not use PRESET.",
      "de": "PRESET, bei den Betriebsarten, ist für FT8 gedacht, stellt das Funkgerät laut anderen Funkamateuren aber auf USB statt DATA-U. RigReady geht von DATA-U aus: Benutze PRESET dann nicht."
     }
+   },
+   {
+    "hamlib_model": 1041,
+    "checks": [
+     {
+      "name": "26 DIG MODE",
+      "wanted": "USER-U",
+      "verified": true,
+      "why": {
+       "nl": "Anders werkt DIG als RTTY; zo komt hij uit de fabriek. Alleen voor SSTV onder 10 MHz kies je USER-L.",
+       "en": "Otherwise DIG works as RTTY; that is how it leaves the factory. Only for SSTV below 10 MHz choose USER-L.",
+       "de": "Sonst arbeitet DIG als RTTY; so kommt es aus dem Werk. Nur für SSTV unter 10 MHz wählst du USER-L."
+      }
+     },
+     {
+      "name": "25 DIG MIC",
+      "wanted": "50",
+      "verified": true,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "name": "24 DIG DISP",
+      "wanted": "0 Hz",
+      "verified": true,
+      "why": {
+       "nl": "Anders staat er een andere frequentie op de set dan in {program}.",
+       "en": "Otherwise the transceiver shows another frequency than {program}.",
+       "de": "Sonst zeigt das Funkgerät eine andere Frequenz als {program}."
+      }
+     },
+     {
+      "name": "27 DIG SHIFT",
+      "wanted": "0 Hz",
+      "verified": true,
+      "why": {
+       "nl": "Anders zend en ontvang je naast de frequentie.",
+       "en": "Otherwise you transmit and receive beside the frequency.",
+       "de": "Sonst sendest und empfängst du neben der Frequenz."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1020,
+    "checks": [
+     {
+      "name": "26 DIG MODE",
+      "wanted": "USER-U",
+      "verified": false,
+      "why": {
+       "nl": "Anders werkt DIG als RTTY; zo komt hij uit de fabriek. Alleen voor SSTV onder 10 MHz kies je USER-L.",
+       "en": "Otherwise DIG works as RTTY; that is how it leaves the factory. Only for SSTV below 10 MHz choose USER-L.",
+       "de": "Sonst arbeitet DIG als RTTY; so kommt es aus dem Werk. Nur für SSTV unter 10 MHz wählst du USER-L."
+      }
+     },
+     {
+      "name": "25 DIG MIC",
+      "wanted": "50",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "name": "24 DIG DISP",
+      "wanted": "0 Hz",
+      "verified": false,
+      "why": {
+       "nl": "Anders staat er een andere frequentie op de set dan in {program}.",
+       "en": "Otherwise the transceiver shows another frequency than {program}.",
+       "de": "Sonst zeigt das Funkgerät eine andere Frequenz als {program}."
+      }
+     },
+     {
+      "name": "27 DIG SHIFT",
+      "wanted": "0 Hz",
+      "verified": false,
+      "why": {
+       "nl": "Anders zend en ontvang je naast de frequentie.",
+       "en": "Otherwise you transmit and receive beside the frequency.",
+       "de": "Sonst sendest und empfängst du neben der Frequenz."
+      }
+     }
+    ]
    }
   ],
   "sstv": [
@@ -1221,6 +1311,60 @@
       }
      }
     ]
+   },
+   {
+    "hamlib_model": 1041,
+    "checks": [
+     {
+      "name": "40 PKT RATE",
+      "wanted": "1200",
+      "verified": true,
+      "why": {
+       "nl": "Voor SSTV in FM, in de mode PKT. Op 9600 loopt het geluid anders door de set.",
+       "en": "For SSTV in FM, in the mode PKT. At 9600 the sound takes another way through the transceiver.",
+       "de": "Für SSTV in FM, in der Betriebsart PKT. Bei 9600 läuft der Ton anders durch das Gerät."
+      },
+      "from_hz": 28000000
+     },
+     {
+      "name": "39 PKT MIC",
+      "wanted": "50",
+      "verified": true,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat in de mode PKT. Begin bij 50; klinkt het vervormd, dan lager.",
+       "en": "How loud the sound from the computer enters the transceiver in the mode PKT. Start at 50; lower it if it sounds distorted.",
+       "de": "Wie laut der Ton vom Computer in der Betriebsart PKT in das Gerät geht. Mit 50 beginnen; klingt es verzerrt, dann niedriger."
+      },
+      "from_hz": 28000000
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1020,
+    "checks": [
+     {
+      "name": "40 PKT RATE",
+      "wanted": "1200",
+      "verified": false,
+      "why": {
+       "nl": "Voor SSTV in FM, in de mode PKT. Op 9600 loopt het geluid anders door de set.",
+       "en": "For SSTV in FM, in the mode PKT. At 9600 the sound takes another way through the transceiver.",
+       "de": "Für SSTV in FM, in der Betriebsart PKT. Bei 9600 läuft der Ton anders durch das Gerät."
+      },
+      "from_hz": 28000000
+     },
+     {
+      "name": "39 PKT MIC",
+      "wanted": "50",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat in de mode PKT. Begin bij 50; klinkt het vervormd, dan lager.",
+       "en": "How loud the sound from the computer enters the transceiver in the mode PKT. Start at 50; lower it if it sounds distorted.",
+       "de": "Wie laut der Ton vom Computer in der Betriebsart PKT in das Gerät geht. Mit 50 beginnen; klingt es verzerrt, dann niedriger."
+      },
+      "from_hz": 28000000
+     }
+    ]
    }
   ],
   "packet": [
@@ -1533,6 +1677,56 @@
        "nl": "Hoe hard het geluid van de computer de set in gaat. Begin bij 50 en regel daarna af op de ALC.",
        "en": "How loud the sound from the computer enters the transceiver. Start at 50 and then adjust using the ALC meter.",
        "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit 50 beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1041,
+    "checks": [
+     {
+      "name": "40 PKT RATE",
+      "wanted": "1200",
+      "verified": true,
+      "why": {
+       "nl": "Voor 2 m en 70 cm, in de mode PKT: gewoon packet is 1200. Zet hem alleen op 9600 als je met 9600 baud werkt; het geluid loopt dan anders door de set.",
+       "en": "For 2 m and 70 cm, in the mode PKT: normal packet is 1200. Only choose 9600 if you work with 9600 baud; the sound then takes another way through the transceiver.",
+       "de": "Für 2 m und 70 cm, in der Betriebsart PKT: Normales Packet ist 1200. Wähle 9600 nur, wenn du mit 9600 Baud arbeitest; der Ton läuft dann anders durch das Gerät."
+      }
+     },
+     {
+      "name": "39 PKT MIC",
+      "wanted": "50",
+      "verified": true,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat in de mode PKT. Begin bij 50; klinkt het vervormd, dan lager.",
+       "en": "How loud the sound from the computer enters the transceiver in the mode PKT. Start at 50; lower it if it sounds distorted.",
+       "de": "Wie laut der Ton vom Computer in der Betriebsart PKT in das Gerät geht. Mit 50 beginnen; klingt es verzerrt, dann niedriger."
+      }
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1020,
+    "checks": [
+     {
+      "name": "40 PKT RATE",
+      "wanted": "1200",
+      "verified": false,
+      "why": {
+       "nl": "Voor 2 m en 70 cm, in de mode PKT: gewoon packet is 1200. Zet hem alleen op 9600 als je met 9600 baud werkt; het geluid loopt dan anders door de set.",
+       "en": "For 2 m and 70 cm, in the mode PKT: normal packet is 1200. Only choose 9600 if you work with 9600 baud; the sound then takes another way through the transceiver.",
+       "de": "Für 2 m und 70 cm, in der Betriebsart PKT: Normales Packet ist 1200. Wähle 9600 nur, wenn du mit 9600 Baud arbeitest; der Ton läuft dann anders durch das Gerät."
+      }
+     },
+     {
+      "name": "39 PKT MIC",
+      "wanted": "50",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat in de mode PKT. Begin bij 50; klinkt het vervormd, dan lager.",
+       "en": "How loud the sound from the computer enters the transceiver in the mode PKT. Start at 50; lower it if it sounds distorted.",
+       "de": "Wie laut der Ton vom Computer in der Betriebsart PKT in das Gerät geht. Mit 50 beginnen; klingt es verzerrt, dann niedriger."
       }
      }
     ]

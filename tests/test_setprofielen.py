@@ -199,6 +199,10 @@ class TestSetprofielen(unittest.TestCase):
             checks = sets[naam]["applications"]["ft8"]["checks"]
             self.assertTrue(checks and not any(c["verified"] for c in checks), naam)
         self.assertEqual(sets["Yaesu FT-897D"]["applications"]["ft8"]["checks"][0]["wanted"], "USER-U")
+        ft818 = sets["Yaesu FT-818"]["applications"]
+        self.assertEqual({t: [c["name"][:2] for c in ft818[t]["checks"]] for t in ft818},
+                         {"ft8": ["26", "25", "24", "27"], "packet": ["40", "39"], "sstv": ["40", "39"]})
+        self.assertTrue(all(c["verified"] and "command" not in c for m in ft818.values() for c in m["checks"]))
         self.assertEqual(sets["Yaesu FTM-200D"]["applications"]["sstv"]["checks"][0]["wanted"], "A-BAND FIX")
         st, _, _ = haal("/toepassingen", {"If-None-Match": kop.get("ETag") or kop.get("Etag")})
         self.assertEqual(st, 304)
