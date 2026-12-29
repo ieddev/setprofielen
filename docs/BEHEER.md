@@ -264,6 +264,14 @@ een melding met menustanden is. Hij komt niet bij sets waarvan de computer de me
 niet als op het tabblad *Menu's* alles al op nagekeken staat. De link gaat naar het kopje Downloaden op dezelfde pagina
 (`#downloaden`, `#download` of `#herunterladen`). Heet dat kopje anders, pas dan `SETPROFIELEN_LIJST_DOWNLOAD` in `includes/lijst.php` aan.
 
+**Instellingen per set** (vanaf v0.25.0): **`[setprofielen_instellingen]`** toont per set de menu's en hoe ze moeten staan, met
+uitleg, ook met `taal="en"` of `taal="de"`. Bedoeld voor wie RigReady of AX25Chat niet kan gebruiken, zoals op een Mac. Alles komt van het
+tabblad *Menu's*: wat je daar verandert, staat meteen op de website. Sets zonder menu's staan er niet in.
+Een menu waar *nagekeken* niet aan staat, krijgt op de website *uit de handleiding*; de set zelf heet dan *Deels nagekeken* of *Uit de
+handleiding*. Zet het vinkje dus pas als iemand het menu met het scherm van een echte set vergeleek. Onder de menu's staat de CAT-snelheid van het beste
+goedgekeurde of bevestigde profiel. Bij een set met CAT telt alleen een profiel met PTT via CAT, want daar horen de menu's bij.
+Zinnen over de ontvangsttest van RigReady laat de website weg. Een adres met `#ic-7300` erachter opent die set meteen.
+
 **Deelnemerslijst** (vanaf v0.23.0): **`[setprofielen_deelnemers]`** toont de goedgekeurde roepnamen met hun sets, op alfabet, ook
 met `taal="en"` of `taal="de"`. Een set zonder merk staat er nog niet bij. De uitleg eromheen schrijf je op de pagina zelf.
 
