@@ -155,8 +155,8 @@ RigReady haalt een wijziging op bij de volgende keer zoeken; er is geen nieuwe v
   dit menu niet heeft.
 - **Uitleg**: Nederlands, Engels en Duits. Mist er een, dan toont RigReady een andere taal.
 - Bij *FT8* staan de menu's voor geluid via DATA-USB. Bij *SSTV* en *Packet* alleen wat er voor FM bij komt.
-- De plugin komt met menu's voor de IC-7300, IC-9700 en FT-991/991A, voor de FTM-200D en UV-5R (zonder CAT), en uit de
-  handleiding voor de IC-7610, FTX-1, FTDX3000, FT-817 en FT-897/897D. Wat je zelf opslaat, blijft bij het bijwerken staan.
+- De plugin komt met menu's voor de IC-7300, IC-7610, IC-9700 en FT-991/991A, voor de FTM-200D en UV-5R (zonder CAT), en uit de
+  handleiding voor de FTX-1, FTDX3000, FT-817 en FT-897/897D. Wat je zelf opslaat, blijft bij het bijwerken staan.
 - Dit staat los van *Controles* bij *Sets*: die zijn voor AX25Chat.
 
 **Setprofielen → Meldingen.** De laatste 200 meldingen: welk profiel, werkt of mislukt, programma en versie,

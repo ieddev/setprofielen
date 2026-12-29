@@ -201,7 +201,7 @@
       "good": [
        3
       ],
-      "verified": false,
+      "verified": true,
       "why": {
        "nl": "Anders komt het geluid van de computer niet bij de set. Af fabriek staat hij op ACC.",
        "en": "Otherwise the sound from the computer does not reach the transceiver. It is ACC from the factory.",
@@ -222,7 +222,7 @@
       "good": [
        0
       ],
-      "verified": false,
+      "verified": true,
       "why": {
        "nl": "{program} laat de set zenden via CAT. Met een andere stand kan de set gaan zenden zodra een programma de COM-poort opent.",
        "en": "{program} makes the transceiver transmit via CAT. With another setting it may start transmitting as soon as a program opens the COM port.",
@@ -237,7 +237,7 @@
        20,
        80
       ],
-      "verified": false,
+      "verified": true,
       "why": {
        "nl": "Hoe hard het geluid van de computer de set in gaat. Begin rond 50% en regel daarna af op de ALC.",
        "en": "How loud the sound from the computer enters the transceiver. Start around 50% and then adjust using the ALC meter.",
@@ -248,7 +248,7 @@
       "command": "1A050082",
       "name": "AF Output Level",
       "path": "MENU > SET > Connectors > USB AF/IF Output",
-      "verified": false,
+      "verified": true,
       "why": {
        "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
        "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
@@ -266,7 +266,7 @@
       "good": [
        1
       ],
-      "verified": false,
+      "verified": true,
       "why": {
        "nl": "Dan heeft de besturing via USB een eigen verbinding, los van de REMOTE-bus.",
        "en": "Then control via USB has its own connection, separate from the REMOTE jack.",

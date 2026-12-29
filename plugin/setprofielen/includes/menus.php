@@ -189,6 +189,12 @@ function setprofielen_menus_alle(): array
     return $uit;
 }
 
+/** Een niveau van een Icom (0-255) in procent, naar beneden afgerond zoals op het scherm van de set. Gelijk aan percent() in RigReady. */
+function setprofielen_icom_procent(int $waarde): int
+{
+    return intdiv($waarde * 100, 255);
+}
+
 /** Een menuwaarde zoals de set hem toont: de naam van de keuze, een percentage (niveau bij Icom) of het getal. */
 function setprofielen_menu_waarde(array $check, int $waarde): string
 {
@@ -196,7 +202,7 @@ function setprofielen_menu_waarde(array $check, int $waarde): string
     if ($namen) {
         return (string) ($namen[(string) $waarde] ?? $waarde);
     }
-    return str_starts_with($check['command'], '1A') ? round($waarde * 100 / 255) . '%' : (string) $waarde;
+    return str_starts_with($check['command'], '1A') ? setprofielen_icom_procent($waarde) . '%' : (string) $waarde;
 }
 
 /**
@@ -225,7 +231,7 @@ function setprofielen_menus_beoordeel(string $gemeld, array $menus, int $set_id,
         $af = false;
         if ($c && !empty($c['range'])) {
             $icom = str_starts_with($opdracht, '1A');
-            $x = $icom ? (int) round($waarde * 100 / 255) : $waarde;
+            $x = $icom ? setprofielen_icom_procent($waarde) : $waarde;
             $advies = $c['range'][0] . '-' . $c['range'][1] . ($icom ? '%' : '');
             $af = $x < $c['range'][0] || $x > $c['range'][1];
         } elseif ($c && !empty($c['good'])) {
