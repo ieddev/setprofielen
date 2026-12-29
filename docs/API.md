@@ -139,6 +139,7 @@ wat er verstuurd wordt.
 | `doel` | Het programma dat ermee werkte, bijv. `WSJT-X` of `KOGGE Chat`. Meldt een station er later nog een, dan blijven ze allebei staan (vanaf v0.14.0) |
 | `firmware` | Firmware van de set, als de gebruiker die invulde |
 | `menus` | De waarden die de set zelf teruggaf: `{"EX070": 1, "EX072": 1}`. Te zien bij *Meldingen* en in de mail |
+| `roepnaam` | Alleen als de gebruiker die zelf invult om op de deelnemerslijst op de website te komen (vanaf v0.23.0). 3 tot 10 letters en cijfers, `/P` en dergelijke vallen weg; iets anders geeft 400. Hij wordt los van de melding bewaard en komt pas op de website als de beheerder hem goedkeurt |
 
 `RigReady` mag geen `packet` melden (400): het test geen pakketten, dat doet AX25Chat zelf.
 
@@ -149,7 +150,8 @@ wat er verstuurd wordt.
 een nieuwe set zonder merk; die komt pas in `/sets` als de beheerder hem een merk geeft. `usb` is dan de chip van de
 DigiRig en wordt **niet** aan de set gekoppeld. In `/alle` hebben zulke profielen `cat_model` 0 en een `aansluiting`.
 
-Antwoord: `{"ok": true, "profiel_id": 9, "status": "nieuw", "uitleg": "..."}`. Fout: status 400 met
+Antwoord: `{"ok": true, "profiel_id": 9, "status": "nieuw", "uitleg": "..."}`. Met een `roepnaam`
+staat er ook `deelnemer` bij: `nieuw`, `goedgekeurd` of `afgekeurd`. Fout: status 400 met
 `{"ok": false, "fout": "..."}`; te veel meldingen: 429.
 
 Een nieuwe combinatie wordt een profiel met status *nieuw*; dezelfde combinatie van een ander station telt mee.

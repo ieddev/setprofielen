@@ -160,7 +160,7 @@ RigReady haalt een wijziging op bij de volgende keer zoeken; er is geen nieuwe v
 - Dit staat los van *Controles* bij *Sets*: die zijn voor AX25Chat.
 
 **Setprofielen → Meldingen.** De laatste 200 meldingen: welk profiel, werkt of mislukt, programma en versie,
-platform, Hamlib-versie en de USB-chip van de CAT-poort. Geen roepnaam en geen IP-adres. *Station* is een
+platform, Hamlib-versie en de USB-chip van de CAT-poort. Geen roepnaam (die staat, als iemand hem invulde, apart bij *Deelnemers*) en geen IP-adres. *Station* is een
 versleuteld nummer, zodat je ziet of twee meldingen van hetzelfde station komen.
 
 - **Menu's** (vanaf v0.17.0 leesbaar): de standen die RigReady bij dat station uitlas, met de naam van het menu. Wat anders
@@ -174,6 +174,16 @@ versleuteld nummer, zodat je ziet of twee meldingen van hetzelfde station komen.
   station zond toch met vermogen. Wijken meerdere stations op dezelfde manier af, kijk dan of het advies klopt.
 - Er wordt vergeleken met het advies van nu. Pas je het aan, dan verandert ook wat er bij oude meldingen oranje is.
 - In de mail bij een nieuw profiel staat zo'n menu achter *Wijkt af*.
+
+**Setprofielen → Deelnemers** (vanaf v0.23.0). Wie in RigReady een set deelt, mag daar zijn roepnaam bij invullen om op de
+deelnemerslijst op de website te komen. Je krijgt dan een mail, en de regel staat hier geel bovenaan.
+
+- *Goedkeuren*: de roepnaam staat met die set op de website. Zonder jouw goedkeuring komt er niets op, want iedereen kan
+  andermans roepnaam intypen. Er staat een link naar qrz.com bij om hem na te kijken.
+- *Afkeuren*: hij komt er niet op, ook niet als dezelfde roepnaam met dezelfde set nog eens binnenkomt.
+- *Verwijderen*: als iemand van de lijst af wil. Doe dat bij elke regel met zijn roepnaam.
+- *Zelf toevoegen*: roepnaam en set kiezen; dat staat meteen op de website. Doe dat alleen als diegene dat goedvindt.
+- Elke set is een eigen regel. Iemand met drie sets keur je dus drie keer goed; op de website staan ze bij elkaar.
 
 **Setprofielen → Gebruik.** Hoe vaak de lijst wordt opgehaald, anoniem geteld:
 
@@ -254,6 +264,9 @@ een melding met menustanden is. Hij komt niet bij sets waarvan de computer de me
 niet als op het tabblad *Menu's* alles al op nagekeken staat. De link gaat naar het kopje Downloaden op dezelfde pagina
 (`#downloaden`, `#download` of `#herunterladen`). Heet dat kopje anders, pas dan `SETPROFIELEN_LIJST_DOWNLOAD` in `includes/lijst.php` aan.
 
+**Deelnemerslijst** (vanaf v0.23.0): **`[setprofielen_deelnemers]`** toont de goedgekeurde roepnamen met hun sets, op alfabet, ook
+met `taal="en"` of `taal="de"`. Een set zonder merk staat er nog niet bij. De uitleg eromheen schrijf je op de pagina zelf.
+
 **Cache.** De pagina met de shortcode vraagt de browser en de server om hem niet te bewaren (vanaf v0.5.1), en bij elke
 wijziging leegt de plugin de cache van bekende cacheplugins (WP Super Cache, W3 Total Cache, WP Rocket, LiteSpeed,
 Breeze). Zie je toch een oude stand, kijk dan of er in Plesk *nginx caching* aan staat (Websites & Domains →
@@ -265,6 +278,8 @@ stuurt `Cache-Control: no-cache`; de programma's krijgen dankzij de ETag toch ee
 - Opgeslagen per melding: profiel, werkt/mislukt, programma en versie, het doel (bijv. WSJT-X), firmware en uitgelezen menuwaarden van de set, platform, Hamlib-versie, USB-chip van de
   CAT-poort, Yaesu-ID, datum, en een **versleuteld** installatienummer (een willekeurig nummer dat het programma zelf
   maakt). Geen roepnaam, naam, e-mail, computernaam, COM-poort of IP-adres.
+- Deelnemerslijst: alleen wie zelf een roepnaam invult. Opgeslagen: roepnaam, set, status en datum, in een eigen tabel zonder
+  installatienummer. Openbaar pas na jouw goedkeuring, en weg na *Verwijderen*.
 - Bij het ophalen van de lijst: per dag en programma een teller; per installatie een **versleuteld** nummer met
   programma, versie, platform en de eerste en laatste dag. Welke installatie op welke dag ophaalde (voor *Stations*
   per dag) wordt na 90 dagen gewist.

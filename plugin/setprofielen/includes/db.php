@@ -96,6 +96,7 @@ function setprofielen_maak_tabellen(): void
     $i = setprofielen_tabel('installaties');
     $b = setprofielen_tabel('bezoek');
     $n = setprofielen_tabel('menus');
+    $d = setprofielen_tabel('deelnemers');
     $sql = [
         "CREATE TABLE $s (
   id int unsigned NOT NULL AUTO_INCREMENT,
@@ -207,6 +208,15 @@ function setprofielen_maak_tabellen(): void
   bijgewerkt datetime NOT NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY set_toepassing (set_id,toepassing)
+) $tekenset;",
+        "CREATE TABLE $d (
+  id int unsigned NOT NULL AUTO_INCREMENT,
+  roepnaam varchar(10) NOT NULL DEFAULT '',
+  set_id int unsigned NOT NULL DEFAULT 0,
+  status varchar(12) NOT NULL DEFAULT 'nieuw',
+  datum datetime NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY roepnaam_set (roepnaam,set_id)
 ) $tekenset;",
     ];
     // dbDelta werkt altijd met de globale $wpdb: bij een eigen database die even omwisselen.
