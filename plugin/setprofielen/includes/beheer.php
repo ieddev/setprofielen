@@ -1,7 +1,7 @@
 <?php
 /**
  * Beheerpagina in wp-admin: menu "Setprofielen".
- * Tabbladen: Profielen, Sets, Menu's (menusbeheer.php), Meldingen, Importeren/exporteren, Instellingen.
+ * Tabbladen: Profielen, Sets, Menu's (menusbeheer.php), Meldingen, Deelnemers (deelnemers.php), Importeren/exporteren, Instellingen.
  */
 
 if (!defined('ABSPATH')) {
@@ -13,7 +13,7 @@ const SETPROFIELEN_PAGINA = 'setprofielen';
 function setprofielen_menu(): void
 {
     $nieuw = (int) setprofielen_db()->get_var('SELECT COUNT(*) FROM ' . setprofielen_tabel('profielen') .
-        " WHERE status = 'nieuw'");
+        " WHERE status = 'nieuw'") + setprofielen_deelnemers_nieuw();
     $bolletje = $nieuw ? ' <span class="awaiting-mod">' . $nieuw . '</span>' : '';
     add_menu_page('Setprofielen', 'Setprofielen' . $bolletje, 'manage_options', SETPROFIELEN_PAGINA,
         'setprofielen_pagina', 'dashicons-database', 81);
@@ -139,8 +139,14 @@ function setprofielen_beheer_acties(): void
             $db->delete($ts, ['id' => $id]);
             $db->delete(setprofielen_tabel('usb'), ['set_id' => $id]);
             $db->delete(setprofielen_tabel('menus'), ['set_id' => $id]);
+            $db->delete(setprofielen_tabel('deelnemers'), ['set_id' => $id]);
             setprofielen_versie_omhoog();
             setprofielen_terug(['tab' => 'sets'], "Set $id verwijderd.");
+        case 'deelnemer_erbij':
+        case 'deelnemer_status':
+        case 'deelnemer_weg':
+            setprofielen_deelnemers_actie($actie, $id);
+            break;
         case 'menus_opslaan':
             setprofielen_menus_opslaan();
             break;
@@ -253,7 +259,7 @@ function setprofielen_pagina(): void
         return;
     }
     $tab = sanitize_key($_GET['tab'] ?? 'profielen');
-    $tabs = ['profielen' => 'Profielen', 'sets' => 'Sets', 'menus' => "Menu's", 'meldingen' => 'Meldingen', 'gebruik' => 'Gebruik',
+    $tabs = ['profielen' => 'Profielen', 'sets' => 'Sets', 'menus' => "Menu's", 'meldingen' => 'Meldingen', 'deelnemers' => 'Deelnemers', 'gebruik' => 'Gebruik',
         'import' => 'Importeren / exporteren', 'instellingen' => 'Instellingen'];
     echo '<div class="wrap"><h1>Setprofielen</h1>';
     echo '<p>Werkende instellingen per transceiver voor <em>Zoek mijn set</em> in AX25Chat, RigReady, Noodnet en WeSC. Versie van de lijst: <strong>'
@@ -272,6 +278,7 @@ function setprofielen_pagina(): void
         'sets' => setprofielen_tab_sets(),
         'menus' => setprofielen_tab_menus(),
         'meldingen' => setprofielen_tab_meldingen(),
+        'deelnemers' => setprofielen_tab_deelnemers(),
         'gebruik' => setprofielen_tab_gebruik(),
         'import' => setprofielen_tab_import(),
         'instellingen' => setprofielen_tab_instellingen(),

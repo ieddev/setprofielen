@@ -9,7 +9,8 @@
  *   POST /melding    "dit profiel werkte" of "werkte niet", na een test in het programma
  *   POST /probleem   knop Probleem melden: beschrijving + logboeken, wordt doorgemaild (zie probleem.php)
  *
- * Er wordt geen roepnaam, naam, e-mail of IP-adres opgeslagen. Het IP-adres wordt alleen gebruikt voor de
+ * Bij een melding wordt geen roepnaam, naam, e-mail of IP-adres opgeslagen. Vult de gebruiker zelf een roepnaam in voor de
+ * deelnemerslijst op de website, dan komt die in een aparte tabel, los van de melding (zie deelnemers.php). Het IP-adres wordt alleen gebruikt voor de
  * daglimiet, als hash met een zout dat elke dag anders is; die tabel wordt elke dag geleegd.
  */
 
@@ -223,6 +224,13 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
         // RigReady test alleen zenden en ontvangen, geen pakketten; AX25Chat meldt packet zelf als het echt werkt.
         return setprofielen_fout('Voor packet komt de melding van AX25Chat zelf.');
     }
+    $roepnaam = '';
+    if (($in['roepnaam'] ?? '') !== '') {                // alleen als de gebruiker op de deelnemerslijst wil
+        $roepnaam = setprofielen_roepnaam($in['roepnaam']);
+        if ($roepnaam === '') {
+            return setprofielen_fout('roepnaam klopt niet: 3 tot 10 letters en cijfers.');
+        }
+    }
     $doel = setprofielen_schoon_tekst($in['doel'] ?? '', 20);
     $firmware = setprofielen_schoon_tekst($in['firmware'] ?? '', 20);
     $menus = setprofielen_menus_melding($in['menus'] ?? null);
@@ -293,7 +301,8 @@ function setprofielen_api_melding(WP_REST_Request $req): WP_REST_Response
     if ($p['toepassing'] === 'packet' && in_array($status, SETPROFIELEN_ZICHTBAAR, true) && $usb && $p['cat_model'] > 0) {
         setprofielen_koppel_usb($set_id, $usb);
     }
-    return new WP_REST_Response([
+    $deelnemer = $roepnaam !== '' && $uitkomst === 'werkt' ? ['deelnemer' => setprofielen_deelnemer_erbij($roepnaam, $set_id)] : [];
+    return new WP_REST_Response($deelnemer + [
         'ok' => true,
         'profiel_id' => $pid,
         'status' => $status,

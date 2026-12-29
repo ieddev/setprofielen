@@ -92,7 +92,8 @@ add_action('init', function () {
  */
 add_action('template_redirect', function () {
     $post = get_queried_object();
-    if (!($post instanceof WP_Post) || !has_shortcode((string) $post->post_content, 'setprofielen')) {
+    $tekst = $post instanceof WP_Post ? (string) $post->post_content : '';
+    if (!has_shortcode($tekst, 'setprofielen') && !has_shortcode($tekst, 'setprofielen_deelnemers')) {
         return;
     }
     if (!defined('DONOTCACHEPAGE')) {
