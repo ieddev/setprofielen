@@ -44,6 +44,8 @@ foreach ([1040, 1044] as $m) {
     gelijk([], $af('EX010413=1, EX010414=1, EX010416=0, EX010410=0, EX010415=50, EX010411=50', $m, 'ft8', 'PKTUSB'), "FTDX101 ($m) volgens het advies");
     gelijk(['REAR SELECT: DATA, advies USB (uit de handleiding)'], $af('EX010413=1, EX010414=0', $m, 'ft8', 'PKTUSB'), "FTDX101 ($m): REAR SELECT op de fabrieksstand");
 }
+gelijk([], $af('1A050092=3, 1A050095=0, 1A050089=128, 1A050082=128, 1A050115=1', 3078, 'ft8', 'PKTUSB'), 'IC-7610 volgens het advies');
+gelijk(['DATA1 MOD: ACC, advies USB (uit de handleiding)'], $af('1A050092=1', 3078, 'ft8', 'PKTUSB'), 'IC-7610: DATA1 MOD op de fabrieksstand');
 gelijk([], $af('EX999=5', 1035, 'ft8'), 'een menu zonder advies wijkt niet af');
 gelijk([], setprofielen_menus_beoordeel('', $menus, 0, ''), 'geen menustanden');
 gelijk('<strong style="color:#996800">070 DATA IN SELECT: MIC, advies REAR (uit de handleiding)</strong><br>062 DATA MODE: OTHERS',

@@ -98,8 +98,8 @@ Aanleiding: een IC-705-profiel met *2- DisplayLink Audio* (10-12-2026).
   geef hem een merk en model, dan staat hij voortaan in de keuzelijst van de programma's.
 - Bij het bijwerken van de plugin komen nieuwe sets uit de startvulling erbij (v0.4.0: Baofeng UV-5R en Motorola
   GM-340, met hun DigiRig-profiel; v0.11.0: Yaesu FTM-200D met DigiRig-profiel, en FTM-300D, FTM-400D en FTM-500D
-  zonder profiel, nog niet getest; v0.19.0: Yaesu FT-710, en v0.20.0: Yaesu FTDX101D en FTDX101MP, met de menu's voor FT8 / data en SSTV; v0.22.0: de menu's van de Yaesu FT-818 en FT-817, ook voor Packet). Wat je zelf hebt aangepast of verwijderd, blijft zoals het is.
-  Heb je een set al zelf gemaakt uit een melding, zoals de FT-710 of de FTDX101MP (Hamlib-model 1044), en hem een merk gegeven, dan krijgt die set de menu's; er komt geen tweede bij. Staat er al een
+  zonder profiel, nog niet getest; v0.19.0: Yaesu FT-710, en v0.20.0: Yaesu FTDX101D en FTDX101MP, met de menu's voor FT8 / data en SSTV; v0.22.0: de menu's van de Yaesu FT-818 en FT-817, ook voor Packet; v0.24.0: Icom IC-7610, met de menu's voor FT8 / data). Wat je zelf hebt aangepast of verwijderd, blijft zoals het is.
+  Heb je een set al zelf gemaakt uit een melding, zoals de FT-710 of de FTDX101MP (Hamlib-model 1044), en hem een merk gegeven, dan krijgt die set de menu's; er komt geen tweede bij. Vanaf v0.24.0 gaat dat ook goed als hij nog *Hamlib-model …* heet, zonder merk: dan krijgt hij merk en naam vanzelf. Staat er al een
   ingetypte set zonder merk met dezelfde naam (bijv. *— FTM-200D*), dan staat hij er daarna twee keer: gooi de
   ingetypte weg (meldingen bij die set tellen dan niet meer mee).
 
@@ -156,7 +156,7 @@ RigReady haalt een wijziging op bij de volgende keer zoeken; er is geen nieuwe v
 - **Uitleg**: Nederlands, Engels en Duits. Mist er een, dan toont RigReady een andere taal.
 - Bij *FT8* staan de menu's voor geluid via DATA-USB. Bij *SSTV* en *Packet* alleen wat er voor FM bij komt.
 - De plugin komt met menu's voor de IC-7300, IC-9700 en FT-991/991A, voor de FTM-200D en UV-5R (zonder CAT), en uit de
-  handleiding voor de FTX-1, FTDX3000, FT-817 en FT-897/897D. Wat je zelf opslaat, blijft bij het bijwerken staan.
+  handleiding voor de IC-7610, FTX-1, FTDX3000, FT-817 en FT-897/897D. Wat je zelf opslaat, blijft bij het bijwerken staan.
 - Dit staat los van *Controles* bij *Sets*: die zijn voor AX25Chat.
 
 **Setprofielen → Meldingen.** De laatste 200 meldingen: welk profiel, werkt of mislukt, programma en versie,

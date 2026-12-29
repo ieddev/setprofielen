@@ -26,6 +26,10 @@ function setprofielen_start_sets(): array
             "MENU > SET > Connectors > MOD Input > DATA MOD: USB. USB MOD Level: 50-70%.\n" .
             "USB SEND: OFF (PTT via CAT), zonder DATA VOX. CI-V USB Port: Unlink from [REMOTE].\n" .
             "ALC net een beetje laten uitslaan."],
+        ['Icom', 'IC-7610', 3078, '', 1, 0, $icom('IC-7610'),
+            "Geen 2 m: gebruik hem op HF en 6 m. USB-kabel in USB 1, datamode USB-D1.\n" .
+            "MENU > SET > Connectors > MOD Input > DATA1 MOD: USB (af fabriek ACC). USB MOD Level: 50% als begin.\n" .
+            "USB SEND/Keying > USB SEND: OFF (PTT via CAT). CI-V > CI-V USB Port: Unlink from [REMOTE]. CI-V Address: 98h."],
         ['Icom', 'IC-705', 3085, '', 0, 0, [['0c26:0036', 'IC-705']],          // eigen Icom-chip, geen CP210x
             "Windows: installeer eerst de Icom USB-driver voor de IC-705, anders zijn er geen COM-poorten.\n" .
             "MENU > SET > Connectors > MOD Input > DATA MOD: USB. USB MOD Level: 50% als begin.\n" .
@@ -221,7 +225,8 @@ function setprofielen_startvulling(): void
 
 /**
  * Sets uit de startvulling die er nog niet zijn erbij zetten, met hun profielen. Een set is er al bij hetzelfde merk en model,
- * of als een set met een merk hetzelfde Hamlib-model heeft (bijv. door de beheerder gemaakt uit een melding).
+ * of als een set met een merk hetzelfde Hamlib-model heeft (bijv. door de beheerder gemaakt uit een melding). Staat hij er als
+ * 'Hamlib-model 3078', zonder merk, omdat er al een melding was, dan krijgt die het merk en de naam; er komt geen tweede bij.
  */
 function setprofielen_startvulling_aanvullen(): void
 {
@@ -235,10 +240,38 @@ function setprofielen_startvulling_aanvullen(): void
     }
     $nieuw = array_values(array_filter(setprofielen_start_sets(),
         fn($x) => !isset($bestaand[strtolower($x[0] . '|' . $x[1])]) && !isset($bestaand['hamlib|' . $x[2]])));
+    $nieuw = array_values(array_filter($nieuw, fn($x) => !setprofielen_naamloze_set_benoemen($x)));
     if ($nieuw) {
         setprofielen_vul($nieuw);
     }
     setprofielen_controles_aanvullen();
+}
+
+/** Geeft de set die uit een melding ontstond ('Hamlib-model 3078', zonder merk) de gegevens uit de startvulling. Was hij er? */
+function setprofielen_naamloze_set_benoemen(array $set): bool
+{
+    [$merk, $model, $hamlib, $yid, $hf, $geenhf, $usb, $tips] = $set;
+    if (!$hamlib) {
+        return false;
+    }
+    $db = setprofielen_db();
+    $ts = setprofielen_tabel('sets');
+    $rij = $db->get_row($db->prepare("SELECT id, yaesu_id, tips FROM $ts WHERE merk = '' AND hamlib_model = %d AND model = %s ORDER BY id LIMIT 1",
+        $hamlib, "Hamlib-model $hamlib"), ARRAY_A);
+    if (!$rij) {
+        return false;
+    }
+    $id = (int) $rij['id'];
+    $db->update($ts, ['merk' => $merk, 'model' => $model, 'yaesu_id' => $rij['yaesu_id'] ?: $yid, 'alleen_hf' => $hf,
+        'geen_hf' => $geenhf, 'tips' => $rij['tips'] ?: $tips, 'bijgewerkt' => setprofielen_nu()], ['id' => $id]);
+    $tu = setprofielen_tabel('usb');
+    if (!(int) $db->get_var($db->prepare("SELECT COUNT(*) FROM $tu WHERE set_id = %d", $id))) {
+        foreach ($usb as [$vp, $naam]) {
+            $db->insert($tu, ['set_id' => $id, 'vid_pid' => $vp, 'naam' => $naam]);
+        }
+    }
+    setprofielen_versie_omhoog();
+    return true;
 }
 
 /** De sets erin zetten, met de profielen uit de startvulling die bij deze sets horen. */
