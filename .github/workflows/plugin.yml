@@ -55,6 +55,7 @@ jobs:
           php tests/test_lijst.php "$wp"
           php tests/test_menustanden.php "$wp"
           php tests/test_deelnemers.php "$wp"
+          php tests/test_aanvullen.php "$wp"
           python3 tests/test_setprofielen.py "http://127.0.0.1:8099/?rest_route=/setprofielen/v1"
 
       - name: Zip maken

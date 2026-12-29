@@ -184,6 +184,103 @@
     ]
    },
    {
+    "hamlib_model": 3078,
+    "checks": [
+     {
+      "command": "1A050092",
+      "name": "DATA1 MOD",
+      "path": "MENU > SET > Connectors > MOD Input",
+      "values": {
+       "0": "MIC",
+       "1": "ACC",
+       "2": "MIC,ACC",
+       "3": "USB",
+       "4": "MIC,USB",
+       "5": "LAN"
+      },
+      "good": [
+       3
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Anders komt het geluid van de computer niet bij de set. Af fabriek staat hij op ACC.",
+       "en": "Otherwise the sound from the computer does not reach the transceiver. It is ACC from the factory.",
+       "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an. Ab Werk steht es auf ACC."
+      }
+     },
+     {
+      "command": "1A050095",
+      "name": "USB SEND",
+      "path": "MENU > SET > Connectors > USB SEND/Keying",
+      "values": {
+       "0": "OFF",
+       "1": "USB1(A) DTR",
+       "2": "USB1(A) RTS",
+       "3": "USB1(B) DTR",
+       "4": "USB1(B) RTS"
+      },
+      "good": [
+       0
+      ],
+      "verified": false,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met een andere stand kan de set gaan zenden zodra een programma de COM-poort opent.",
+       "en": "{program} makes the transceiver transmit via CAT. With another setting it may start transmitting as soon as a program opens the COM port.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit einer anderen Einstellung kann es senden, sobald ein Programm den COM-Port öffnet."
+      }
+     },
+     {
+      "command": "1A050089",
+      "name": "USB MOD Level",
+      "path": "MENU > SET > Connectors > MOD Input",
+      "range": [
+       20,
+       80
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin rond 50% en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start around 50% and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit etwa 50% beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "1A050082",
+      "name": "AF Output Level",
+      "path": "MENU > SET > Connectors > USB AF/IF Output",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     },
+     {
+      "command": "1A050115",
+      "name": "CI-V USB Port",
+      "path": "MENU > SET > Connectors > CI-V",
+      "values": {
+       "0": "Link to [REMOTE]",
+       "1": "Unlink from [REMOTE]"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Dan heeft de besturing via USB een eigen verbinding, los van de REMOTE-bus.",
+       "en": "Then control via USB has its own connection, separate from the REMOTE jack.",
+       "de": "Dann hat die Steuerung über USB eine eigene Verbindung, getrennt von der REMOTE-Buchse."
+      }
+     }
+    ],
+    "note": {
+     "nl": "Deze set heeft drie datamodes. Zet hem op USB-D1: die kiest je programma normaal ook, en daar hoort DATA1 MOD bij. Voor D2 en D3 tellen DATA2 MOD en DATA3 MOD, en die leest RigReady niet.",
+     "en": "This transceiver has three data modes. Set it to USB-D1: that is the one your program normally chooses, and DATA1 MOD belongs to it. For D2 and D3, DATA2 MOD and DATA3 MOD count, and RigReady does not read those.",
+     "de": "Dieses Funkgerät hat drei Datenmodi. Stelle es auf USB-D1: Den wählt normalerweise auch dein Programm, und dazu gehört DATA1 MOD. Für D2 und D3 zählen DATA2 MOD und DATA3 MOD, und die liest RigReady nicht."
+    }
+   },
+   {
     "hamlib_model": 1035,
     "checks": [
      {
