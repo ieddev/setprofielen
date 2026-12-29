@@ -53,6 +53,7 @@ jobs:
                   $r = activate_plugin("setprofielen/setprofielen.php"); if (is_wp_error($r)) { echo $r->get_error_message(); exit(1); }
                   echo "geactiveerd\n";'
           php tests/test_lijst.php "$wp"
+          php tests/test_instellingen.php "$wp"
           php tests/test_menustanden.php "$wp"
           php tests/test_deelnemers.php "$wp"
           php tests/test_aanvullen.php "$wp"
