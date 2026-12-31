@@ -51,4 +51,19 @@ foreach ([['', 'Hamlib-model 3078', '', 'nog zonder merk'], ['Icom', 'IC-7610', 
 }
 $id = $bijwerken('', 'Hamlib-model 3078', '');
 gelijk('10c4:ea60 IC-7610', implode(' ', $db->get_row("SELECT vid_pid, naam FROM $tu WHERE set_id = $id", ARRAY_A)), 'USB-kenmerk erbij');
+
+// De IC-7300MK2 (v0.26.0) kwam ook eerst als melding binnen, naast een gewone IC-7300 die er al staat
+foreach ($db->get_col("SELECT id FROM $ts WHERE hamlib_model = 3094") as $oud) {
+    foreach ([$tu, $tm] as $t) {
+        $db->delete($t, ['set_id' => $oud]);
+    }
+    $db->delete($ts, ['id' => $oud]);
+}
+$id = setprofielen_set_voor_melding(3094, '');
+update_option(setprofielen_db_versie_optie(), 17);
+setprofielen_bijwerken_db();
+$r = $db->get_results("SELECT id, merk, model, civ_adres FROM $ts WHERE hamlib_model = 3094", ARRAY_A);
+gelijk([[(string) $id, 'Icom', 'IC-7300MK2', 'B6']], array_map(fn($x) => [(string) $x['id'], $x['merk'], $x['model'], $x['civ_adres']], $r), 'IC-7300MK2: zelfde set, met merk, naam en adres');
+gelijk(4, $menus($id), "IC-7300MK2: met de menu's");
+gelijk('0c26:0052 IC-7300MK2', implode(' ', $db->get_row("SELECT vid_pid, naam FROM $tu WHERE set_id = $id", ARRAY_A)), 'IC-7300MK2: USB-kenmerk erbij');
 exit($fouten ? 1 : 0);

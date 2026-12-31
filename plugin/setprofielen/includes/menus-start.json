@@ -92,6 +92,80 @@
     ]
    },
    {
+    "hamlib_model": 3094,
+    "checks": [
+     {
+      "command": "1A050085",
+      "name": "DATA MOD",
+      "path": "MENU > SET > Connectors > MOD Input",
+      "values": {
+       "0": "MIC",
+       "1": "USB",
+       "2": "ACC",
+       "3": "MIC,USB",
+       "4": "MIC,ACC",
+       "5": "LAN"
+      },
+      "good": [
+       1
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Anders komt het geluid van de computer niet bij de set.",
+       "en": "Otherwise the sound from the computer does not reach the transceiver.",
+       "de": "Sonst kommt der Ton vom Computer nicht beim Funkgerät an."
+      }
+     },
+     {
+      "command": "1A050096",
+      "name": "USB SEND",
+      "path": "MENU > SET > Connectors",
+      "values": {
+       "0": "OFF",
+       "1": "USB (A) DTR",
+       "2": "USB (A) RTS",
+       "3": "USB (B) DTR",
+       "4": "USB (B) RTS"
+      },
+      "good": [
+       0
+      ],
+      "verified": false,
+      "why": {
+       "nl": "{program} laat de set zenden via CAT. Met een andere stand kan de set gaan zenden zodra een programma de COM-poort opent.",
+       "en": "{program} makes the transceiver transmit via CAT. With another setting it may start transmitting as soon as a program opens the COM port.",
+       "de": "{program} schaltet das Funkgerät über CAT auf Senden. Mit einer anderen Einstellung kann es senden, sobald ein Programm den COM-Port öffnet."
+      }
+     },
+     {
+      "command": "1A050081",
+      "name": "USB MOD Level",
+      "path": "MENU > SET > Connectors > MOD Input",
+      "range": [
+       20,
+       80
+      ],
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat. Begin rond 50% en regel daarna af op de ALC.",
+       "en": "How loud the sound from the computer enters the transceiver. Start around 50% and then adjust using the ALC meter.",
+       "de": "Wie laut der Ton vom Computer in das Funkgerät geht. Mit etwa 50% beginnen und danach nach der ALC-Anzeige einstellen."
+      }
+     },
+     {
+      "command": "1A050070",
+      "name": "USB AF Output Level",
+      "path": "MENU > SET > Connectors",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard de ontvangst naar de computer gaat. De ontvangsttest zegt of het goed staat.",
+       "en": "How loud the received sound goes to the computer. The receive test tells whether it is right.",
+       "de": "Wie laut der Empfang zum Computer geht. Der Empfangstest zeigt, ob es passt."
+      }
+     }
+    ]
+   },
+   {
     "hamlib_model": 3081,
     "checks": [
      {

@@ -26,6 +26,10 @@ function setprofielen_start_sets(): array
             "MENU > SET > Connectors > MOD Input > DATA MOD: USB. USB MOD Level: 50-70%.\n" .
             "USB SEND: OFF (PTT via CAT), zonder DATA VOX. CI-V USB Port: Unlink from [REMOTE].\n" .
             "ALC net een beetje laten uitslaan."],
+        ['Icom', 'IC-7300MK2', 3094, '', 1, 0, [['0c26:0052', 'IC-7300MK2']],          // eigen Icom-chip, geen CP210x
+            "Geen 2 m: gebruik hem op HF en 6 m. Een ander CI-V-adres dan de IC-7300: B6h. Heb je hem op 94h gezet, zet hem dan terug.\n" .
+            "MENU > SET > Connectors > MOD Input > DATA MOD: USB. USB MOD Level: 50% als begin.\n" .
+            "USB SEND: OFF (PTT via CAT). De besturing gaat over poort A, de geluidskaart heet USB Audio Device."],
         ['Icom', 'IC-7610', 3078, '', 1, 0, $icom('IC-7610'),
             "Geen 2 m: gebruik hem op HF en 6 m. USB-kabel in USB 1, datamode USB-D1.\n" .
             "MENU > SET > Connectors > MOD Input > DATA1 MOD: USB (af fabriek ACC). USB MOD Level: 50% als begin.\n" .

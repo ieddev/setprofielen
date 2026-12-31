@@ -293,7 +293,7 @@ function setprofielen_menus_startvulling(): void
 function setprofielen_civ_startvulling(): void
 {
     $db = setprofielen_db();
-    foreach ([3081 => 'A2', 3073 => '94', 3078 => '98', 3085 => 'A4', 3070 => '88', 3068 => '7C', 3044 => '60', 3071 => '8C'] as $model => $adres) {
+    foreach ([3081 => 'A2', 3073 => '94', 3094 => 'B6', 3078 => '98', 3085 => 'A4', 3070 => '88', 3068 => '7C', 3044 => '60', 3071 => '8C'] as $model => $adres) {
         $db->update(setprofielen_tabel('sets'), ['civ_adres' => $adres], ['hamlib_model' => $model, 'civ_adres' => '']);
     }
 }
