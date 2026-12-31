@@ -47,6 +47,8 @@ foreach ([1040, 1044] as $m) {
 gelijk([], $af('1A050092=3, 1A050095=0, 1A050089=128, 1A050082=128, 1A050115=1', 3078, 'ft8', 'PKTUSB'), 'IC-7610 volgens het advies');
 gelijk(['50%', '50%', '51%', '0%', '100%'], array_map(fn($w) => setprofielen_menu_waarde(['command' => '1A050089'], $w), [128, 130, 131, 0, 255]), 'procenten naar beneden afgerond, zoals op de set');
 gelijk(['DATA1 MOD: ACC, advies USB'], $af('1A050092=1', 3078, 'ft8', 'PKTUSB'), 'IC-7610: DATA1 MOD op de fabrieksstand');
+gelijk([], $af('1A050085=1, 1A050096=0, 1A050081=128, 1A050070=128', 3094, 'ft8', 'PKTUSB'), 'IC-7300MK2 volgens het advies');
+gelijk(['DATA MOD: ACC, advies USB (uit de handleiding)'], $af('1A050085=2', 3094, 'ft8', 'PKTUSB'), 'IC-7300MK2: DATA MOD op ACC');
 gelijk([], $af('EX999=5', 1035, 'ft8'), 'een menu zonder advies wijkt niet af');
 gelijk([], setprofielen_menus_beoordeel('', $menus, 0, ''), 'geen menustanden');
 gelijk('<strong style="color:#996800">070 DATA IN SELECT: MIC, advies REAR (uit de handleiding)</strong><br>062 DATA MODE: OTHERS',
