@@ -1591,6 +1591,87 @@
       "from_hz": 28000000
      }
     ]
+   },
+   {
+    "hamlib_model": 1043,
+    "checks": [
+     {
+      "name": "073 PKT RATE",
+      "wanted": "1200",
+      "verified": false,
+      "why": {
+       "nl": "Voor SSTV in FM, in de mode PKT. Op 9600 loopt het geluid anders door de set.",
+       "en": "For SSTV in FM, in the mode PKT. At 9600 the sound takes another way through the transceiver.",
+       "de": "Für SSTV in FM, in der Betriebsart PKT. Bei 9600 läuft der Ton anders durch das Gerät."
+      },
+      "from_hz": 28000000
+     },
+     {
+      "name": "071 PKT 1200",
+      "wanted": "50",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat in de mode PKT. Begin bij 50; klinkt het vervormd, dan lager.",
+       "en": "How loud the sound from the computer enters the transceiver in the mode PKT. Start at 50; lower it if it sounds distorted.",
+       "de": "Wie laut der Ton vom Computer in der Betriebsart PKT in das Gerät geht. Mit 50 beginnen; klingt es verzerrt, dann niedriger."
+      },
+      "from_hz": 28000000
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1023,
+    "checks": [
+     {
+      "name": "073 PKT RATE",
+      "wanted": "1200",
+      "verified": false,
+      "why": {
+       "nl": "Voor SSTV in FM, in de mode PKT. Op 9600 loopt het geluid anders door de set.",
+       "en": "For SSTV in FM, in the mode PKT. At 9600 the sound takes another way through the transceiver.",
+       "de": "Für SSTV in FM, in der Betriebsart PKT. Bei 9600 läuft der Ton anders durch das Gerät."
+      },
+      "from_hz": 28000000
+     },
+     {
+      "name": "071 PKT 1200",
+      "wanted": "50",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat in de mode PKT. Begin bij 50; klinkt het vervormd, dan lager.",
+       "en": "How loud the sound from the computer enters the transceiver in the mode PKT. Start at 50; lower it if it sounds distorted.",
+       "de": "Wie laut der Ton vom Computer in der Betriebsart PKT in das Gerät geht. Mit 50 beginnen; klingt es verzerrt, dann niedriger."
+      },
+      "from_hz": 28000000
+     }
+    ]
+   },
+   {
+    "hamlib_model": 1022,
+    "checks": [
+     {
+      "name": "073 PKT RATE",
+      "wanted": "1200",
+      "verified": false,
+      "why": {
+       "nl": "Voor SSTV in FM, in de mode PKT. Op 9600 loopt het geluid anders door de set.",
+       "en": "For SSTV in FM, in the mode PKT. At 9600 the sound takes another way through the transceiver.",
+       "de": "Für SSTV in FM, in der Betriebsart PKT. Bei 9600 läuft der Ton anders durch das Gerät."
+      },
+      "from_hz": 28000000
+     },
+     {
+      "name": "071 PKT 1200",
+      "wanted": "50",
+      "verified": false,
+      "why": {
+       "nl": "Hoe hard het geluid van de computer de set in gaat in de mode PKT. Begin bij 50; klinkt het vervormd, dan lager.",
+       "en": "How loud the sound from the computer enters the transceiver in the mode PKT. Start at 50; lower it if it sounds distorted.",
+       "de": "Wie laut der Ton vom Computer in der Betriebsart PKT in das Gerät geht. Mit 50 beginnen; klingt es verzerrt, dann niedriger."
+      },
+      "from_hz": 28000000
+     }
+    ]
    }
   ],
   "packet": [
