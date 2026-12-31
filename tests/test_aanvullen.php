@@ -66,4 +66,11 @@ $r = $db->get_results("SELECT id, merk, model, civ_adres FROM $ts WHERE hamlib_m
 gelijk([[(string) $id, 'Icom', 'IC-7300MK2', 'B6']], array_map(fn($x) => [(string) $x['id'], $x['merk'], $x['model'], $x['civ_adres']], $r), 'IC-7300MK2: zelfde set, met merk, naam en adres');
 gelijk(4, $menus($id), "IC-7300MK2: met de menu's");
 gelijk('0c26:0052 IC-7300MK2', implode(' ', $db->get_row("SELECT vid_pid, naam FROM $tu WHERE set_id = $id", ARRAY_A)), 'IC-7300MK2: USB-kenmerk erbij');
+
+// De FT-857 (v0.27.0) stond al in de lijst, maar zonder menu's
+$id = (int) $db->get_var("SELECT id FROM $ts WHERE hamlib_model = 1022");
+$db->delete($tm, ['set_id' => $id]);
+update_option(setprofielen_db_versie_optie(), 18);
+setprofielen_bijwerken_db();
+gelijk(5, $menus($id), "FT-857: menu's voor FT8 erbij");
 exit($fouten ? 1 : 0);
