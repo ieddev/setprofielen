@@ -7,7 +7,7 @@
  *   [setprofielen tips="ja"]          met de menu-instellingen per set
  *   [setprofielen toepassing="ft8"]   de sets die met FT8 getest zijn (RigReady); zonder toepassing: packet
  *   [setprofielen programma="rigready"] alles wat met RigReady getest is, en de sets waar nog een tester voor nodig is
- *   [setprofielen programma="rigready" taal="en"]  die lijst in het Engels, of in het Duits met taal="de"
+ *   [setprofielen taal="en"]          de lijst in het Engels, of in het Duits met taal="de"; werkt ook bij programma="rigready"
  *
  * Laat geen persoonsgegevens zien: geen notitie (daar kan een roepnaam in staan), geen USB-kenmerk, geen
  * installaties. Sets zonder merk (door een gebruiker ingetypt, nog niet nagekeken) komen er niet in.
@@ -26,7 +26,7 @@ const SETPROFIELEN_BEKENDE_DOELEN = ['WSJT-X', 'JTDX', 'MSHV', 'WS', 'WSJT-Z', '
     'YONIQ', 'QSSTV', 'AX25Chat'];
 const SETPROFIELEN_AANSLUITING_NAAM = ['digirig' => 'DigiRig', 'geluidskaart' => 'USB-geluidskaart', 'anders' => 'PTT-kabel'];
 
-/** Teksten van de RigReady-lijst in het Engels en Duits, met de Nederlandse tekst als sleutel. */
+/** Teksten van de lijsten (AX25Chat en RigReady) in het Engels en Duits, met de Nederlandse tekst als sleutel. */
 const SETPROFIELEN_LIJST_VERTALING = [
     'en' => [
         'Alle' => 'All', 'USB-geluidskaart' => 'USB sound card', 'PTT-kabel' => 'PTT cable', 'Zonder CAT' => 'Without CAT',
@@ -48,6 +48,29 @@ const SETPROFIELEN_LIJST_VERTALING = [
         'Test nog eens' => 'Test again',
         'het werkt, maar de menustanden zijn nog niet gemeld. De nieuwste RigReady leest ze uit. Klik na de test op Delen, dan weten we of ze kloppen.' =>
             'it works, but the menu settings have not been reported yet. The latest RigReady reads them. Click Share after the test, so we know whether they are right.',
+        // alleen in de lijst van AX25Chat
+        'Nagekeken door de beheerder; Zoek mijn set gebruikt dit' =>
+            'Checked by the maintainer; Find my transceiver uses this',
+        'Door minstens twee stations gemeld; Zoek mijn set gebruikt dit' =>
+            'Reported by at least two stations; Find my transceiver uses this',
+        'sets' => 'transceivers',
+        'profiel' => 'profile',
+        'profielen' => 'profiles',
+        'bijgewerkt' => 'updated',
+        'Meldingen' => 'Reports',
+        'of nieuwer' => 'or newer',
+        'werkt' => 'successful',
+        'niet' => 'not',
+        'vooraf ingevuld' => 'pre-filled',
+        'ingevuld door de beheerder' => 'entered by the maintainer',
+        'Set controleren' => 'Check transceiver',
+        'AX25Chat leest de packet-instellingen uit het menu van deze set (via CAT) en meldt wat anders staat dan aangeraden' =>
+            'AX25Chat reads the packet settings from the menu of this transceiver (via CAT) and reports what differs from the recommended settings',
+        'Beide gebruikt Zoek mijn set meteen.' => 'Find my transceiver uses both right away.',
+        'door één station gemeld, wacht nog op een tweede melding.' =>
+            'reported by one station, still waiting for a second report.',
+        'AX25Chat leest bij deze set de packet-instellingen uit het menu (via CAT) en meldt wat anders staat dan aangeraden; hij verandert zelf niets.' =>
+            'AX25Chat reads the packet settings from the menu of this transceiver (via CAT) and reports what differs from the recommended settings; it does not change anything itself.',
     ],
     'de' => [
         'Alle' => 'Alle', 'USB-geluidskaart' => 'USB-Soundkarte', 'PTT-kabel' => 'PTT-Kabel', 'Zonder CAT' => 'Ohne CAT',
@@ -69,6 +92,29 @@ const SETPROFIELEN_LIJST_VERTALING = [
         'Test nog eens' => 'Noch einmal testen',
         'het werkt, maar de menustanden zijn nog niet gemeld. De nieuwste RigReady leest ze uit. Klik na de test op Delen, dan weten we of ze kloppen.' =>
             'es funktioniert, aber die Menüeinstellungen wurden noch nicht gemeldet. Das neueste RigReady liest sie aus. Klicke nach dem Test auf Teilen, dann wissen wir, ob sie stimmen.',
+        // alleen in de lijst van AX25Chat
+        'Nagekeken door de beheerder; Zoek mijn set gebruikt dit' =>
+            'Vom Betreuer geprüft; Mein Funkgerät suchen benutzt das',
+        'Door minstens twee stations gemeld; Zoek mijn set gebruikt dit' =>
+            'Von mindestens zwei Stationen gemeldet; Mein Funkgerät suchen benutzt das',
+        'sets' => 'Funkgeräte',
+        'profiel' => 'Profil',
+        'profielen' => 'Profile',
+        'bijgewerkt' => 'Stand',
+        'Meldingen' => 'Meldungen',
+        'of nieuwer' => 'oder neuer',
+        'werkt' => 'erfolgreich',
+        'niet' => 'nicht',
+        'vooraf ingevuld' => 'vorab eingetragen',
+        'ingevuld door de beheerder' => 'vom Betreuer eingetragen',
+        'Set controleren' => 'Funkgerät prüfen',
+        'AX25Chat leest de packet-instellingen uit het menu van deze set (via CAT) en meldt wat anders staat dan aangeraden' =>
+            'AX25Chat liest die Packet-Einstellungen aus dem Menü dieses Funkgeräts (über CAT) und meldet, was von der Empfehlung abweicht',
+        'Beide gebruikt Zoek mijn set meteen.' => 'Beides benutzt Mein Funkgerät suchen sofort.',
+        'door één station gemeld, wacht nog op een tweede melding.' =>
+            'von einer Station gemeldet, wartet noch auf eine zweite Meldung.',
+        'AX25Chat leest bij deze set de packet-instellingen uit het menu (via CAT) en meldt wat anders staat dan aangeraden; hij verandert zelf niets.' =>
+            'AX25Chat liest bei diesem Funkgerät die Packet-Einstellungen aus dem Menü (über CAT) und meldet, was von der Empfehlung abweicht; es ändert selbst nichts.',
     ],
 ];
 
@@ -293,32 +339,42 @@ function setprofielen_lijst_rigready(array $statussen, string $taal = 'nl'): str
     return $uit . '</tbody></table><p class="sp-klein">' . implode(' ', $uitleg) . '</p></div>';
 }
 
+/** De dag waarop de lijst voor het laatst veranderde, zoals men hem in die taal schrijft. */
+function setprofielen_lijst_datum(string $datum, string $taal): string
+{
+    return wp_date(['en' => 'Y-m-d', 'de' => 'j.n.Y'][$taal] ?? 'j-n-Y', strtotime($datum));
+}
+
 function setprofielen_shortcode($atts): string
 {
     $atts = shortcode_atts(['status' => 'getest', 'tips' => 'nee', 'toepassing' => 'packet', 'programma' => '', 'taal' => 'nl'], $atts, 'setprofielen');
     $statussen = $atts['status'] === 'bevestigd' ? SETPROFIELEN_ZICHTBAAR : ['nieuw', 'bevestigd', 'goedgekeurd'];
+    $taal = strtolower(trim((string) $atts['taal']));
+    $t = fn(string $tekst): string => esc_html(setprofielen_lijst_t($tekst, $taal));
     if (strtolower(trim((string) $atts['programma'])) === 'rigready') {
-        return setprofielen_lijst_rigready($statussen, strtolower(trim((string) $atts['taal'])));
+        return setprofielen_lijst_rigready($statussen, $taal);
     }
     $tips = in_array(strtolower((string) $atts['tips']), ['ja', '1', 'true'], true);
     // De controles en de tips bij een set gaan over packet: bij een andere toepassing niet laten zien.
     $toepassing = setprofielen_toepassing($atts['toepassing']) ?: 'packet';
     $packet = $toepassing === 'packet';
-    $tips = $tips && $packet;
+    // De tips staan alleen in het Nederlands in de database.
+    $tips = $tips && $packet && !isset(SETPROFIELEN_LIJST_VERTALING[$taal]);
     try {
         $sets = setprofielen_lijst_gegevens($statussen, $toepassing);
     } catch (Throwable $e) {
-        return '<p>De lijst met sets is nu niet beschikbaar.</p>';
+        return '<p>' . $t('De lijst met sets is nu niet beschikbaar.') . '</p>';
     }
     if (!$sets) {
-        return '<p>Nog geen geteste sets.</p>';
+        return '<p>' . $t('Nog geen geteste sets.') . '</p>';
     }
     $aantal = array_sum(array_map(fn($s) => count($s['profielen']), $sets));
     $datum = (string) get_option('setprofielen_bijgewerkt', '');
     $uit = '<div class="setprofielen-lijst">' . SETPROFIELEN_LIJST_STIJL;
-    $uit .= '<p class="sp-klein">' . esc_html(count($sets) . ' sets, ' . $aantal . ' ' . ($aantal === 1 ? 'profiel' : 'profielen')) .
-        ($datum ? esc_html(', bijgewerkt ' . wp_date('j-n-Y', strtotime($datum))) : '') . '</p>';
-    $uit .= '<table><thead><tr><th>Set</th><th>Aansluiting</th><th>Computer</th><th>Status</th><th>Meldingen</th></tr></thead><tbody>';
+    $uit .= '<p class="sp-klein">' . count($sets) . ' ' . $t('sets') . ', ' . $aantal . ' ' . $t($aantal === 1 ? 'profiel' : 'profielen') .
+        ($datum ? ', ' . $t('bijgewerkt') . ' ' . esc_html(setprofielen_lijst_datum($datum, $taal)) : '') . '</p>';
+    $koppen = array_map(fn($k) => '<th>' . $t($k) . '</th>', ['Set', 'Aansluiting', 'Computer', 'Status', 'Meldingen']);
+    $uit .= '<table><thead><tr>' . implode('', $koppen) . '</tr></thead><tbody>';
     foreach ($sets as $s) {
         $eerste = true;
         foreach ($s['profielen'] as $p) {
@@ -326,27 +382,29 @@ function setprofielen_shortcode($atts): string
             if ($eerste) {
                 $set = '<b>' . esc_html($s['set']) . '</b>';
                 if ($s['controleren'] && $packet) {
-                    $set .= '<br><span class="sp-controle" title="' . esc_attr('AX25Chat leest de packet-instellingen uit het menu van deze set (via CAT) en meldt wat anders staat dan aangeraden') . '">✓ Set controleren</span>';
+                    $set .= '<br><span class="sp-controle" title="' . esc_attr(setprofielen_lijst_t('AX25Chat leest de packet-instellingen uit het menu van deze set (via CAT) en meldt wat anders staat dan aangeraden', $taal)) . '">✓ ' . $t('Set controleren') . '</span>';
                 }
                 if ($tips && trim($s['tips']) !== '') {
                     $regels = array_filter(array_map('trim', explode("\n", $s['tips'])));
-                    $set .= '<ul class="sp-tips">' . implode('', array_map(fn($t) => '<li>' . esc_html($t) . '</li>', $regels)) . '</ul>';
+                    $set .= '<ul class="sp-tips">' . implode('', array_map(fn($r) => '<li>' . esc_html($r) . '</li>', $regels)) . '</ul>';
                 }
             }
-            $platform = (SETPROFIELEN_PLATFORM_NAAM[$p['platform']] ?? $p['platform']) .
-                ($p['hamlib_min'] ? ' (Hamlib ' . $p['hamlib_min'] . ' of nieuwer)' : '');
+            $platform = $t(SETPROFIELEN_PLATFORM_NAAM[$p['platform']] ?? $p['platform']) .
+                ($p['hamlib_min'] ? esc_html(' (Hamlib ' . $p['hamlib_min'] . ' ') . $t('of nieuwer') . ')' : '');
             $meld = (int) $p['werkt'] || (int) $p['mislukt']
-                ? (int) $p['werkt'] . ' werkt' . ((int) $p['mislukt'] ? ', ' . (int) $p['mislukt'] . ' niet' : '')
-                : (['start' => 'vooraf ingevuld', 'beheer' => 'ingevuld door de beheerder'][$p['bron']] ?? '');
-            $uit .= '<tr><td>' . $set . '</td><td>' . esc_html(setprofielen_lijst_aansluiting($p)) . '</td><td>' .
-                esc_html($platform) . '</td><td>' . setprofielen_lijst_status($p['status']) . '</td><td class="sp-klein">' .
-                esc_html($meld) . '</td></tr>';
+                ? (int) $p['werkt'] . ' ' . $t('werkt') . ((int) $p['mislukt'] ? ', ' . (int) $p['mislukt'] . ' ' . $t('niet') : '')
+                : $t(['start' => 'vooraf ingevuld', 'beheer' => 'ingevuld door de beheerder'][$p['bron']] ?? '');
+            $uit .= '<tr><td>' . $set . '</td><td>' . esc_html(setprofielen_lijst_aansluiting($p, $taal)) . '</td><td>' .
+                $platform . '</td><td>' . setprofielen_lijst_status($p['status'], 'Zoek mijn set', $taal) . '</td><td class="sp-klein">' .
+                $meld . '</td></tr>';
             $eerste = false;
         }
     }
-    $uit .= '</tbody></table><p class="sp-klein"><b>Goedgekeurd</b>: nagekeken door de beheerder. <b>Bevestigd</b>: door minstens
-twee stations gemeld. Beide gebruikt Zoek mijn set meteen. <b>Getest</b>: door één station gemeld, wacht nog op een tweede
-melding.' . ($packet ? ' <b>✓ Set controleren</b>: AX25Chat leest bij deze set de packet-instellingen uit het menu (via CAT) en
-meldt wat anders staat dan aangeraden; hij verandert zelf niets.' : '') . '</p></div>';
-    return $uit;
+    $uitleg = ['<b>' . $t('Goedgekeurd') . '</b>: ' . $t('nagekeken door de beheerder.'),
+        '<b>' . $t('Bevestigd') . '</b>: ' . $t('door minstens twee stations gemeld.'), $t('Beide gebruikt Zoek mijn set meteen.'),
+        '<b>' . $t('Getest') . '</b>: ' . $t('door één station gemeld, wacht nog op een tweede melding.')];
+    if ($packet) {
+        $uitleg[] = '<b>✓ ' . $t('Set controleren') . '</b>: ' . $t('AX25Chat leest bij deze set de packet-instellingen uit het menu (via CAT) en meldt wat anders staat dan aangeraden; hij verandert zelf niets.');
+    }
+    return $uit . '</tbody></table><p class="sp-klein">' . implode(' ', $uitleg) . '</p></div>';
 }
