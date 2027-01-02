@@ -218,6 +218,8 @@ zonder dat nummer tellen alleen mee bij *Lijst opgehaald*, onder *anders* als ze
 - *Mail*: een mail naar het beheerdersadres van WordPress (Instellingen → Algemeen) bij elk nieuw profiel, met de
   set, de instellingen en van welk programma het kwam. Standaard aan. Je hoeft niets met de mail te doen: na genoeg
   stations wordt het profiel vanzelf bevestigd; vertrouw je het niet, keur het dan af.
+  Vanaf v0.28.0 gaat de mail pas weg nadat het programma antwoord heeft. Eerder wachtte RigReady op je mailserver en stond er soms
+  *Delen lukte niet*, terwijl de melding wel binnen was. Hij kan nu iets later komen.
 - *Probleemmeldingen naar* (vanaf v0.12.0): waar de knop *Probleem melden* van AX25Chat heen mailt (beschrijving
   in de mail, logboeken als bijlage, *Beantwoorden* gaat naar de gebruiker als die een adres invulde). Leeg = het
   beheerdersadres. De mail gaat via WP Mail SMTP, net als het contactformulier. Er wordt niets bewaard.

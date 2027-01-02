@@ -58,7 +58,10 @@ function setprofielen_tel(WP_REST_Request $req, bool $ongewijzigd): void
     }
 }
 
-/** Mail naar het beheerdersadres van WordPress (aan/uit op Instellingen). */
+/**
+ * Mail naar het beheerdersadres van WordPress (aan/uit op Instellingen). Hij gaat pas weg na het antwoord aan het programma: een
+ * mailserver doet er soms vele seconden over, en dan dacht RigReady dat het delen mislukt was terwijl de melding wel binnen was.
+ */
 function setprofielen_mail(string $onderwerp, string $tekst): void
 {
     if (!get_option('setprofielen_mail', 1)) {
@@ -68,9 +71,51 @@ function setprofielen_mail(string $onderwerp, string $tekst): void
     if ($aan === '') {
         return;
     }
-    wp_mail($aan, '[Setprofielen] ' . $onderwerp, $tekst . "\n\nBekijken: " .
-        admin_url('admin.php?page=setprofielen') . "\nDeze mail uitzetten: Setprofielen → Instellingen.");
+    setprofielen_mail_rij([$aan, '[Setprofielen] ' . $onderwerp, $tekst . "\n\nBekijken: " .
+        admin_url('admin.php?page=setprofielen') . "\nDeze mail uitzetten: Setprofielen → Instellingen."]);
 }
+
+/** Zet een mail in de wachtrij van dit verzoek; zonder mail: geef de wachtrij en maak hem leeg. */
+function setprofielen_mail_rij(?array $mail = null): array
+{
+    static $rij = [];
+    if ($mail) {
+        $rij[] = $mail;
+        return $rij;
+    }
+    [$uit, $rij] = [$rij, []];
+    return $uit;
+}
+
+/**
+ * Aan het eind van het verzoek. Kan de server het antwoord al afronden (PHP-FPM, LiteSpeed), dan gaat de mail daarna meteen weg.
+ * Anders doet WP-Cron het, in een eigen verzoek. Staat WP-Cron uit, dan toch nu: liever een traag antwoord dan geen mail.
+ */
+function setprofielen_mails_versturen(): void
+{
+    $rij = setprofielen_mail_rij();
+    if (!$rij) {
+        return;
+    }
+    $afgerond = PHP_SAPI === 'cli' || wp_doing_cron();
+    foreach (['fastcgi_finish_request', 'litespeed_finish_request'] as $f) {
+        if (!$afgerond && function_exists($f)) {
+            $f();
+            $afgerond = true;
+        }
+    }
+    $cron = !$afgerond && !(defined('DISABLE_WP_CRON') && DISABLE_WP_CRON);
+    foreach ($rij as $mail) {
+        if (!$cron || wp_schedule_single_event(time(), 'setprofielen_mail_later', $mail) !== true) {
+            wp_mail(...$mail);
+        }
+    }
+    if ($cron) {
+        spawn_cron();
+    }
+}
+add_action('shutdown', 'setprofielen_mails_versturen');
+add_action('setprofielen_mail_later', 'wp_mail', 10, 3);
 
 /** Mail bij een nieuw profiel uit een melding. */
 function setprofielen_mail_nieuw(int $pid): void
