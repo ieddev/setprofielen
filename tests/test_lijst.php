@@ -111,6 +111,22 @@ $db->update($tm, ['menus' => 'EX010414=1, EX010417=0'], ['profiel_id' => $ft710]
 $html = do_shortcode('[setprofielen programma="rigready"]');
 klopt(!str_contains(implode(rijen($html)['Yaesu FT-710']), $vraag), 'melding met menustanden: de vraag is weg, ook bij Linux');
 
+// De gewone lijst (AX25Chat) in het Engels en Duits
+profiel(3073, 'packet', 'pi', 'bevestigd', [], 2, 1);
+$db->update($tp, ['hamlib_min' => '4.7', 'cat_handshake' => 'geen'], ['id' => end($ids)]);
+profiel(3073, 'packet', 'linux', 'nieuw', [], 1);
+foreach (['en' => ['CAT 38,400 baud (no handshake) · PTT via CAT|Raspberry Pi (Hamlib 4.7 or newer)|Confirmed|2 successful, 1 not', 'Check transceiver'],
+    'de' => ['CAT 38.400 baud (ohne Handshake) · PTT über CAT|Raspberry Pi (Hamlib 4.7 oder neuer)|Bestätigt|2 erfolgreich, 1 nicht', 'Funkgerät prüfen']]
+    as $taal => [$rij, $controle]) {
+    $html = do_shortcode("[setprofielen taal=\"$taal\" tips=\"ja\"]");
+    klopt(in_array($rij, array_merge(...array_values(rijen($html))), true), "AX25Chat taal=\"$taal\": set met meldingen");
+    klopt(str_contains($html, "✓ $controle</span>"), "AX25Chat taal=\"$taal\": label set controleren");
+    klopt(substr_count($html, '<tr>') === substr_count(do_shortcode('[setprofielen]'), '<tr>'), "AX25Chat taal=\"$taal\": even veel rijen");
+    klopt(!preg_match('~\b(door|sets|profielen|bijgewerkt|gemeld|werkt|vooraf|ingevuld|nieuwer|Aansluiting|Meldingen|Goedgekeurd|Bevestigd|Getest|gebruikt|beheerder|wacht|het|een)\b~u', $html)
+        && !str_contains($html, '<ul'), "AX25Chat taal=\"$taal\": geen Nederlands over");
+}
+klopt(do_shortcode('[setprofielen taal="xx"]') === do_shortcode('[setprofielen]'), 'AX25Chat: onbekende taal is Nederlands');
+
 foreach ($ids as $id) {
     $db->delete($tp, ['id' => $id]);
     $db->delete($tm, ['profiel_id' => $id]);

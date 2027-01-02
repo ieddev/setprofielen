@@ -239,8 +239,8 @@ uit de database; je hoeft hem nooit bij te werken.
 | `[setprofielen status="bevestigd"]` | Alleen wat Zoek mijn set ook gebruikt (goedgekeurd en bevestigd) |
 | `[setprofielen toepassing="ft8"]` | De sets die via RigReady met FT8 getest zijn (`sstv` kan ook). Zonder toepassing: Packet |
 | `[setprofielen programma="rigready"]` | Voor de RigReady-pagina (vanaf v0.15.0): alles wat met RigReady getest is, en de sets die nog een tester zoeken |
-| `[setprofielen programma="rigready" taal="en"]` | Dezelfde lijst in het Engels, of met `taal="de"` in het Duits (vanaf v0.18.0) |
-| `[setprofielen tips="ja"]` | Met de menu-instellingen per set eronder (langere pagina) |
+| `[setprofielen taal="en"]` | De lijst in het Engels, of met `taal="de"` in het Duits (vanaf v0.29.0; met `programma="rigready"` erbij vanaf v0.18.0) |
+| `[setprofielen tips="ja"]` | Met de menu-instellingen per set eronder (langere pagina; alleen in het Nederlands) |
 
 Per profiel: de set, de aansluiting (CAT-snelheid en PTT, of DigiRig/geluidskaart), de computer (Windows, Linux,
 Raspberry Pi of alle), de status en het aantal meldingen. Heeft de set *Controles* (zie hierboven), dan staat onder de naam het label
@@ -257,7 +257,7 @@ Is alleen Packet getest, dan blijven FT8 / data en SSTV op *Tester gezocht* staa
 een set zelf getest zonder te delen, voeg dan onder *Profielen* een profiel toe met *Voor* op FT8 / data of SSTV. De naam van
 een programma komt uit de melding. Alleen bekende namen komen op de pagina; een nieuw programma staat er pas bij als het in
 `SETPROFIELEN_BEKENDE_DOELEN` (`includes/lijst.php`) staat. `status="bevestigd"` mag erbij, `toepassing` en `tips` doen hier
-niets. `taal` werkt alleen bij deze lijst; de vertalingen staan in `SETPROFIELEN_LIJST_VERTALING` (`includes/lijst.php`).
+niets. De vertalingen van beide lijsten staan in `SETPROFIELEN_LIJST_VERTALING` (`includes/lijst.php`).
 
 **Test nog eens** (vanaf v0.21.0). Is een set met FT8 / data of SSTV getest, maar bevat geen enkele melding menustanden, dan staat
 onder de status *Bedankt voor de test! Heb jij deze set? Test nog eens met de nieuwste versie*. Dat gebeurt als de tester een versie
